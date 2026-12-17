@@ -1,4 +1,4 @@
-# Raahat product handoff
+# Raahat
 
 **Raahat is a mobile-first progressive web app for coordinating community relief during winter disasters in India.** People affected by heavy snowfall, cold waves, or winter road closures can ask for essentials. Nearby residents, shops, hotels, community centres, and NGOs can offer supplies or indoor capacity. An AWS-powered allocation engine combines partial offers and recommends how to cover outstanding needs. A live coordinator dashboard lets a local relief lead review the plan, confirm handoffs, and see what still needs attention.
 
