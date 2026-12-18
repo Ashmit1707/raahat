@@ -1,25 +1,27 @@
 .coordinator-gate {
   min-height: min(620px, 75dvh);
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  border-radius: 22px;
   align-items: center;
   padding: clamp(24px, 6vw, 80px) var(--gutter, 24px);
   color: var(--ink);
   background: var(--frost, var(--paper));
   font-family: var(--body);
-  gap: 32px;
+  gap: 16px;
 }
+.coordinator-gate > *, .coordinator-access > *, .coordinator-code input { min-width: 0; }
 .coordinator-scene {
-  min-height: 140px;
+  min-height: 100px;
   aspect-ratio: 16 / 6;
   width: 100%;
   background: var(--line) url('/valley.jpg') center 48% / cover no-repeat;
-  border-radius: 4px;
+  border-radius: 16px;
 }
 .coordinator-panel {
   width: min(100%, 500px);
   margin-inline: auto;
-  border-block-start: 5px solid var(--accent);
-  padding-block: 24px;
+  padding-block: 4px;
 }
 .coordinator-place { font-size: .875rem; color: var(--muted); margin-bottom: 8px; }
 .coordinator-panel h1 {
@@ -29,9 +31,7 @@
 .coordinator-panel:lang(hi) h1 { font-family: var(--body); line-height: 1.4; }
 .coordinator-detail { max-width: 43ch; }
 .coordinator-access {
-  margin-top: 32px;
-  padding-block: 24px;
-  border-block: 1px solid var(--line);
+  margin-top: 20px;
   display: grid;
   gap: 16px;
   font-size: .95rem;
@@ -44,16 +44,18 @@
   color: var(--paper);
   font-weight: 700;
   border: 1px solid var(--ink);
-  border-radius: 4px;
+  border-radius: 999px;
 }
 .coordinator-primary:disabled { opacity: .6; cursor: wait; }
 .coordinator-code { display: grid; gap: 8px; margin-bottom: 16px; font-weight: 600; }
 .coordinator-code input {
+  width: 100%;
+  font-size: 1rem;
   min-height: 50px;
   padding: 10px 12px;
   border: 1px solid var(--muted);
   background: var(--paper);
-  border-radius: 4px;
+  border-radius: 8px;
 }
 .coordinator-access a { display: inline-flex; align-items: center; min-height: 44px; width: fit-content; text-decoration: underline; }
 .coordinator-note { padding-top: 20px; font-size: .875rem; color: var(--muted); }
