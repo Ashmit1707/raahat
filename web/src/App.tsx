@@ -1,8 +1,9 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import type { ComponentType } from 'react'
 import i18n from 'i18next'
-import { ClipboardList, HandHeart, House, LayoutDashboard, LifeBuoy } from 'lucide-react'
-import type { LucideIcon } from 'lucide-react'
+import { LockKeyhole } from 'lucide-react'
+import CoordinatorGate from './auth/CoordinatorGate'
+import { isOAuthCallback } from './auth/policy'
 import Wordmark from './brand/Wordmark'
 
 type Lang = 'en' | 'hi'
@@ -19,19 +20,12 @@ const VIEWS: Record<Route, ComponentType<ViewProps>> = {
   handover: lazy(() => import('./operations/Handover')),
 }
 
-const ICONS: Record<Route, LucideIcon> = {
-  home: House,
-  request: LifeBuoy,
-  offer: HandHeart,
-  dashboard: LayoutDashboard,
-  handover: ClipboardList,
-}
 
 const COPY = {
   en: {
     skip: 'Skip to content',
     home: 'Raahat home',
-    nav: 'Sections',
+    nav: 'Sections', coordinator: 'Coordinator sign in',
     language: 'Language',
     drill: 'Drill: Sonamarg, −6°C. Simulated data, nothing is sent.',
     loading: 'Loading…',
@@ -40,7 +34,7 @@ const COPY = {
   hi: {
     skip: 'सीधे सामग्री पर जाएँ',
     home: 'राहत होम',
-    nav: 'हिस्से',
+    nav: 'हिस्से', coordinator: 'समन्वयक साइन इन',
     language: 'भाषा',
     drill: 'अभ्यास: सोनमर्ग, −6°C. काल्पनिक डेटा, कुछ भेजा नहीं जाता.',
     loading: 'लोड हो रहा है…',
@@ -50,6 +44,7 @@ const COPY = {
 
 function readRoute(): Route {
   const hash = window.location.hash.replace(/^#\/?/, '')
+  if (hash === 'coordinator' || isOAuthCallback(window.location.search)) return 'dashboard'
   return (ROUTES as string[]).includes(hash) ? (hash as Route) : 'home'
 }
 
@@ -72,7 +67,7 @@ export default function App() {
   useEffect(() => {
     const onHash = () => {
       const next = readRoute()
-      if (window.location.hash !== `#${next}`) {
+      if (!isOAuthCallback(window.location.search) && window.location.hash !== `#${next}`) {
         history.replaceState(null, '', `#${next}`)
       }
       setRoute(next)
@@ -116,10 +111,7 @@ export default function App() {
         <a className="rh-brand" href="#home" aria-label={t.home}>
           <Wordmark lang={lang} />
         </a>
-        <p className="rh-drill">
-          <span className="rh-drill-mark" aria-hidden="true" />
-          {t.drill}
-        </p>
+        <a className="rh-staff-link" href="#coordinator"><LockKeyhole size={15} aria-hidden="true" />{t.coordinator}</a>
         <div className="rh-lang" role="group" aria-label={t.language}>
           <button type="button" lang="en" aria-pressed={lang === 'en'} onClick={() => setLang('en')}>
             EN
@@ -130,25 +122,11 @@ export default function App() {
         </div>
       </header>
 
-      <nav className="rh-nav" aria-label={t.nav}>
-        <ul>
-          {ROUTES.map((r) => {
-            const Icon = ICONS[r]
-            return (
-              <li key={r}>
-                <a href={`#${r}`} aria-current={route === r ? 'page' : undefined}>
-                  <Icon size={22} strokeWidth={2} aria-hidden="true" />
-                  <span>{t.labels[r]}</span>
-                </a>
-              </li>
-            )
-          })}
-        </ul>
-      </nav>
+      {route !== 'home' && <p className="rh-drill">{t.drill}</p>}
 
       <main id="rh-main" className="rh-main" ref={mainRef} tabIndex={-1}>
         <Suspense fallback={<p className="rh-loading" role="status">{t.loading}</p>}>
-          <View lang={lang} />
+          {route === 'dashboard' || route === 'handover' ? <CoordinatorGate lang={lang}><View lang={lang} /></CoordinatorGate> : <View lang={lang} />}
         </Suspense>
       </main>
     </div>

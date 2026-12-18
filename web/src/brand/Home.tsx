@@ -1,16 +1,16 @@
 import { useEffect, useState } from 'react'
 import { Check, ChevronDown, Copy, LifeBuoy, MapPin, PackagePlus, Snowflake, TriangleAlert, Undo2, Wind } from 'lucide-react'
-import Panorama from './Panorama'
-import { HeroWordmark } from './Wordmark'
+
+
 import './home.css'
 
 type Lang = 'en' | 'hi'
 
 const copy = {
   en: {
-    lede: 'Ask for help, or send what you can spare. Volunteers at the Sonamarg relief hub match the two.',
-    request: 'Request help',
-    offer: 'Offer supplies',
+    title: 'Winter relief in Sonamarg', lede: 'Find shelter, request essentials or share supplies with the local relief hub.', simulation: 'Fictional relief drill · simulated conditions and requests',
+    request: 'Need help',
+    offer: 'Offer help',
     place: 'Sonamarg',
     feels: 'Feels like −11°C',
     snowing: 'Snowing since 4 am',
@@ -33,14 +33,11 @@ const copy = {
     copied: 'Copied',
     roadsTitle: 'Roads this morning',
     roadsMeta: 'Updated 7:40 am',
-    volunteer: 'Working a shift at the hub?',
-    dashboard: 'Hub dashboard',
-    handover: 'Shift handover',
   },
   hi: {
-    lede: 'मदद माँगें, या जो दे सकते हैं वह भेजें। सोनमर्ग राहत केंद्र के स्वयंसेवक दोनों को आपस में जोड़ते हैं।',
-    request: 'मदद माँगें',
-    offer: 'सामान दें',
+    title: 'सोनमर्ग में सर्दियों की राहत', lede: 'आश्रय पाएँ, ज़रूरी सामान माँगें या स्थानीय राहत केंद्र को सामान दें।', simulation: 'काल्पनिक राहत अभ्यास · मौसम और माँग के आँकड़े काल्पनिक हैं',
+    request: 'मदद चाहिए',
+    offer: 'मदद दें',
     place: 'सोनमर्ग',
     feels: 'महसूस −11°C',
     snowing: 'सुबह 4 बजे से बर्फ़बारी',
@@ -63,9 +60,6 @@ const copy = {
     copied: 'कॉपी हो गया',
     roadsTitle: 'आज सुबह सड़कें',
     roadsMeta: 'सुबह 7:40 बजे की जानकारी',
-    volunteer: 'केंद्र पर शिफ़्ट कर रहे हैं?',
-    dashboard: 'केंद्र डैशबोर्ड',
-    handover: 'शिफ़्ट हैंडओवर',
   },
 }
 
@@ -144,8 +138,9 @@ export default function Home({ lang }: { lang: Lang }) {
   return (
     <div className="rh-home" lang={lang}>
       <section className="rh-hero" aria-labelledby="rh-hero-title">
+        <img className="rh-hero-photo" src="/valley.jpg" alt="" />
         <div className="rh-hero-copy">
-          <h1 id="rh-hero-title" className="rh-hero-mark"><HeroWordmark lang={lang} /></h1>
+          <h1 id="rh-hero-title" className="rh-hero-mark">{t.title}</h1>
           <p className="rh-lede">{t.lede}</p>
           <div className="rh-actions">
             <a className="rh-btn rh-btn--amber" href="#request"><LifeBuoy aria-hidden="true" size={22} />{t.request}</a>
@@ -161,9 +156,10 @@ export default function Home({ lang }: { lang: Lang }) {
             <li><Wind aria-hidden="true" size={16} />{t.wind}</li>
           </ul>
         </div>
-        <div className="rh-scene"><Panorama lang={lang} /></div>
+
       </section>
 
+      <p className="rh-simulation">{t.simulation}</p>
       <section className="rh-band" aria-labelledby="rh-needs-title">
         <header className="rh-band-head">
           <h2 id="rh-needs-title">{t.needsTitle}</h2>
@@ -236,13 +232,7 @@ export default function Home({ lang }: { lang: Lang }) {
         </section>
       </div>
 
-      <footer className="rh-foot">
-        <p>{t.volunteer}</p>
-        <nav aria-label={t.volunteer}>
-          <a href="#dashboard">{t.dashboard}</a>
-          <a href="#handover">{t.handover}</a>
-        </nav>
-      </footer>
+      <footer className="rh-foot"><small className="rh-photo-credit"><a href="https://www.flickr.com/photos/124018523@N04/14106304593">Thajiwas Glacier, Sonamarg, Kashmir</a> by Dr. Partha Sarathi Sahana, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a></small></footer>
     </div>
   )
 }

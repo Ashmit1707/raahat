@@ -2,17 +2,17 @@
 
 :root {
   /* shared contract */
-  --ink: #122E2B;          /* pine ink */
-  --muted: #47635E;        /* slate, 6.4:1 on snow */
-  --paper: #F4F8F7;        /* snow */
+  --ink: #142432;          /* pine ink */
+  --muted: #526574;        /* slate, 6.4:1 on snow */
+  --paper: #FFFFFF;        /* snow */
   --surface: #FFFFFF;
-  --line: #C3D5D1;         /* frost, one step darker so rules stay visible */
+  --line: #DCE4E9;         /* frost, one step darker so rules stay visible */
   --accent: #F2B84B;       /* amber, always with pine text */
-  --accent-ink: #122E2B;
-  --display: 'Barlow Condensed', 'Noto Sans Devanagari', 'Arial Narrow', sans-serif;
-  --body: 'Noto Sans', 'Noto Sans Devanagari', system-ui, sans-serif;
+  --accent-ink: #142432;
+  --display: 'Instrument Serif', 'Noto Sans Devanagari', serif;
+  --body: 'Instrument Sans', 'Noto Sans Devanagari', system-ui, sans-serif;
   /* brand extras */
-  --frost: #DCE8E6;
+  --frost: #EFF4F7;
   --danger: #9F3026;       /* brick */
   --danger-wash: #F6E4E1;
   --amber-wash: #FCEFD3;
@@ -22,7 +22,8 @@
   color-scheme: light;
 }
 :root:lang(hi), [lang='hi'] {
-  --body: 'Noto Sans Devanagari', 'Noto Sans', system-ui, sans-serif;
+  --body: 'Noto Sans Devanagari', 'Instrument Sans', system-ui, sans-serif;
+  --display: 'Noto Sans Devanagari', 'Instrument Sans', sans-serif;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
