@@ -60,8 +60,10 @@ const copy = {
 
 export default function CommunityForm({ lang, mode }: { lang: 'en' | 'hi'; mode: Mode }) {
   const t = copy[lang]
+  // Only people asking for help are screened for danger; contributors go straight to their offer.
+  const screened = mode === 'request'
   const [draft, setDraft] = useState<Draft>(newDraft)
-  const [emergency, setEmergency] = useState<'' | 'yes' | 'no'>('')
+  const [emergency, setEmergency] = useState<'' | 'yes' | 'no'>(screened ? '' : 'no')
   const [stage, setStage] = useState<'form' | 'review' | 'done'>('form')
   const [saved, setSaved] = useState(false)
   const [busy, setBusy] = useState(true)
@@ -74,7 +76,7 @@ export default function CommunityForm({ lang, mode }: { lang: 'en' | 'hi'; mode:
       if (!active) return
       setDraft(record ?? newDraft())
       setSaved(Boolean(record))
-      setEmergency('')
+      setEmergency(mode === 'request' ? '' : 'no')
       setStage('form')
       setError('')
     }).catch(() => {
@@ -144,17 +146,19 @@ export default function CommunityForm({ lang, mode }: { lang: 'en' | 'hi'; mode:
       </header>
       {busy && stage === 'form' && !draft.supply ? <p role="status">{t.loading}</p> : stage === 'form' ? (
         <form onSubmit={review} noValidate>
-          <fieldset disabled={busy} className="community-fieldset">
-            <legend>{t.emergency}</legend>
-            <div className="community-choices">
-              {(['yes', 'no'] as const).map(value => (
-                <label key={value} className={emergency === value ? 'community-selected' : ''}>
-                  <input type="radio" name={mode + '-emergency'} checked={emergency === value} onChange={() => { setEmergency(value); setError('') }} />
-                  {value === 'yes' ? t.danger : t.safe}
-                </label>
-              ))}
-            </div>
-          </fieldset>
+          {screened && (
+            <fieldset disabled={busy} className="community-fieldset">
+              <legend>{t.emergency}</legend>
+              <div className="community-choices">
+                {(['yes', 'no'] as const).map(value => (
+                  <label key={value} className={emergency === value ? 'community-selected' : ''}>
+                    <input type="radio" name={mode + '-emergency'} checked={emergency === value} onChange={() => { setEmergency(value); setError('') }} />
+                    {value === 'yes' ? t.danger : t.safe}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          )}
           {emergency === 'yes' ? (
             <div className="community-danger" role="alert">
               <ShieldAlert size={26} aria-hidden="true" />

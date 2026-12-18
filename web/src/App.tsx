@@ -100,6 +100,8 @@ export default function App() {
   }, [lang, route])
 
   const View = VIEWS[route]
+  // Coordinator pages carry their own sign-in, sign-out and simulation notice.
+  const staffRoute = route === 'dashboard' || route === 'handover'
 
   return (
     <div className="rh-shell" data-lang={lang}>
@@ -111,7 +113,7 @@ export default function App() {
         <a className="rh-brand" href="#home" aria-label={t.home}>
           <Wordmark lang={lang} />
         </a>
-        <a className="rh-staff-link" href="#coordinator"><LockKeyhole size={15} aria-hidden="true" />{t.coordinator}</a>
+        {!staffRoute && <a className="rh-staff-link" href="#coordinator"><LockKeyhole size={15} aria-hidden="true" />{t.coordinator}</a>}
         <div className="rh-lang" role="group" aria-label={t.language}>
           <button type="button" lang="en" aria-pressed={lang === 'en'} onClick={() => setLang('en')}>
             EN
@@ -122,11 +124,11 @@ export default function App() {
         </div>
       </header>
 
-      {route !== 'home' && <p className="rh-drill">{t.drill}</p>}
+      {route !== 'home' && !staffRoute && <p className="rh-drill">{t.drill}</p>}
 
       <main id="rh-main" className="rh-main" ref={mainRef} tabIndex={-1}>
         <Suspense fallback={<p className="rh-loading" role="status">{t.loading}</p>}>
-          {route === 'dashboard' || route === 'handover' ? <CoordinatorGate lang={lang}><View lang={lang} /></CoordinatorGate> : <View lang={lang} />}
+          {staffRoute ? <CoordinatorGate lang={lang}><View lang={lang} /></CoordinatorGate> : <View lang={lang} />}
         </Suspense>
       </main>
     </div>
