@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+﻿import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import type { ComponentType } from 'react'
 import i18n from 'i18next'
 import { LockKeyhole } from 'lucide-react'
@@ -7,16 +7,17 @@ import { isOAuthCallback } from './auth/policy'
 import Wordmark from './brand/Wordmark'
 
 type Lang = 'en' | 'hi'
-type Route = 'home' | 'request' | 'offer' | 'dashboard' | 'handover'
+type Route = 'home' | 'incident' | 'request' | 'offer' | 'dashboard' | 'handover'
 type ViewProps = { lang: Lang }
 
-const ROUTES: Route[] = ['home', 'request', 'offer', 'dashboard', 'handover']
+const ROUTES: Route[] = ['home', 'incident', 'request', 'offer', 'dashboard', 'handover']
 
 const VIEWS: Record<Route, ComponentType<ViewProps>> = {
-  home: lazy(() => import('./brand/Home')),
+  home: lazy(() => import('./relief/Landing')),
+  incident: lazy(() => import('./relief/Incident')),
   request: lazy(() => import('./community/Request')),
   offer: lazy(() => import('./community/Offer')),
-  dashboard: lazy(() => import('./operations/Dashboard')),
+  dashboard: lazy(() => import('./relief/Board')),
   handover: lazy(() => import('./operations/Handover')),
 }
 
@@ -29,7 +30,7 @@ const COPY = {
     language: 'Language',
     drill: 'Drill: Sonamarg, −6°C. Simulated data, nothing is sent.',
     loading: 'Loading…',
-    labels: { home: 'Home', request: 'Need help', offer: 'Offer help', dashboard: 'Control room', handover: 'Handover' },
+    labels: { home: 'Incidents', incident: 'Incident', request: 'Need help', offer: 'Offer help', dashboard: 'Control room', handover: 'Handover' },
   },
   hi: {
     skip: 'सीधे सामग्री पर जाएँ',
@@ -38,13 +39,15 @@ const COPY = {
     language: 'भाषा',
     drill: 'अभ्यास: सोनमर्ग, −6°C. काल्पनिक डेटा, कुछ भेजा नहीं जाता.',
     loading: 'लोड हो रहा है…',
-    labels: { home: 'होम', request: 'मदद चाहिए', offer: 'मदद दें', dashboard: 'कंट्रोल रूम', handover: 'हैंडओवर' },
+    labels: { home: 'घटनाएँ', incident: 'घटना', request: 'मदद चाहिए', offer: 'मदद दें', dashboard: 'कंट्रोल रूम', handover: 'हैंडओवर' },
   },
 } as const
 
 function readRoute(): Route {
   const hash = window.location.hash.replace(/^#\/?/, '')
   if (hash === 'coordinator' || isOAuthCallback(window.location.search)) return 'dashboard'
+  if (/^incident\/[\w-]+$/.test(hash)) return 'incident'
+  if (hash === 'offer') return 'home'
   return (ROUTES as string[]).includes(hash) ? (hash as Route) : 'home'
 }
 
@@ -67,7 +70,7 @@ export default function App() {
   useEffect(() => {
     const onHash = () => {
       const next = readRoute()
-      if (!isOAuthCallback(window.location.search) && window.location.hash !== `#${next}`) {
+      if (next !== 'incident' && !isOAuthCallback(window.location.search) && window.location.hash !== `#${next}`) {
         history.replaceState(null, '', `#${next}`)
       }
       setRoute(next)
@@ -124,7 +127,7 @@ export default function App() {
         </div>
       </header>
 
-      {route !== 'home' && !staffRoute && <p className="rh-drill">{t.drill}</p>}
+      {route === 'request' && <p className="rh-drill">{t.drill}</p>}
 
       <main id="rh-main" className="rh-main" ref={mainRef} tabIndex={-1}>
         <Suspense fallback={<p className="rh-loading" role="status">{t.loading}</p>}>

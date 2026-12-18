@@ -1,0 +1,190 @@
+﻿// Fictional drill data. Places are real; every person, shop, number and call is invented.
+// Everything a visitor or coordinator changes is kept on this device only (localStorage).
+import type { Allocation, Group, Offer, Resource } from './engine'
+
+export type Lang = 'en' | 'hi'
+type Text = Record<Lang, string>
+
+export interface Incident {
+  id: string
+  title: Text
+  place: Text
+  summary: Text
+  startedAt: string // ISO time, used for "2 h ago"
+  lat: number
+  lon: number
+  hub: { name: Text; address: Text; hours: Text }
+  photo: { src: string; alt: Text; pos: string }
+  severity: 'severe' | 'serious'
+}
+
+export interface Call {
+  incidentId: string
+  at: string
+  language: Text
+  summary: Text
+  people: number
+}
+
+const hoursAgo = (h: number) => new Date(Date.now() - h * 3600_000).toISOString()
+
+export const INCIDENTS: Incident[] = [
+  {
+    id: 'sonamarg-avalanche',
+    title: { en: 'Avalanche blocks NH1 above Sonamarg', hi: 'सोनमर्ग के ऊपर हिमस्खलन से NH1 बंद' },
+    place: { en: 'Sonamarg, Ganderbal', hi: 'सोनमर्ग, गांदरबल' },
+    summary: {
+      en: 'Snow slid across the highway at 4 am. Drivers are stuck in their vehicles near the taxi stand and a family\'s room has no heating.',
+      hi: 'सुबह 4 बजे हाईवे पर बर्फ़ खिसक आई। ड्राइवर टैक्सी स्टैंड के पास गाड़ियों में फँसे हैं और एक परिवार के कमरे में हीटिंग नहीं है।',
+    },
+    startedAt: hoursAgo(3),
+    lat: 34.3036, lon: 75.2933,
+    hub: {
+      name: { en: 'Sonamarg community hall', hi: 'सोनमर्ग सामुदायिक भवन' },
+      address: { en: 'Main market, next to the taxi stand', hi: 'मुख्य बाज़ार, टैक्सी स्टैंड के पास' },
+      hours: { en: 'Open 8 am – 8 pm', hi: 'सुबह 8 – रात 8 बजे तक खुला' },
+    },
+    photo: { src: '/photos/zoji-la-jammu-and-kasmir.jpg', pos: '62% 50%', alt: { en: 'Vehicles queued on a snowbound mountain road', hi: 'बर्फ़ से घिरी पहाड़ी सड़क पर कतार में गाड़ियाँ' } },
+    severity: 'severe',
+  },
+  {
+    id: 'gund-power',
+    title: { en: 'Snow brings down power lines in Gund', hi: 'गुंड में बर्फ़ से बिजली की लाइनें गिरीं' },
+    place: { en: 'Gund, Ganderbal', hi: 'गुंड, गांदरबल' },
+    summary: {
+      en: 'About twenty homes have had no power since last night. Families are cooking on wood and running short of blankets.',
+      hi: 'कल रात से करीब बीस घरों में बिजली नहीं है। परिवार लकड़ी पर खाना बना रहे हैं और कंबल कम पड़ रहे हैं।',
+    },
+    startedAt: hoursAgo(11),
+    lat: 34.2586, lon: 75.0655,
+    hub: {
+      name: { en: 'Gund panchayat ghar', hi: 'गुंड पंचायत घर' },
+      address: { en: 'Beside the bridge on NH1', hi: 'NH1 पर पुल के पास' },
+      hours: { en: 'Open 9 am – 6 pm', hi: 'सुबह 9 – शाम 6 बजे तक खुला' },
+    },
+    photo: { src: '/photos/sonamarg-kashmir-03.jpg', pos: '30% 70%', alt: { en: 'Snowfields and pine forest in the valley above Gund', hi: 'गुंड के ऊपर घाटी में बर्फ़ के मैदान और देवदार' } },
+    severity: 'serious',
+  },
+  {
+    id: 'kangan-roof',
+    title: { en: 'Roof gives way under snow in Kangan', hi: 'कंगन में बर्फ़ के बोझ से छत गिरी' },
+    place: { en: 'Kangan, Ganderbal', hi: 'कंगन, गांदरबल' },
+    summary: {
+      en: 'A house roof collapsed overnight. No one is hurt, but five people need a warm place to sleep for a few nights.',
+      hi: 'रात में एक घर की छत गिर गई। कोई घायल नहीं है, पर पाँच लोगों को कुछ रातों के लिए सोने की गर्म जगह चाहिए।',
+    },
+    startedAt: hoursAgo(6),
+    lat: 34.2627, lon: 74.9056,
+    hub: {
+      name: { en: 'Kangan boys\' school', hi: 'कंगन बॉयज़ स्कूल' },
+      address: { en: 'Main road, near the bus stand', hi: 'मुख्य सड़क, बस स्टैंड के पास' },
+      hours: { en: 'Open 8 am – 7 pm', hi: 'सुबह 8 – शाम 7 बजे तक खुला' },
+    },
+    photo: { src: '/photos/on-way-to-sonamarg-sindh-river.jpg', pos: '40% 60%', alt: { en: 'The Sindh river beside the road near Kangan', hi: 'कंगन के पास सड़क के साथ बहती सिंध नदी' } },
+    severity: 'serious',
+  },
+]
+
+export const GROUP_LABELS: Record<string, Text> = {
+  'snm-drivers': { en: '12 drivers in vehicles, taxi stand', hi: 'टैक्सी स्टैंड पर गाड़ियों में 12 ड्राइवर' },
+  'snm-family': { en: 'Family of 6 in an unheated room', hi: 'बिना हीटिंग वाले कमरे में 6 लोगों का परिवार' },
+  'snm-pilgrims': { en: '8 travellers sheltering in the mosque hall', hi: 'मस्जिद के हॉल में रुके 8 यात्री' },
+  'gund-homes': { en: '20 people in homes without power', hi: 'बिना बिजली वाले घरों में 20 लोग' },
+  'kgn-house': { en: '5 people whose roof collapsed', hi: 'छत गिरने से बेघर 5 लोग' },
+}
+
+export const GROUPS: Group[] = [
+  { id: 'snm-drivers', incidentId: 'sonamarg-avalanche', people: 12, place: 'Sonamarg', exposure: 'outdoors', vulnerable: 0, needs: { blankets: 12, meals: 12 } },
+  { id: 'snm-family', incidentId: 'sonamarg-avalanche', people: 6, place: 'Sonamarg', exposure: 'unheated', vulnerable: 2, needs: { blankets: 6, shelter: 6 } },
+  { id: 'snm-pilgrims', incidentId: 'sonamarg-avalanche', people: 8, place: 'Sonamarg', exposure: 'heated', vulnerable: 1, needs: { meals: 8 } },
+  { id: 'gund-homes', incidentId: 'gund-power', people: 20, place: 'Gund', exposure: 'unheated', vulnerable: 4, needs: { blankets: 10, meals: 20 } },
+  { id: 'kgn-house', incidentId: 'kangan-roof', people: 5, place: 'Kangan', exposure: 'unheated', vulnerable: 1, needs: { shelter: 5, blankets: 5 } },
+]
+
+export const CALLS: Call[] = [
+  { incidentId: 'sonamarg-avalanche', at: '04:40', people: 12, language: { en: 'Kashmiri', hi: 'कश्मीरी' }, summary: { en: 'Truck driver: about a dozen vehicles stopped at the taxi stand, engines off to save fuel, no blankets.', hi: 'ट्रक ड्राइवर: टैक्सी स्टैंड पर करीब दर्जन गाड़ियाँ रुकी हैं, ईंधन बचाने को इंजन बंद, कंबल नहीं।' } },
+  { incidentId: 'sonamarg-avalanche', at: '05:15', people: 6, language: { en: 'Hindi', hi: 'हिंदी' }, summary: { en: 'Mother of four: heater failed, two small children, room is very cold.', hi: 'चार बच्चों की माँ: हीटर ख़राब, दो छोटे बच्चे, कमरा बहुत ठंडा।' } },
+  { incidentId: 'sonamarg-avalanche', at: '06:02', people: 12, language: { en: 'Urdu', hi: 'उर्दू' }, summary: { en: 'Second driver confirms the same group; nobody has eaten since last evening.', hi: 'दूसरे ड्राइवर ने उसी समूह की पुष्टि की; कल शाम से किसी ने खाना नहीं खाया।' } },
+  { incidentId: 'sonamarg-avalanche', at: '07:30', people: 8, language: { en: 'English', hi: 'अंग्रेज़ी' }, summary: { en: 'Travellers in the mosque hall are warm but need food for 8.', hi: 'मस्जिद के हॉल में यात्री गर्म हैं, पर 8 लोगों के लिए खाना चाहिए।' } },
+  { incidentId: 'gund-power', at: '21:10', people: 20, language: { en: 'Kashmiri', hi: 'कश्मीरी' }, summary: { en: 'Sarpanch: about twenty homes without power, elderly residents, blankets running short.', hi: 'सरपंच: करीब बीस घरों में बिजली नहीं, बुज़ुर्ग हैं, कंबल कम पड़ रहे हैं।' } },
+  { incidentId: 'gund-power', at: '07:05', people: 20, language: { en: 'Hindi', hi: 'हिंदी' }, summary: { en: 'Resident: wood is wet, hard to cook; hot meals would help.', hi: 'निवासी: लकड़ी गीली है, खाना बनाना मुश्किल; गर्म खाना मदद करेगा।' } },
+  { incidentId: 'kangan-roof', at: '02:20', people: 5, language: { en: 'Kashmiri', hi: 'कश्मीरी' }, summary: { en: 'Neighbour: roof fell in, family of five out, staying with us tonight only.', hi: 'पड़ोसी: छत गिर गई, पाँच लोगों का परिवार बाहर, आज रात ही हमारे पास।' } },
+]
+
+export const SEED_OFFERS: Offer[] = [
+  { id: 'shop-3', incidentId: 'sonamarg-avalanche', from: 'Shop-3 (Sonamarg market)', place: 'Sonamarg', resource: 'blankets', qty: 12, status: 'active', source: 'seed' },
+  { id: 'hall-gund', incidentId: 'sonamarg-avalanche', from: 'Gund community hall store', place: 'Gund', resource: 'blankets', qty: 12, status: 'active', source: 'seed' },
+  { id: 'dhaba-1', incidentId: 'sonamarg-avalanche', from: 'Dhaba-1 (highway)', place: 'Sonamarg', resource: 'meals', qty: 20, status: 'active', source: 'seed' },
+  { id: 'hotel-2', incidentId: 'sonamarg-avalanche', from: 'Hotel-2 (heated rooms)', place: 'Sonamarg', resource: 'shelter', qty: 6, status: 'active', source: 'seed' },
+  { id: 'gund-kitchen', incidentId: 'gund-power', from: 'Gund mosque kitchen', place: 'Gund', resource: 'meals', qty: 10, status: 'active', source: 'seed' },
+]
+
+// ---- local store ----
+const OFFERS_KEY = 'raahat.relief.offers'
+const PLAN_KEY = 'raahat.relief.plans'
+export const STORE_EVENT = 'raahat-relief-change'
+
+function read<T>(key: string, fallback: T): T {
+  try {
+    const raw = localStorage.getItem(key)
+    return raw ? (JSON.parse(raw) as T) : fallback
+  } catch {
+    return fallback
+  }
+}
+function write(key: string, value: unknown) {
+  try { localStorage.setItem(key, JSON.stringify(value)) } catch { /* private mode */ }
+  try { window.dispatchEvent(new Event(STORE_EVENT)) } catch { /* not in a browser */ }
+}
+
+/** Seed offers with any local changes (cancellations) applied, then offers made on this device. */
+export function loadOffers(): Offer[] {
+  const saved = read<{ added: Offer[]; cancelled: string[] }>(OFFERS_KEY, { added: [], cancelled: [] })
+  return [...SEED_OFFERS, ...saved.added].map((o) => (saved.cancelled.includes(o.id) ? { ...o, status: 'cancelled' as const } : o))
+}
+
+export function addOffer(offer: Omit<Offer, 'id' | 'status' | 'source'>): Offer {
+  const saved = read<{ added: Offer[]; cancelled: string[] }>(OFFERS_KEY, { added: [], cancelled: [] })
+  const made: Offer = { ...offer, id: `pub-${Date.now().toString(36)}`, status: 'active', source: 'public' }
+  write(OFFERS_KEY, { ...saved, added: [...saved.added, made] })
+  return made
+}
+
+export function cancelOffer(id: string) {
+  const saved = read<{ added: Offer[]; cancelled: string[] }>(OFFERS_KEY, { added: [], cancelled: [] })
+  if (!saved.cancelled.includes(id)) write(OFFERS_KEY, { ...saved, cancelled: [...saved.cancelled, id] })
+}
+
+export function loadPlan(incidentId: string): Allocation[] | null {
+  return read<Record<string, Allocation[]>>(PLAN_KEY, {})[incidentId] ?? null
+}
+
+export function savePlan(incidentId: string, allocations: Allocation[] | null) {
+  const all = read<Record<string, Allocation[]>>(PLAN_KEY, {})
+  if (allocations) all[incidentId] = allocations
+  else delete all[incidentId]
+  write(PLAN_KEY, all)
+}
+
+export function resetDrill() {
+  try { localStorage.removeItem(OFFERS_KEY); localStorage.removeItem(PLAN_KEY) } catch { /* ignore */ }
+  try { window.dispatchEvent(new Event(STORE_EVENT)) } catch { /* ignore */ }
+}
+
+export function groupsFor(incidentId: string) { return GROUPS.filter((g) => g.incidentId === incidentId) }
+export function offersFor(incidentId: string, offers = loadOffers()) { return offers.filter((o) => o.incidentId === incidentId) }
+export function callsFor(incidentId: string) { return CALLS.filter((c) => c.incidentId === incidentId) }
+
+export function distanceKm(a: { lat: number; lon: number }, b: { lat: number; lon: number }) {
+  const rad = Math.PI / 180
+  const dLat = (b.lat - a.lat) * rad
+  const dLon = (b.lon - a.lon) * rad
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLon / 2) ** 2
+  return 6371 * 2 * Math.asin(Math.sqrt(h))
+}
+
+export const RESOURCE_NAMES: Record<Resource, Text> = {
+  blankets: { en: 'blankets', hi: 'कंबल' },
+  meals: { en: 'hot meals', hi: 'गर्म खाने' },
+  shelter: { en: 'warm beds', hi: 'गर्म बिस्तर' },
+}
