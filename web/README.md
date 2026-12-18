@@ -1,0 +1,41 @@
+# Raahat web demo
+
+Raahat is a bilingual winter relief PWA. Its Sonamarg drill uses fictional data. Requests and offers can be saved on the device, and the control-room plan and handover are scripted demonstrations.
+
+## Run locally
+
+Use Node.js 24 or later with npm.
+
+```sh
+npm ci
+npm run dev
+```
+
+For a production preview, including the service worker and install manifest:
+
+```sh
+npm run build
+npm run preview
+```
+
+Open the localhost address printed by Vite. To try the offline shell, visit the production preview online first and wait for the service worker to activate. Then switch the browser to offline and reload. Install from the browser menu if supported. The demo stores its language preference and local request and offer drafts in browser storage.
+
+## Checks
+
+```sh
+npm run typecheck
+node --test tests/demo.test.mjs
+node --test tests/pwa.test.mjs
+```
+
+The PWA checks require a completed production build. They verify the manifest, PNG dimensions and generated precache list.
+
+On Windows PowerShell systems that block npm scripts, use `npm.cmd` in place of `npm`. When working in a restricted workspace, Vite's config loader and Workbox may also need a project-local temporary directory:
+
+```powershell
+New-Item -ItemType Directory -Force .npm-cache | Out-Null
+$env:TEMP = (Resolve-Path .npm-cache).Path
+$env:TMP = $env:TEMP
+npm.cmd run build -- --configLoader runner
+npm.cmd run preview -- --configLoader runner
+```
