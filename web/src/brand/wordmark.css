@@ -1,0 +1,30 @@
+.rw-peak { display: inline-block; height: 0.7em; width: 0.434em; margin: 0 0.012em; vertical-align: baseline; overflow: visible; }
+.rw-cap { fill: var(--wm-snow, var(--paper)); }
+.rw-road { fill: var(--accent); }
+.rw-latin { font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 800; letter-spacing: 0.01em; line-height: 0.82; white-space: nowrap; }
+
+.rw-compact { display: inline-flex; align-items: center; gap: 10px; min-height: var(--touch, 48px); color: var(--ink); }
+.rw-mark { width: 38px; height: auto; flex: none; }
+.rw-compact-en { font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 1.5rem; letter-spacing: 0.04em; line-height: 1; }
+.rw-compact-hi { font-family: 'Noto Sans Devanagari', sans-serif; font-weight: 600; font-size: 1.05rem; line-height: 1; color: var(--muted); padding-left: 10px; border-left: 2px solid var(--line); }
+.rw-compact[data-primary='hi'] .rw-compact-hi { order: 1; font-size: 1.4rem; font-weight: 700; color: var(--ink); border: 0; padding: 0; }
+.rw-compact[data-primary='hi'] .rw-compact-en { order: 2; font-size: 1.05rem; font-weight: 800; color: var(--muted); padding-left: 10px; border-left: 2px solid var(--line); }
+.rw-compact[data-primary='hi'] .rw-mark { order: 0; }
+
+.rw-hero { display: inline-flex; flex-direction: column; align-items: stretch; gap: 0.08em; color: var(--ink); }
+.rw-hero .rw-latin { font-size: 1em; }
+.rw-deva { display: flex; align-items: flex-start; gap: 0; font-family: 'Noto Sans Devanagari', sans-serif; font-weight: 700; font-size: 0.42em; line-height: 1.25; }
+.rw-deva-word { flex: none; }
+/* the shirorekha keeps going as a ridge line */
+.rw-ridge { flex: 1; height: 0.085em; margin-top: 0.285em; margin-left: -0.02em; background: currentColor; min-width: 1em; }
+.rw-hero[data-primary='hi'] .rw-deva { order: -1; font-size: 0.62em; }
+.rw-hero[data-primary='hi'] .rw-latin { font-size: 0.62em; }
+
+@media (max-width: 380px) {
+  .rw-compact { gap: 6px; }
+  .rw-mark { width: 29px; }
+  .rw-compact-en { font-size: 1.25rem; }
+  .rw-compact-hi { font-size: 0.95rem; padding-left: 6px; }
+  .rw-compact[data-primary='hi'] .rw-compact-hi { font-size: 1.15rem; }
+  .rw-compact[data-primary='hi'] .rw-compact-en { font-size: 0.9rem; padding-left: 6px; }
+}

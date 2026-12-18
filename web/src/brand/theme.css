@@ -1,0 +1,52 @@
+/* Raahat brand theme: global tokens and minimal reset. Fontsource is loaded by main.tsx. */
+
+:root {
+  /* shared contract */
+  --ink: #122E2B;          /* pine ink */
+  --muted: #47635E;        /* slate, 6.4:1 on snow */
+  --paper: #F4F8F7;        /* snow */
+  --surface: #FFFFFF;
+  --line: #C3D5D1;         /* frost, one step darker so rules stay visible */
+  --accent: #F2B84B;       /* amber, always with pine text */
+  --accent-ink: #122E2B;
+  --display: 'Barlow Condensed', 'Noto Sans Devanagari', 'Arial Narrow', sans-serif;
+  --body: 'Noto Sans', 'Noto Sans Devanagari', system-ui, sans-serif;
+  /* brand extras */
+  --frost: #DCE8E6;
+  --danger: #9F3026;       /* brick */
+  --danger-wash: #F6E4E1;
+  --amber-wash: #FCEFD3;
+  --touch: 48px;
+  --gutter: clamp(16px, 4.5vw, 40px);
+  --measure: 72ch;
+  color-scheme: light;
+}
+:root:lang(hi), [lang='hi'] {
+  --body: 'Noto Sans Devanagari', 'Noto Sans', system-ui, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 1rem;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+:lang(hi) body, body:lang(hi) { line-height: 1.7; }
+h1, h2, h3, h4, p, ul, ol, dl, dd, figure { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+img, svg { display: block; max-width: 100%; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; box-shadow: 0 0 0 6px var(--accent); border-radius: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
