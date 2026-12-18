@@ -91,7 +91,7 @@
 }
 .rh-lang button {
   min-width: 48px;
-  min-height: 44px;
+  min-height: 48px;
   padding: 0 12px;
   background: transparent;
   color: var(--rh-ink);
@@ -211,16 +211,16 @@
     gap: 12px;
     min-height: 52px;
     padding: 0 20px;
-    color: var(--rh-muted);
+    color: #47635e;
     font-size: 0.9375rem;
     text-align: left;
   }
   .rh-nav a:hover {
-    color: var(--rh-ink);
+    color: #122e2b;
     background: var(--rh-line);
   }
   .rh-nav a[aria-current="page"] {
-    color: var(--rh-ink);
+    color: #122e2b;
     background: var(--rh-line);
   }
   .rh-nav a[aria-current="page"]::before {
@@ -240,7 +240,6 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .rh-nav a,
   .rh-lang button {
     transition: color 120ms ease, background-color 120ms ease;
   }

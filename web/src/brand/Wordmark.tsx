@@ -2,13 +2,13 @@ import './wordmark.css'
 
 type Lang = 'en' | 'hi'
 
-/** A heavy condensed "A" drawn as a peak: no crossbar, jagged snow cap. */
+/** A heavy condensed "A" with a snow cap and a clear crossbar. */
 function Peak({ road = false }: { road?: boolean }) {
   return (
-    <svg className="rw-peak" viewBox="0 0 62 100" aria-hidden="true" focusable="false">
+    <svg className="rw-peak" viewBox="0 0 62 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
       <path d="M0 100 L22 0 H40 L62 100 H43 L31 38 L19 100 Z" fill="currentColor" />
       <path className="rw-cap" d="M22 0 H40 L46.6 30 L41 24.5 L36 32 L31 23.5 L26 31 L21 25.5 L15.4 30 Z" />
-      {road && <rect className="rw-road" x="21" y="84" width="20" height="7" />}
+      <rect className={road ? 'rw-road' : undefined} x="14" y="68" width="34" height="12" fill="currentColor" />
     </svg>
   )
 }
