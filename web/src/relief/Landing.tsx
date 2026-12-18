@@ -59,7 +59,7 @@ export default function Landing({ lang }: { lang: Lang }) {
   }).sort((a, b) => (a.km !== null && b.km !== null ? a.km - b.km : Number(b.inc.severity === 'severe') - Number(a.inc.severity === 'severe') || b.open - a.open))
 
   return (
-    <div className="rl-page" lang={lang}>
+    <div className="rl-page rl-landing" lang={lang}>
       <section className="rl-intro" aria-labelledby="rl-title">
         <img className="rl-hero" src="/valley.jpg" width={1600} height={1067} alt={t.heroAlt} fetchPriority="high" />
         <div className="rl-intro-words">

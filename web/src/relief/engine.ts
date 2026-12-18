@@ -1,4 +1,4 @@
-// Distribution engine v1: a deterministic greedy allocator (no AI). Pure functions, so tests can run it directly.
+﻿// Distribution engine v1: a deterministic greedy allocator (no AI). Pure functions, so tests can run it directly.
 // Order: most exposed groups first (outdoors, then unheated, then heated), warmth before food for anyone exposed,
 // then groups with more vulnerable people. Same-place suppliers are preferred, then the largest remaining stock.
 // Approved and delivered lines are kept on a re-plan; only proposed lines are redone.
@@ -34,6 +34,8 @@ export interface Allocation {
   resource: Resource
   qty: number
   status: 'proposed' | 'approved' | 'delivered'
+  /** Set when a coordinator edited the line; it is kept on re-runs while its offer stands. */
+  manual?: boolean
 }
 
 export interface Shortage { groupId: string; resource: Resource; qty: number }
@@ -52,7 +54,7 @@ function resourceRank(group: Group, resource: Resource): number {
  *  Delivered lines always stand, even when the offer is later cancelled (the goods already arrived). */
 export function keptLines(previous: Allocation[], offers: Offer[]): Allocation[] {
   const active = new Set(offers.filter((o) => o.status === 'active').map((o) => o.id))
-  return previous.filter((a) => a.status === 'delivered' || (a.status === 'approved' && active.has(a.offerId)))
+  return previous.filter((a) => a.status === 'delivered' || ((a.status === 'approved' || a.manual) && active.has(a.offerId)))
 }
 
 export function planDistribution(groups: Group[], offers: Offer[], previous: Allocation[] = []): Plan {

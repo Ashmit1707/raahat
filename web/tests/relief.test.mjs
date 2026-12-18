@@ -47,3 +47,15 @@ test('public still-needed counts only resources, never people or places', () => 
   const cancelled = offers.map((o) => (o.id === 'shop-3' ? { ...o, status: 'cancelled' } : o))
   assert.deepEqual(stillNeeded(groups, cancelled), { blankets: 6 })
 })
+
+test('a coordinator edit survives a re-run and the validator catches over-promising', () => {
+  const first = planDistribution(groups, offers).allocations
+  const line = first.find((a) => a.groupId === 'snm-family' && a.resource === 'blankets')
+  const edited = first.map((a) => (a === line ? { ...a, offerId: 'shop-3', manual: true } : a))
+  assert.ok(validatePlan(groups, offers, edited).some((p) => p.startsWith('shop-3')), 'shop-3 now gives 18 of 12')
+  const fixed = edited.map((a) => (a.groupId === 'snm-drivers' && a.resource === 'blankets' ? { ...a, qty: 6 } : a))
+  const replan = planDistribution(groups, offers, fixed)
+  assert.ok(replan.allocations.some((a) => a.manual && a.groupId === 'snm-family' && a.offerId === 'shop-3'))
+  assert.deepEqual(validatePlan(groups, offers, replan.allocations), [])
+  assert.deepEqual(replan.shortages, [])
+})

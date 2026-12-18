@@ -1,5 +1,5 @@
 ﻿import { useEffect, useState } from 'react'
-import { ArrowRight, Check, PhoneIncoming, Play, RotateCcw, TriangleAlert, X } from 'lucide-react'
+import { ArrowRight, Check, Pencil, PhoneIncoming, Play, RotateCcw, Trash2, TriangleAlert, X } from 'lucide-react'
 import { callsFor, cancelOffer, GROUP_LABELS, groupsFor, INCIDENTS, loadPlan, offersFor, resetDrill, RESOURCE_NAMES, savePlan, STORE_EVENT, type Lang } from './data'
 import { planDistribution, validatePlan, type Allocation } from './engine'
 import { useOffers } from './useRelief'
@@ -20,6 +20,10 @@ const copy = {
     changed: 'New pledges can cover part of the shortage. Re-run the distribution.',
     valid: 'Plan checked: no supplier over-promised, no group over-supplied.',
     reset: 'Reset drill', handover: 'Open handover check',
+    edit: 'Edit', doneEdit: 'Done', edited: 'edited', amount: 'Amount', supplier: 'From', recipient: 'To', remove: 'Remove line',
+    problems: 'Fix these before approving:',
+    over: (from: string, used: number, qty: number) => `${from} would give ${used}, but pledged only ${qty}.`,
+    extra: (who: string, got: number, need: number, r: string) => `${who} would get ${got} ${r}, but needs ${need}.`,
   },
   hi: {
     title: 'समन्वयक बोर्ड', sim: 'इसी डिवाइस पर अभ्यास का डेटा। कोई संदेश नहीं भेजा जाता।',
@@ -35,6 +39,10 @@ const copy = {
     changed: 'नए वादे कमी का कुछ हिस्सा पूरा कर सकते हैं। वितरण दोबारा चलाएँ।',
     valid: 'योजना जाँची गई: किसी सप्लायर से ज़्यादा नहीं लिया, किसी समूह को ज़्यादा नहीं दिया।',
     reset: 'अभ्यास रीसेट करें', handover: 'हैंडओवर जाँच खोलें',
+    edit: 'बदलें', doneEdit: 'हो गया', edited: 'बदला गया', amount: 'मात्रा', supplier: 'कहाँ से', recipient: 'किसे', remove: 'पंक्ति हटाएँ',
+    problems: 'मंज़ूरी से पहले इन्हें ठीक करें:',
+    over: (from: string, used: number, qty: number) => `${from} से ${used} लिए जा रहे हैं, पर वादा सिर्फ़ ${qty} का है।`,
+    extra: (who: string, got: number, need: number, r: string) => `${who} को ${got} ${r} मिल रहे हैं, पर ज़रूरत ${need} की है।`,
   },
 }
 
@@ -43,6 +51,7 @@ export default function Board({ lang }: { lang: Lang }) {
   const offers = useOffers()
   const [id, setId] = useState(INCIDENTS[0].id)
   const [plan, setPlan] = useState<Allocation[] | null>(() => loadPlan(INCIDENTS[0].id))
+  const [editing, setEditing] = useState('')
 
   useEffect(() => {
     const refresh = () => setPlan(loadPlan(id))
@@ -64,6 +73,10 @@ export default function Board({ lang }: { lang: Lang }) {
     return { g, r, qty: n - got }
   })).filter((s) => s.qty > 0) : []
   const problems = plan ? validatePlan(groups, mine, live) : []
+  const issues = plan ? [
+    ...mine.map((o) => ({ o, used: live.filter((a) => a.offerId === o.id).reduce((s, a) => s + a.qty, 0) })).filter(({ o, used }) => used > o.qty).map(({ o, used }) => t.over(o.from, used, o.qty)),
+    ...groups.flatMap((g) => (Object.keys(RESOURCE_NAMES) as (keyof typeof RESOURCE_NAMES)[]).map((r) => ({ g, r, got: live.filter((a) => a.groupId === g.id && a.resource === r).reduce((s, a) => s + a.qty, 0) })).filter(({ g, r, got }) => got > (g.needs[r] ?? 0)).map(({ g, r, got }) => t.extra(GROUP_LABELS[g.id][lang], got, g.needs[r] ?? 0, RESOURCE_NAMES[r][lang])))
+  ] : []
   const spare = (r: string) => active.filter((o) => o.resource === r).reduce((s, o) => s + o.qty, 0) - live.filter((a) => a.resource === r && offerOf(a.offerId)?.status === 'active').reduce((s, a) => s + a.qty, 0)
   const canCover = shortages.some((s) => spare(s.r) > 0)
 
@@ -71,6 +84,9 @@ export default function Board({ lang }: { lang: Lang }) {
   const run = () => save(planDistribution(groups, mine, plan ?? []).allocations)
   const approveAll = () => save(live.map((a) => (a.status === 'proposed' ? { ...a, status: 'approved' } : a)))
   const deliver = (aid: string) => save(live.map((a) => (a.id === aid ? { ...a, status: 'delivered' } : a)))
+  // A coordinator edit makes the line manual (kept on re-runs) and sends it back for approval.
+  const change = (aid: string, patch: Partial<Allocation>) => save(live.map((a) => (a.id === aid ? { ...a, ...patch, manual: true, status: 'proposed' } : a)))
+  const remove = (aid: string) => { setEditing(''); save(live.filter((a) => a.id !== aid)) }
   const status = { proposed: t.proposed, approved: t.approved, delivered: t.delivered }
   const openNeed = (iid: string) => {
     const p = loadPlan(iid)
@@ -142,13 +158,33 @@ export default function Board({ lang }: { lang: Lang }) {
                     <strong>{a.qty} {RESOURCE_NAMES[a.resource][lang]}</strong>
                     <span>{offerOf(a.offerId)?.from} → {GROUP_LABELS[a.groupId][lang]}</span>
                     <span className="rl-line-end">
-                      <em className="rl-tag">{status[a.status]}</em>
+                      <em className="rl-tag">{status[a.status]}{a.manual ? ` · ${t.edited}` : ''}</em>
                       {a.status === 'approved' && <button type="button" className="rl-btn rl-btn--small rl-btn--quiet" onClick={() => deliver(a.id)}><Check size={16} aria-hidden="true" />{t.deliver}</button>}
+                      {a.status !== 'delivered' && <button type="button" className="rl-btn rl-btn--small rl-btn--quiet" aria-expanded={editing === a.id} onClick={() => setEditing(editing === a.id ? '' : a.id)}><Pencil size={16} aria-hidden="true" />{editing === a.id ? t.doneEdit : t.edit}</button>}
                     </span>
+                    {editing === a.id && (
+                      <div className="rl-edit">
+                        <label className="rl-field"><span>{t.amount}</span>
+                          <input type="number" inputMode="numeric" min={1} value={a.qty} onChange={(e) => change(a.id, { qty: Math.max(1, Number(e.target.value) || 1) })} />
+                        </label>
+                        <label className="rl-field"><span>{t.supplier}</span>
+                          <select value={a.offerId} onChange={(e) => change(a.id, { offerId: e.target.value })}>
+                            {active.filter((o) => o.resource === a.resource).map((o) => <option key={o.id} value={o.id}>{o.from} · {o.place} ({o.qty})</option>)}
+                          </select>
+                        </label>
+                        <label className="rl-field"><span>{t.recipient}</span>
+                          <select value={a.groupId} onChange={(e) => change(a.id, { groupId: e.target.value })}>
+                            {groups.filter((g) => (g.needs[a.resource] ?? 0) > 0).map((g) => <option key={g.id} value={g.id}>{GROUP_LABELS[g.id][lang]}</option>)}
+                          </select>
+                        </label>
+                        <button type="button" className="rl-btn rl-btn--small rl-btn--quiet" onClick={() => remove(a.id)}><Trash2 size={16} aria-hidden="true" />{t.remove}</button>
+                      </div>
+                    )}
                   </li>
                 ))}
               </ul>
-              {live.some((a) => a.status === 'proposed') && <button type="button" className="rl-btn rl-btn--wide" onClick={approveAll}><Check size={20} aria-hidden="true" />{t.approve}</button>}
+              {problems.length > 0 && <div className="rl-alert" role="alert"><TriangleAlert size={20} aria-hidden="true" /><div><p>{t.problems}</p><ul>{issues.map((p) => <li key={p}>{p}</li>)}</ul></div></div>}
+              {live.some((a) => a.status === 'proposed') && <button type="button" className="rl-btn rl-btn--wide" onClick={approveAll} disabled={problems.length > 0}><Check size={20} aria-hidden="true" />{t.approve}</button>}
               <h3>{t.shortTitle}</h3>
               {shortages.length ? (
                 <ul className="rl-short">{shortages.map((s) => <li key={s.g.id + s.r}><strong>{s.qty} {RESOURCE_NAMES[s.r as keyof typeof RESOURCE_NAMES][lang]}</strong> · {GROUP_LABELS[s.g.id][lang]}</li>)}</ul>

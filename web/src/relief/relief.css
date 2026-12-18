@@ -166,3 +166,30 @@
 
 .rl-choices span { display: inline-block; }
 .rl-choices span::first-letter { text-transform: uppercase; }
+
+/* Responsive pass: compact phone cards; on wide screens the list sits beside the intro. */
+.rl-landing .rl-intro h1 { font-size: clamp(2rem, 1.3rem + 3vw, 3.5rem); }
+.rl-landing .rl-lede { font-size: var(--t-body); }
+.rl-landing .rl-intro-words .rl-btn { width: 100%; }
+.rl-incident img { aspect-ratio: 2 / 1; }
+.rl-incident-body { gap: 10px; padding: 16px; }
+.rl-summary { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.rl-incident-page .rl-summary { display: block; -webkit-line-clamp: unset; }
+.rl-incident-body .rl-btn { width: 100%; }
+@media (min-width: 760px) {
+  .rl-landing .rl-intro-words .rl-btn, .rl-incident-body .rl-btn { width: auto; }
+  .rl-incident { grid-template-columns: 240px minmax(0, 1fr); }
+  .rl-incident img { min-height: 100%; aspect-ratio: auto; }
+}
+@media (min-width: 1100px) {
+  .rl-landing { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 48px; align-items: start; }
+  .rl-landing .rl-intro { grid-template-columns: 1fr; padding-top: 8px; }
+  .rl-landing .rl-hero { grid-row: 2; aspect-ratio: 4 / 3; max-height: 46svh; }
+  .rl-landing .rl-intro-words { grid-row: 1; }
+  .rl-landing .rl-incidents { padding-top: 8px; }
+  .rl-landing .rl-ask { grid-column: 1 / -1; }
+}
+.rl-edit { display: grid; gap: 10px; margin-top: 8px; padding-top: 10px; }
+.rl-edit .rl-field input, .rl-edit .rl-field select { min-height: 48px; }
+.rl-alert ul { margin-top: 4px; font-weight: 400; }
+.rl-lines li { grid-template-columns: minmax(0, 1fr); }
