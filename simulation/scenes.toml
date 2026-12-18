@@ -1,0 +1,365 @@
+# Specific situations. Each one names its people, place and trouble, and says what it tests.
+# like = real events it is modelled on (ids in research/data/winter_events.csv). None = invented.
+# groups = how many such groups [low, typical, high]
+
+[scene.pass_blizzard_trucks]
+story = "A convoy is caught near the top of Zojila. The drivers will not leave their loads."
+like = ["E01", "E31"]
+incident = "blizzard"
+places = ["zojila"]
+people = "truck_convoy"
+situation = "cold_vehicle"
+groups = [1, 3, 8]
+trouble = ["refuses_help", "signal_lost"]
+tests = "Help must reach people who refuse to move, so blankets and food go up instead"
+[scene.pass_blizzard_families]
+story = "Family cars are stuck behind trucks on the pass after dark."
+like = ["E01", "E27"]
+incident = "blizzard"
+places = ["zojila"]
+people = "tourist_family"
+situation = "out_of_fuel"
+groups = [5, 40, 150]
+vulnerable = ["infant", "elderly"]
+trouble = ["count_too_low", "group_splits"]
+tests = "Far more people than first reported, and babies in freezing cars"
+[scene.hotels_full]
+story = "Sonamarg is full for New Year. Late arrivals go hotel to hotel in the snow."
+like = ["E10", "E11"]
+incident = "event_crowd"
+places = ["sonamarg"]
+people = "tourist_friends"
+situation = "turned_away"
+groups = [3, 12, 40]
+trouble = ["shelter_fills_up", "offer_has_condition"]
+tests = "Shelter runs out, and some hosts accept only families"
+[scene.mosque_opens]
+story = "A tour bus stops at Gund. The mosque committee opens its heated hall."
+like = ["E10"]
+incident = "heavy_snow"
+places = ["gund"]
+people = "tour_bus"
+situation = "crowded_hall"
+groups = [1, 2, 4]
+givers = ["mosque_committee", "household"]
+trouble = ["group_grows"]
+tests = "One big group, many small offers to combine"
+[scene.homes_open]
+story = "Villagers take in shared-taxi passengers, a few per house."
+like = ["E10"]
+incident = "heavy_snow"
+places = ["gund", "gagangir"]
+people = "shared_taxi"
+situation = "outside_vehicle"
+groups = [2, 8, 20]
+givers = ["household", "homestay"]
+trouble = ["group_splits", "offered_twice"]
+tests = "Groups larger than any single home"
+[scene.school_trip]
+story = "Two school buses are stuck. Teachers report separately and the numbers do not match."
+like = ["E26"]
+incident = "heavy_snow"
+places = ["gagangir"]
+people = "school_group"
+situation = "crowded_hall"
+groups = [1, 2, 3]
+vulnerable = ["child"]
+trouble = ["duplicate_report", "count_inflated"]
+tests = "Overlapping reports about the same children"
+[scene.sports_cadets]
+story = "Young athletes and coaches miss their connection and wait on the road."
+like = ["E07"]
+incident = "landslide"
+places = ["kangan_gund_road"]
+people = "sports_team"
+situation = "cold_vehicle"
+groups = [1, 1, 2]
+trouble = ["road_reopens_shuts"]
+tests = "The road opens, then shuts again mid-delivery"
+[scene.newborn_heading_home]
+story = "Parents with a newborn are stuck on the way home from hospital in Kangan."
+like = ["E08"]
+incident = "heavy_snow"
+places = ["kangan_gund_road"]
+people = "patient_travel"
+situation = "cold_vehicle"
+groups = [1, 1, 2]
+vulnerable = ["newborn"]
+trouble = ["phone_dies"]
+tests = "A tiny group must outrank a much larger one"
+[scene.oxygen_running_out]
+story = "A lung patient's oxygen will finish tonight and the road is shut."
+like = ["E08"]
+incident = "village_cut_off"
+places = ["kullan"]
+people = "local_household"
+situation = "power_cut_home"
+groups = [1, 1, 1]
+vulnerable = ["needs_oxygen"]
+trouble = ["road_closes"]
+tests = "Goes straight to 112/108 and is never queued"
+[scene.labour_in_village]
+story = "A woman goes into labour in a cut-off village."
+incident = "village_cut_off"
+places = ["nilgrar"]
+people = "local_household"
+situation = "home_cut_off"
+groups = [1, 1, 1]
+vulnerable = ["in_labour"]
+trouble = ["road_partly_open"]
+tests = "Emergency language must be recognised in any language"
+[scene.tunnel_jam]
+story = "Traffic stops inside the tunnel for hours. Smoke, no toilets, no water."
+like = ["E02", "E23"]
+incident = "traffic_jam"
+places = ["sonamarg_tunnel"]
+people = "public_bus"
+situation = "stuck_in_tunnel"
+groups = [1, 4, 10]
+trouble = ["signal_lost", "place_is_vague"]
+tests = "Silence from a crowded place does not mean it is safe"
+[scene.tunnel_commuters]
+story = "Office workers are held when the tunnel is shut after an avalanche warning."
+like = ["E11"]
+incident = "tunnel_shut"
+places = ["sonamarg_tunnel"]
+people = "commuters"
+situation = "warm_vehicle"
+groups = [5, 25, 80]
+trouble = ["need_cancelled"]
+tests = "Comfortable now, freezing once the fuel runs out"
+[scene.couple_by_car]
+story = "A couple's car slides off the road at night."
+like = ["E15"]
+incident = "black_ice"
+places = ["gund_gagangir_road"]
+people = "tourist_couple"
+situation = "sliding_vehicle"
+groups = [1, 1, 2]
+trouble = ["place_is_vague"]
+tests = "Rescue case with no clear location"
+[scene.carbon_monoxide]
+story = "A family keeps the engine on with snow up to the windows and says they feel sleepy."
+incident = "heavy_snow"
+places = ["gund_gagangir_road"]
+people = "tourist_family"
+situation = "snowed_in_vehicle"
+groups = [1, 1, 3]
+trouble = ["phone_dies"]
+tests = "A calm message that hides a deadly danger"
+[scene.avalanche_on_road]
+story = "An avalanche at Hung hits vehicles. Others are trapped on both sides."
+like = ["E03", "E16"]
+incident = "avalanche_road"
+places = ["hung"]
+people = "shared_taxi"
+situation = "under_avalanche"
+groups = [1, 2, 4]
+trouble = ["second_avalanche", "road_closes"]
+tests = "Rescue first, while supplies reroute around a closed road"
+[scene.workers_camp_hit]
+story = "A road crew's camp is hit by an avalanche."
+like = ["E09"]
+incident = "avalanche_camp"
+places = ["nilgrar"]
+people = "road_workers"
+situation = "under_avalanche"
+groups = [1, 1, 2]
+trouble = ["count_too_low"]
+tests = "Emergency with an uncertain number of people"
+[scene.tunnel_labour_camp]
+story = "Tunnel workers' huts lose power in a cold wave."
+incident = "cold_wave"
+places = ["gagangir"]
+people = "tunnel_workers"
+situation = "tin_shed"
+groups = [1, 2, 4]
+trouble = ["temperature_drops"]
+tests = "A large adult group that gets colder each hour"
+[scene.labourers_rented_room]
+story = "Labourers from the plains share one room with a single blanket."
+incident = "cold_wave"
+places = ["kangan"]
+people = "migrant_labour"
+situation = "cold_room"
+groups = [1, 4, 12]
+trouble = ["duplicate_report"]
+tests = "Quiet, long-lasting need that is easy to overlook"
+[scene.elderly_alone]
+story = "An elderly couple has no power and will not leave home."
+incident = "power_cut"
+places = ["mamar", "hariganiwan"]
+people = "elderly_couple"
+situation = "power_cut_home"
+groups = [1, 5, 15]
+vulnerable = ["elderly", "heart_patient"]
+trouble = ["refuses_help"]
+tests = "Supplies must go to them"
+[scene.village_rations]
+story = "A village has been cut off for days. Homes are warm but food is running low."
+like = ["E17", "E32"]
+incident = "village_cut_off"
+places = ["nilgrar"]
+people = "local_household"
+situation = "home_cut_off"
+groups = [5, 20, 60]
+trouble = ["no_one_to_carry"]
+tests = "Slow-growing need against urgent road cases"
+[scene.frozen_taps]
+story = "Pipes freeze across a village. There is heat but no water."
+incident = "water_frozen"
+places = ["gund", "cherwan"]
+people = "local_household"
+situation = "frozen_pipes"
+groups = [5, 25, 80]
+trouble = ["duplicate_report"]
+tests = "Many neighbours report one shared problem"
+[scene.roof_down]
+story = "Snow brings a roof down. The family is out in the open."
+incident = "roof_collapse"
+places = ["cherwan", "kullan"]
+people = "local_household"
+situation = "turned_away"
+groups = [1, 1, 3]
+vulnerable = ["child", "injured"]
+trouble = ["need_changes"]
+tests = "One group with both an emergency and a shelter need"
+[scene.fruit_trucks]
+story = "Apple trucks are held for days and the drivers run out of food and money."
+like = ["E22"]
+incident = "one_way_hold"
+places = ["kangan_gund_road"]
+people = "fruit_truck_crew"
+situation = "warm_vehicle"
+groups = [5, 30, 120]
+trouble = ["refuses_help", "late_delivery"]
+tests = "Hundreds of tiny groups at one spot"
+[scene.tanker_held]
+story = "Fuel tankers wait at Baltal. They cannot use heaters near the load."
+incident = "one_way_hold"
+places = ["baltal"]
+people = "fuel_tanker_crew"
+situation = "cold_vehicle"
+groups = [2, 10, 40]
+trouble = ["refuses_help"]
+tests = "No flame or heater may be sent"
+[scene.trucks_parked_town]
+story = "Trucks fill the roadside at Sonamarg, crew by crew, as the pass shuts."
+like = ["E30"]
+incident = "one_way_hold"
+places = ["sonamarg"]
+people = "truck_crew"
+situation = "out_of_fuel"
+groups = [10, 50, 200]
+trouble = ["duplicate_report", "gave_it_elsewhere"]
+tests = "Many similar requests in one place: are they duplicates or not?"
+[scene.bikers_frozen]
+story = "Bikers are caught by black ice with wet gloves and no cover."
+incident = "black_ice"
+places = ["gund_gagangir_road"]
+people = "bikers"
+situation = "outside_vehicle"
+groups = [1, 2, 4]
+trouble = ["need_changes"]
+tests = "No vehicle to shelter in, so the clock is short"
+[scene.skiers_overdue]
+story = "Skiers are caught above Sonamarg in a tent."
+incident = "heavy_snow"
+places = ["sonamarg_meadow"]
+people = "skiers_trekkers"
+situation = "in_tent"
+groups = [1, 1, 3]
+vulnerable = ["altitude_sick"]
+trouble = ["signal_lost", "place_is_vague"]
+tests = "Nobody can drive to them"
+[scene.walked_away]
+story = "Travellers leave their car and try to walk to the next village."
+like = ["E28"]
+incident = "heavy_snow"
+places = ["gund_gagangir_road"]
+people = "walkers"
+situation = "walking_in_snow"
+groups = [1, 2, 5]
+vulnerable = ["severe_cold"]
+trouble = ["group_already_left", "phone_dies"]
+tests = "A moving group; in the real event three people died"
+[scene.crash_survivors]
+story = "Two vehicles collide on ice. The uninjured stand in the cold."
+like = ["E15"]
+incident = "vehicle_crash"
+places = ["kangan_gund_road"]
+people = "shared_taxi"
+situation = "outside_vehicle"
+groups = [1, 2, 3]
+vulnerable = ["injured"]
+trouble = ["duplicate_report"]
+tests = "Part of the group is an emergency, the rest needs warmth"
+[scene.wedding_bus]
+story = "A wedding party is stuck with children and grandparents, all in thin clothes."
+incident = "landslide"
+places = ["kangan_gund_road"]
+people = "wedding_party"
+situation = "cold_vehicle"
+groups = [1, 1, 2]
+vulnerable = ["child", "elderly"]
+trouble = ["count_inflated"]
+tests = "One group bigger than most shelters"
+[scene.woman_alone]
+story = "A woman travelling alone does not want to share a hall with strangers."
+incident = "event_crowd"
+places = ["sonamarg"]
+people = "solo_traveller"
+situation = "turned_away"
+groups = [1, 1, 3]
+vulnerable = ["woman_alone"]
+trouble = ["offer_has_condition"]
+tests = "The nearest free place is not always the right one"
+[scene.foreign_visitors]
+story = "Foreign tourists speak only English and do not know the place names."
+incident = "heavy_snow"
+places = ["gagangir"]
+people = "foreign_tourists"
+situation = "cold_room"
+groups = [1, 2, 5]
+trouble = ["place_is_vague"]
+tests = "Location must be worked out by asking"
+[scene.worried_relative]
+story = "A brother in Delhi reports a taxi driver whose phone is off."
+like = ["E36"]
+incident = "traffic_jam"
+places = ["zojila"]
+people = "taxi_driver"
+situation = "asking_for_other"
+groups = [1, 5, 20]
+trouble = ["duplicate_report", "false_report"]
+tests = "Second-hand reports that nobody on site can confirm"
+[scene.hotel_staff_stuck]
+story = "Hotel staff are snowed in. Guests are warm but supplies are low."
+incident = "power_cut"
+places = ["sonamarg"]
+people = "hotel_staff"
+situation = "warm_room"
+groups = [1, 3, 10]
+trouble = ["shelter_loses_heat"]
+tests = "A giver turns into someone who needs help"
+[scene.ponies]
+story = "Pony handlers stay in a cold shed with their animals."
+incident = "cold_wave"
+places = ["sonamarg"]
+people = "pony_handlers"
+situation = "cold_room"
+groups = [1, 3, 8]
+extra_needs = ["fodder"]
+trouble = ["refuses_help"]
+tests = "They will not move unless the animals can too"
+[scene.herders_tent]
+story = "A herding family is caught late in the season in a tent above the valley."
+incident = "heavy_snow"
+places = ["sonamarg_meadow"]
+people = "herders"
+situation = "in_tent"
+groups = [1, 2, 5]
+vulnerable = ["infant", "elderly"]
+extra_needs = ["fodder"]
+trouble = ["signal_lost", "refuses_help"]
+tests = "Remote, vulnerable and unwilling to leave"

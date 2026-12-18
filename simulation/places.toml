@@ -1,0 +1,122 @@
+# The real corridor. Coordinates: OpenStreetMap contributors (ODbL). Populations: Census 2011.
+# Villages and public health centres are real. Businesses and people in the simulator are always
+# invented, so no real hotel or shop is shown making a promise it never made.
+
+[place.kangan]
+name = "Kangan"
+hi = "कंगन"
+kind = "town"
+hub = true
+at = [34.2636, 74.9034]
+metres = 1807
+has = ["CHC Kangan", "Kangan Trauma Hospital", "Mother and Child Care Hospital"]
+[place.cherwan]
+name = "Cherwan"
+hi = "चेरवान"
+kind = "village"
+at = [34.2433, 74.9455]
+[place.mamar]
+name = "Mamar"
+hi = "ममर"
+kind = "village"
+at = [34.2334, 74.9865]
+[place.hariganiwan]
+name = "Hariganiwan"
+hi = "हरिगनीवन"
+kind = "village"
+at = [34.2232, 75.0099]
+[place.gund]
+name = "Gund"
+hi = "गुंड"
+kind = "village"
+hub = true
+at = [34.2581, 75.0888]
+metres = 2099
+people = 3688                 # Gund Sarsingh
+has = ["PHC Gund"]
+[place.kullan]
+name = "Kullan"
+hi = "कुल्लन"
+kind = "village"
+at = [34.2691, 75.1492]
+has = ["PHC Kullan"]
+[place.gagangir]
+name = "Gagangir"
+hi = "गगनगीर"
+kind = "village"
+hub = true
+at = [34.2883, 75.1945]
+metres = 2357
+people = 2755
+[place.sonamarg_tunnel]
+name = "Sonamarg tunnel"      # Z-Morh, open since January 2025
+hi = "सोनमर्ग सुरंग"
+kind = "tunnel"
+at = [34.3004, 75.2290]
+[place.hung]
+name = "Hung"                 # avalanche stretch; position between Gagangir and Sonamarg not confirmed
+hi = "हंग"
+kind = "road"
+[place.sonamarg]
+name = "Sonamarg"
+hi = "सोनमर्ग"
+kind = "town"
+hub = true
+at = [34.3024, 75.2966]
+metres = 2661
+people = 1051
+[place.nilgrar]
+name = "Nilgrar"
+hi = "नीलग्रार"
+kind = "village"
+at = [34.2909, 75.3296]
+[place.baltal]
+name = "Baltal"
+hi = "बालटाल"
+kind = "road"
+at = [34.2566, 75.4171]
+[place.zojila]
+name = "Zojila"
+hi = "ज़ोजिला"
+kind = "pass"
+at = [34.2791, 75.4706]
+metres = 3536
+[place.gund_gagangir_road]
+name = "Gund-Gagangir road"
+hi = "गुंड-गगनगीर रोड"
+kind = "road"
+[place.kangan_gund_road]
+name = "Kangan-Gund road"
+hi = "कंगन-गुंड रोड"
+kind = "road"
+[place.sonamarg_meadow]
+name = "above Sonamarg"       # off-road, skiers and herders
+hi = "सोनमर्ग के ऊपर"
+kind = "wild"
+
+# km and minutes on a CLEAR road (OSRM routing estimate). slow = snow multiplier [low, base, high], assumed.
+[[road]]
+between = ["kangan", "gund"]
+km = 21.4
+minutes = 28
+slow = [1.5, 2.0, 4.0]
+[[road]]
+between = ["gund", "gagangir"]
+km = 11.1
+minutes = 14
+slow = [1.5, 2.5, 5.0]
+[[road]]
+between = ["gagangir", "sonamarg"]
+km = 12.5
+minutes = 15
+slow = [1.5, 2.5, 5.0]
+[[road]]
+between = ["sonamarg", "zojila"]
+km = 23.5
+minutes = 29
+slow = [2.0, 4.0, 8.0]
+
+# Parts for invented names, for example "Chinar Guest House"
+[invented]
+first = ["Chinar", "Snowline", "Pine View", "Sindh Valley", "Blue Poppy", "Glacier Edge", "Walnut", "Riverbend", "Deodar", "White Peak"]
+last = { roadside_dhaba = "Dhaba", budget_hotel = "Guest House", large_hotel = "Resort", homestay = "Homestay", grocery_shop = "Provision Store", clothes_shop = "Garments", chemist = "Medicos", mosque_committee = "Mosque Committee", community_hall = "Community Hall", school = "School", local_ngo = "Relief Trust" }

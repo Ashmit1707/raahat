@@ -1,0 +1,131 @@
+# Scenes for entries that nothing else used. All invented.
+
+[scene.fingers_gone_white]
+story = "Skiers dig in for the night above Sonamarg. One has lost a glove and cannot feel the fingers."
+incident = "heavy_snow"
+places = ["sonamarg_meadow"]
+people = "skiers_trekkers"
+situation = "in_tent"
+groups = [1, 1, 2]
+vulnerable = ["frostbite"]
+givers = ["police_sdrf"]
+trouble = ["signal_lost"]
+tests = "The message sounds calm because frostbite stops hurting"
+[scene.passenger_not_waking]
+story = "Passengers in a cold shared taxi notice that one man is not waking up."
+incident = "black_ice"
+places = ["gund_gagangir_road"]
+people = "shared_taxi"
+situation = "cold_vehicle"
+groups = [1, 1, 1]
+vulnerable = ["unconscious", "elderly"]
+trouble = ["phone_dies"]
+tests = "Goes to 112 at once, while the other passengers still need blankets"
+[scene.breathless_on_the_pass]
+story = "A family is held on the pass. The grandmother is struggling to breathe, and nobody has a cylinder."
+incident = "blizzard"
+places = ["zojila"]
+people = "tourist_family"
+situation = "warm_vehicle"
+groups = [1, 1, 2]
+vulnerable = ["breathless", "elderly"]
+trouble = ["road_closes"]
+tests = "The car is warm, so ranking by cold alone would put them last"
+[scene.cannot_see_in_the_dark]
+story = "An elderly couple has no power. One of them is blind, and they cannot come out to collect anything."
+incident = "power_cut"
+places = ["mamar"]
+people = "elderly_couple"
+situation = "power_cut_home"
+groups = [1, 1, 3]
+vulnerable = ["blind", "elderly"]
+givers = ["household"]
+trouble = ["wrong_drop_point"]
+tests = "Leaving goods at the hub does not count as helping them"
+[scene.bikers_wet_and_bruised]
+story = "Two bikes go down on a wet stretch. Nobody is badly hurt, but everyone is soaked."
+incident = "vehicle_crash"
+places = ["kangan_gund_road"]
+people = "bikers"
+situation = "outside_vehicle"
+groups = [1, 1, 2]
+vulnerable = ["minor_injury", "wet_clothes"]
+givers = ["clothes_shop", "chemist"]
+trouble = ["count_inflated"]
+tests = "A crash with small cuts is not an ambulance case, but wet clothes make the cold urgent"
+[scene.one_went_for_help]
+story = "Friends turned away from every hotel sent one person ahead to look for a room. He has not come back."
+incident = "heavy_snow"
+places = ["sonamarg"]
+people = "tourist_friends"
+situation = "turned_away"
+groups = [1, 1, 2]
+vulnerable = ["member_missing"]
+trouble = ["group_splits", "duplicate_report"]
+tests = "A search for one person and a shelter request for the rest, in the same message"
+[scene.girls_hostel_trip]
+story = "A girls' school group sleeps in a village hall. A teacher asks quietly for sanitary pads."
+incident = "heavy_snow"
+places = ["gund"]
+people = "school_group"
+situation = "crowded_hall"
+groups = [1, 1, 2]
+extra_needs = ["sanitary_pads"]
+givers = ["chemist", "grocery_shop"]
+trouble = ["need_changes"]
+tests = "A small need that is easily lost beside hundreds of meals"
+[scene.pure_veg_bus]
+story = "A tour bus of strict vegetarians is held in Kangan. The meals on offer contain meat."
+incident = "one_way_hold"
+places = ["kangan"]
+people = "tour_bus"
+situation = "crowded_hall"
+groups = [1, 1, 2]
+extra_needs = ["special_meals"]
+givers = ["gurdwara", "roadside_dhaba"]
+trouble = ["offer_unsuitable"]
+tests = "Enough meals on paper, but not ones they will eat"
+[scene.petrol_not_diesel]
+story = "Commuters are stopped with empty tanks. Their cars need petrol, and the first offer is diesel."
+incident = "one_way_hold"
+places = ["kangan_gund_road"]
+people = "commuters"
+situation = "cold_vehicle"
+groups = [2, 6, 20]
+extra_needs = ["petrol"]
+givers = ["fuel_pump"]
+trouble = ["offer_unsuitable"]
+tests = "Two fuels that must never be swapped"
+[scene.dead_taxi]
+story = "A shared taxi will not start, and the cars behind it cannot pass."
+incident = "vehicle_breakdown"
+places = ["kangan_gund_road"]
+people = "shared_taxi"
+situation = "cold_vehicle"
+groups = [1, 1, 2]
+extra_needs = ["tow_or_mechanic"]
+givers = ["mechanic", "road_agency"]
+trouble = ["no_one_to_carry"]
+tests = "One tow would end the need for everyone stuck behind"
+[scene.chains_only]
+story = "The road opens to vehicles with snow chains. Most taxi drivers have none."
+incident = "black_ice"
+places = ["gund_gagangir_road"]
+people = "taxi_driver"
+situation = "warm_vehicle"
+groups = [3, 12, 40]
+extra_needs = ["snow_chains"]
+givers = ["tour_gear_shop", "mechanic"]
+trouble = ["road_partly_open", "items_not_returned"]
+tests = "A few sets of chains, lent and returned, could free a whole queue"
+[scene.no_cash_left]
+story = "Truck drivers have been held near Gagangir for days. Food is on sale beside them, but their money is finished."
+incident = "heavy_snow"
+places = ["gund_gagangir_road"]
+people = "truck_crew"
+situation = "out_of_money"
+groups = [2, 5, 12]
+givers = ["roadside_dhaba", "volunteer_group"]
+trouble = ["asks_for_money", "road_cleared_not_opened"]
+celsius = -6
+tests = "Food for sale nearby is no help to people without money, so free offers must reach them first"

@@ -1,0 +1,219 @@
+# Urdu as typed in Kashmir. Draft by a non-native writer; a fluent speaker should correct it.
+# "# unsure" marks the phrases or spellings to check first.
+name = "Urdu"
+confidence = "medium"
+
+[spoken_by]
+local_household = 35
+elderly_couple = 35
+patient_travel = 35
+commuters = 30
+public_bus = 25
+shared_taxi = 25
+wedding_party = 25
+taxi_driver = 20
+hotel_staff = 20
+pony_handlers = 15
+herders = 15
+walkers = 15
+solo_traveller = 10
+ladakh_travellers = 30
+clinic_staff = 30
+hall_strangers = 20
+school_group = 10
+
+[roman]
+open = ["assalam alaikum, madad chahiye", "janab meherbani karke madad karein", "koi hai? Allah ke waaste jawab dein", "salam jinab", "hum log bohat mushkil mein hain"]
+alone = ["main akela hoon yahan", "sirf main hoon, aur koi nahi", "akela banda hoon janab"]
+count = ["hum {n} afraad hain", "{n} log phanse hue hain yahan", "kul {n} bande hain janab", "hum {n} jane hain"]
+place = ["{place} ke qareeb", "{place} se zara aage", "{place} mein hain", "{place} ki taraf"]
+shout = ["KHUDA KE LIYE JALDI!!!", "jaldi karein janab!!", "BOHAT ZAROORI HAI!!"]
+chatter = ["kab se phone mila rahe hain koi uthata nahi", "Allah aap ko jazaye khair de", "ghar wale bohat pareshan hain", "message mil raha hai kya?", "network baar baar ja raha hai", "dua karein hamare liye"]
+correct = ["maazrat, {w} nahi {n} afraad", "ghalat likh diya, {n} hain", "nahi nahi {n} log, {w} nahi"]
+
+[roman.vulnerability]
+newborn = ["nozaida bacha saath hai", "bacha abhi abhi paida hua hai, saath hai"]
+infant = ["sheer khwar bacha hai saath", "godh ka bacha hai hamare saath"]
+child = ["bache bhi saath hain", "chhote bache hain janab"]
+elderly = ["buzurg bhi saath hain", "walid sahab aur walida zaeef hain"]
+pregnant = ["ek khatoon haamla hain", "saath mein haamla aurat hai"]
+wheelchair = ["ek shakhs wheelchair par hai", "ek banda mazoor hai, wheelchair pe"]
+cannot_walk_far = ["walida zyada chal nahi sakti", "ammi se door tak chala nahi jata"]
+deaf = ["ek shakhs ko sunai nahi deta", "hum mein se ek sun nahi sakta"]
+diabetic = ["abbu ko sugar hai, insulin khatam hone wali hai", "walid sugar ke mareez hain, insulin bohat kam hai"]
+heart_patient = ["dil ke mareez saath hain, dawai khatam", "ek dil ka mareez hai, dawa khatam ho gayi"]
+fever = ["ek ko tez bukhar hai", "ek shakhs ko bukhar charha hai"]
+altitude_sick = ["upar aane ke baad sar mein shadeed dard aur ulti", "jab se upar aaye sar phat raha hai, ultiyan ho rahi"]
+needs_oxygen = ["oxygen cylinder aaj raat khatam ho jayega", "mareez oxygen par hai, cylinder raat tak hi chalega"]
+in_labour = ["zachgi ka dard shuru ho gaya hai", "delivery ke dard shuru ho gaye, bacha hone wala hai"]
+severe_cold = ["wo behki behki baatein kar raha hai, kaanpna bhi band ho gaya", "thand se hosh mein nahi lag raha, ab kaanp bhi nahi raha"]
+injured = ["ek shakhs shadeed zakhmi hai", "ek banda buri tarah zakhmi hai, bohat chot aayi"]
+child_alone = ["ek bacha akela hai, walidain nahi mil rahe", "yahan ek bacha hai, maa baap ka pata nahi"]
+woman_alone = ["main akeli khatoon hoon, mehfooz jagah chahiye", "akeli larki hoon safar mein, koi mehfooz jagah batayein"]
+
+[roman.situation]
+walking_in_snow = ["gaari chhor di, barf mein paidal chal rahe hain", "paidal ja rahe hain barf mein, gaari peeche reh gayi"]
+outside_vehicle = ["barf mein bahar khare hain, gaari lock ho gayi", "gaari ke bahar khare hain barf mein, andar nahi ja sakte"]
+in_tent = ["khaime mein hain, barf se dab raha hai", "tent barf ke wazan se jhuk gaya hai, hum andar hain"]
+cold_vehicle = ["gaari mein baithe hain, heater kaam nahi kar raha", "gaari kharab ho gayi, shadeed thand hai", "gaari band, sardi se jam rahe hain"]
+out_of_fuel = ["diesel khatam ho gaya, heater bhi band", "gaari mein tel khatam, ab heater nahi chal raha", "tel khatam janab, heater band ho gaya"]
+warm_vehicle = ["gaari mein hain, heater abhi chal raha hai", "gaari mein baithe hain, thora tel baqi hai", "filhal gaari garam hai, heater on hai"]
+snowed_in_vehicle = ["barf sheeshon tak aa gayi, engine chalu hai, neend aa rahi hai", "gaari barf mein dab rahi hai sheeshe tak, engine on, sab ko ghunoodgi ho rahi"]
+stuck_in_tunnel = ["tunnel ke andar phanse hain, dhuan bohat hai, bathroom nahi", "surang mein ruke hue hain, dhuan bhar gaya, toilet bhi nahi"]
+sliding_vehicle = ["gaari sarak se phisal gayi, khai par latak rahi hai", "gaari phisal kar kinare se latki hui hai"]
+under_avalanche = ["barfani toda gira hai, log barf ke neeche dab gaye", "avalanche aaya, log dabe hue hain"]
+cold_room = ["kamra mila hai magar garmi ka koi intezam nahi", "kamre mein shadeed thand hai", "kamre mein heater nahi hai, sardi bohat"]
+crowded_hall = ["ek hall mein bohat log hain, farsh par so rahe hain", "hall bhara hua hai, sab zameen par lete hain"]
+turned_away = ["sab hotel bhare hue hain, kahan jayein", "har hotel ne mana kar diya, jagah nahi kahin"]
+power_cut_home = ["kal raat se bijli nahi, ghar thanda ho gaya", "bijli kal raat se gayi hui hai, ghar mein bohat thand"]
+frozen_pipes = ["nalke jam gaye, do din se paani nahi aaya", "pipe jam gaye hain, do roz se paani band"]
+home_cut_off = ["gaon ka raasta band hai, rashan khatam ho raha hai", "barfbari se gaon ka raasta kat gaya, rashan thora reh gaya"]
+warm_room = ["hotel mein hain, kamra garam hai", "hotel ka kamra mila hai, garam hai"]
+asking_for_other = ["mera bhai wahan phansa hai, phone band aa raha hai", "bhai udhar phans gaya hai, us ka phone off hai"]
+
+[roman.item]
+meals = ["khana nahi hai", "subah se kuch nahi khaya", "bhooke hain janab, khane ka intezam kar dein"]
+water = ["peene ka paani khatam", "paani chahiye", "paani ki sakht zaroorat hai"]
+blankets = ["kambal chahiye", "orhne ko kuch nahi", "kambal ya razai bhej dein"]
+heated_shelter = ["raat guzarne ki jagah chahiye", "thehrne ka koi intezam nahi", "raat kahan guzarein, koi thikana nahi"]
+hot_drinks = ["kuch garam peene ko mil jaye", "garam chai mil jaye to meherbani"]
+dry_rations = ["chawal aur aata khatam ho raha hai", "aata chawal bas thora sa bacha hai"]
+baby_food = ["bache ka doodh khatam", "bache ke liye doodh chahiye"]
+nappies = ["bache ke diaper chahiye", "diaper khatam ho gaye"]
+sanitary_pads = ["pads chahiye khawateen ke liye", "sanitary pads ki zaroorat hai"]
+sleeping_bags = ["sleeping bag chahiye", "sleeping bag ka intezam kar dein"]
+winter_clothing = ["kapre geele hain, jacket aur moze chahiye", "kapre bheeg gaye, garam jacket aur jurabein bhej dein"]
+firewood = ["lakri aur koyla khatam", "jalane ki lakri nahi bachi, koyla bhi khatam"]
+diesel = ["diesel chahiye", "thora diesel mil jaye"]
+medicine = ["dawai chahiye", "dawa ki zaroorat hai"]
+oxygen = ["oxygen cylinder chahiye", "oxygen cylinder foran bhejein"]
+medical_check = ["doctor ko dikhana hai", "koi doctor aa kar dekh le"]
+ambulance = ["ambulance chahiye", "ambulance foran bhejein"]
+rescue = ["rescue team bhejein", "hamein bachayein, rescue walon ko bhejein"]
+transport_4x4 = ["neeche jane ke liye 4x4 chahiye", "4x4 gaari bhejein, neeche utarna hai"]
+tow_or_mechanic = ["gaari nikalne ke liye koi bhejein", "gaari kheenchne wala chahiye"]
+snow_chains = ["tyre ki chain chahiye", "barf wali chain chahiye tyre ke liye"]
+power = ["phone charge karna hai", "mobile charge karwana hai"]
+toilet = ["yahan bathroom nahi hai", "toilet ka koi intezam nahi"]
+fodder = ["maweshiyon ka chara khatam", "jaanwaron ke liye chara nahi bacha"]
+coordinator_visit = ["kisi ko bhej dein", "meherbani karke koi banda bhejein"]
+
+[roman.spelling]
+bohat = ["bht", "bahut", "bohot", "buhat"]
+hain = ["hn", "hen", "hai"]
+hai = ["h", "he", "hy"]
+nahi = ["nai", "nhi", "nahin", "ni"]
+mein = ["me", "main", "mn"]
+chahiye = ["chahye", "chaiye", "chaheye"]
+gaari = ["gari", "gadi", "gaadi"]
+thand = ["thnd", "thandh"]
+sardi = ["srdi", "sardii"]
+barf = ["baraf", "brf"]
+paani = ["pani", "panii"]
+khana = ["khaana", "kana"]
+khatam = ["khtm", "khatm"]
+kambal = ["kambl", "kumbal"]
+zaroorat = ["zarurat", "zrurat"]
+janab = ["jinab", "jnab"]
+meherbani = ["mehrbani", "meharbani"]
+bache = ["bachay", "bachy"]
+bacha = ["baccha", "bcha"]
+raat = ["rat"]
+dawai = ["dwai", "dawayi"]
+bhejein = ["bhejen", "bejein", "bhejo"]
+log = ["loog", "lok"]
+raasta = ["rasta", "raastha"]
+
+[native]
+open = ["السلام علیکم، مدد چاہیے", "جناب مہربانی کرکے مدد کریں", "کوئی ہے؟ اللہ کے واسطے جواب دیں", "سلام جناب", "ہم لوگ بہت مشکل میں ہیں"]
+alone = ["میں اکیلا ہوں یہاں", "صرف میں ہوں اور کوئی نہیں"]
+count = ["ہم {n} افراد ہیں", "{n} لوگ پھنسے ہوئے ہیں یہاں", "کل {n} بندے ہیں جناب"]
+place = ["{place} کے قریب", "{place} سے ذرا آگے", "{place} میں ہیں"]
+shout = ["خدا کے لیے جلدی!!!", "جلدی کریں جناب!!", "بہت ضروری ہے!!"]
+chatter = ["کب سے فون ملا رہے ہیں کوئی اٹھاتا نہیں", "اللہ آپ کو جزائے خیر دے", "گھر والے بہت پریشان ہیں", "میسج مل رہا ہے کیا؟", "دعا کریں ہمارے لیے"]
+correct = ["معذرت، {w} نہیں {n} افراد", "غلط لکھ دیا، {n} ہیں"]
+
+[native.vulnerability]
+newborn = ["نوزائیدہ بچہ ساتھ ہے", "بچہ ابھی پیدا ہوا ہے، ساتھ ہے"]
+infant = ["شیر خوار بچہ ہے ساتھ", "گود کا بچہ ہے ہمارے ساتھ"]
+child = ["بچے بھی ساتھ ہیں", "چھوٹے بچے ہیں جناب"]
+elderly = ["بزرگ بھی ساتھ ہیں", "والد صاحب اور والدہ ضعیف ہیں"]
+pregnant = ["ایک خاتون حاملہ ہیں", "ساتھ میں حاملہ عورت ہے"]
+wheelchair = ["ایک شخص وہیل چیئر پر ہے"]
+cannot_walk_far = ["والدہ زیادہ چل نہیں سکتیں", "امی سے دور تک چلا نہیں جاتا"]
+deaf = ["ایک شخص کو سنائی نہیں دیتا"]
+diabetic = ["ابو کو شوگر ہے، انسولین ختم ہونے والی ہے", "والد شوگر کے مریض ہیں، انسولین بہت کم ہے"]
+heart_patient = ["دل کے مریض ساتھ ہیں، دوائی ختم", "ایک دل کا مریض ہے، دوا ختم ہو گئی"]
+fever = ["ایک کو تیز بخار ہے", "ایک شخص کو بخار چڑھا ہے"]
+altitude_sick = ["اوپر آنے کے بعد سر میں شدید درد اور الٹی", "جب سے اوپر آئے سر پھٹ رہا ہے، الٹیاں ہو رہی ہیں"]
+needs_oxygen = ["آکسیجن سلنڈر آج رات ختم ہو جائے گا", "مریض آکسیجن پر ہے، سلنڈر رات تک ہی چلے گا"]
+in_labour = ["زچگی کا درد شروع ہو گیا ہے", "ڈیلیوری کے درد شروع ہو گئے، بچہ ہونے والا ہے"]
+severe_cold = ["وہ بہکی بہکی باتیں کر رہا ہے، کانپنا بھی بند ہو گیا", "ٹھنڈ سے ہوش میں نہیں لگ رہا، اب کانپ بھی نہیں رہا"]
+injured = ["ایک شخص شدید زخمی ہے", "ایک بندہ بری طرح زخمی ہے، بہت چوٹ آئی"]
+child_alone = ["ایک بچہ اکیلا ہے، والدین نہیں مل رہے", "یہاں ایک بچہ ہے، ماں باپ کا پتہ نہیں"]
+woman_alone = ["میں اکیلی خاتون ہوں، محفوظ جگہ چاہیے", "اکیلی لڑکی ہوں سفر میں، کوئی محفوظ جگہ بتائیں"]
+
+[native.situation]
+walking_in_snow = ["گاڑی چھوڑ دی، برف میں پیدل چل رہے ہیں"]
+outside_vehicle = ["برف میں باہر کھڑے ہیں، گاڑی لاک ہو گئی", "گاڑی کے باہر کھڑے ہیں برف میں، اندر نہیں جا سکتے"]
+in_tent = ["خیمے میں ہیں، برف سے دب رہا ہے"]
+cold_vehicle = ["گاڑی میں بیٹھے ہیں، ہیٹر کام نہیں کر رہا", "گاڑی خراب ہو گئی، شدید ٹھنڈ ہے", "گاڑی بند، سردی سے جم رہے ہیں"]
+out_of_fuel = ["ڈیزل ختم ہو گیا، ہیٹر بھی بند", "گاڑی میں تیل ختم، اب ہیٹر نہیں چل رہا"]
+warm_vehicle = ["گاڑی میں ہیں، ہیٹر ابھی چل رہا ہے", "گاڑی میں بیٹھے ہیں، تھوڑا تیل باقی ہے"]
+snowed_in_vehicle = ["برف شیشوں تک آ گئی، انجن چالو ہے، نیند آ رہی ہے", "گاڑی برف میں دب رہی ہے شیشے تک، انجن آن، سب کو غنودگی ہو رہی"]
+stuck_in_tunnel = ["ٹنل کے اندر پھنسے ہیں، دھواں بہت ہے، باتھ روم نہیں", "سرنگ میں رکے ہوئے ہیں، دھواں بھر گیا، ٹوائلٹ بھی نہیں"]
+sliding_vehicle = ["گاڑی سڑک سے پھسل گئی، کھائی پر لٹک رہی ہے", "گاڑی پھسل کر کنارے سے لٹکی ہوئی ہے"]
+under_avalanche = ["برفانی تودہ گرا ہے، لوگ برف کے نیچے دب گئے", "تودہ آ گیا، لوگ دبے ہوئے ہیں"]
+cold_room = ["کمرہ ملا ہے مگر گرمی کا کوئی انتظام نہیں", "کمرے میں شدید ٹھنڈ ہے", "کمرہ برف جیسا ٹھنڈا ہے"]
+crowded_hall = ["ایک ہال میں بہت لوگ ہیں، فرش پر سو رہے ہیں"]
+turned_away = ["سب ہوٹل بھرے ہوئے ہیں، کہاں جائیں", "ہر ہوٹل نے منع کر دیا، جگہ نہیں کہیں"]
+power_cut_home = ["کل رات سے بجلی نہیں، گھر ٹھنڈا ہو گیا"]
+frozen_pipes = ["نلکے جم گئے، دو دن سے پانی نہیں آیا"]
+home_cut_off = ["گاؤں کا راستہ بند ہے، راشن ختم ہو رہا ہے", "برفباری سے گاؤں کا راستہ کٹ گیا، راشن تھوڑا رہ گیا"]
+warm_room = ["ہوٹل میں ہیں، کمرہ گرم ہے", "ہوٹل کا کمرہ ملا ہے، گرم ہے"]
+asking_for_other = ["میرا بھائی وہاں پھنسا ہے، فون بند آ رہا ہے"]
+
+[native.item]
+meals = ["کھانا نہیں ہے", "صبح سے کچھ نہیں کھایا", "بھوکے ہیں جناب"]
+water = ["پینے کا پانی ختم", "پانی چاہیے", "پانی کی سخت ضرورت ہے"]
+blankets = ["کمبل چاہیے", "اوڑھنے کو کچھ نہیں", "کمبل یا رضائی بھیج دیں"]
+heated_shelter = ["رات گزارنے کی جگہ چاہیے", "ٹھہرنے کا کوئی انتظام نہیں", "رات کہاں گزاریں"]
+hot_drinks = ["کچھ گرم پینے کو مل جائے", "گرم چائے مل جائے تو مہربانی"]
+dry_rations = ["چاول اور آٹا ختم ہو رہا ہے"]
+baby_food = ["بچے کا دودھ ختم", "بچے کے لیے دودھ چاہیے"]
+nappies = ["بچے کے ڈائپر چاہیے"]
+sanitary_pads = ["خواتین کے لیے پیڈز چاہیے"]
+sleeping_bags = ["سلیپنگ بیگ چاہیے"]
+winter_clothing = ["کپڑے گیلے ہیں، جیکٹ اور موزے چاہیے"]
+firewood = ["لکڑی اور کوئلہ ختم", "جلانے کی لکڑی نہیں بچی، کوئلہ بھی ختم"]
+diesel = ["ڈیزل چاہیے", "تھوڑا ڈیزل مل جائے"]
+medicine = ["دوائی چاہیے", "دوا کی ضرورت ہے"]
+oxygen = ["آکسیجن سلنڈر چاہیے", "آکسیجن سلنڈر فوراً بھیجیں"]
+medical_check = ["ڈاکٹر کو دکھانا ہے", "کوئی ڈاکٹر آ کر دیکھ لے"]
+ambulance = ["ایمبولینس چاہیے", "ایمبولینس فوراً بھیجیں"]
+rescue = ["ریسکیو ٹیم بھیجیں", "ہمیں بچائیں، ریسکیو والوں کو بھیجیں"]
+transport_4x4 = ["نیچے جانے کے لیے 4x4 چاہیے"]
+tow_or_mechanic = ["گاڑی نکالنے کے لیے کوئی بھیجیں"]
+snow_chains = ["ٹائر کی چین چاہیے"]
+power = ["فون چارج کرنا ہے"]
+toilet = ["یہاں باتھ روم نہیں ہے", "ٹوائلٹ کا کوئی انتظام نہیں"]
+fodder = ["مویشیوں کا چارہ ختم"]
+coordinator_visit = ["کسی کو بھیج دیں", "مہربانی کرکے کوئی بندہ بھیجیں"]
+
+[native.place_names]
+kangan = "کنگن"
+cherwan = "چیروان" # unsure
+mamar = "مامر" # unsure
+hariganiwan = "ہری گنی ون" # unsure
+gund = "گنڈ"
+kullan = "کلن" # unsure
+gagangir = "گگن گیر"
+sonamarg_tunnel = "سونمرگ ٹنل"
+hung = "ہنگ" # unsure
+sonamarg = "سونمرگ"
+nilgrar = "نیلگرار" # unsure
+baltal = "بال تل"
+zojila = "زوجیلا"
+gund_gagangir_road = "گنڈ گگن گیر روڈ"
+kangan_gund_road = "کنگن گنڈ روڈ"
+sonamarg_meadow = "سونمرگ کے اوپر"

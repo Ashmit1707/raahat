@@ -1,0 +1,599 @@
+# Roads and travellers. Same format as scenes.toml, plus optional fields:
+# hour = 0-23 (IST), celsius = outside temperature, chain = a scene this one can lead to.
+# No `like` = invented. hour and celsius are our assumptions unless the event gives them.
+
+# ------------------------------------------------------------------ the pass
+[scene.trucks_buried_at_dawn]
+story = "A fresh avalanche buries two trucks at dawn, just as the night's rescue on the pass is ending."
+like = ["E01"]
+incident = "avalanche_road"
+places = ["zojila"]
+people = "truck_crew"
+situation = "under_avalanche"
+groups = [1, 2, 3]
+trouble = ["second_avalanche", "coordinator_busy"]
+hour = 6
+celsius = -18
+tests = "A new emergency arrives when every team and vehicle is already committed"
+
+[scene.rescuers_walk_out]
+story = "A rescue team is caught by a slide on its way up. They are unhurt and walk back down in the dark."
+like = ["E01"]
+incident = "avalanche_road"
+places = ["zojila"]
+people = "rescue_team"
+situation = "walking_in_snow"
+groups = [1, 1, 2]
+trouble = ["helper_gets_stuck", "signal_lost"]
+hour = 23
+celsius = -22
+chain = "pass_count_keeps_rising"
+tests = "Helpers counted as supply become people in need, so every plan that used them must be redone"
+
+[scene.pass_count_keeps_rising]
+story = "The first report says a few dozen cars. Each hour brings a larger number, and by midnight it is many hundreds of people."
+like = ["E01", "E14"]
+incident = "traffic_jam"
+places = ["zojila"]
+people = "tourist_friends"
+situation = "warm_vehicle"
+groups = [20, 80, 200]
+trouble = ["count_too_low", "event_arrives_twice"]
+hour = 19
+celsius = -17
+chain = "pass_blizzard_families"
+tests = "Totals are revised upward many times, and each update must replace the last instead of adding to it"
+
+[scene.one_taxi_far_up]
+size = 9
+story = "A single shared taxi with nine people is stuck high on the pass. Nobody else is near them."
+like = ["E13"]
+incident = "heavy_snow"
+places = ["zojila"]
+people = "shared_taxi"
+situation = "cold_vehicle"
+groups = [1, 1, 1]
+trouble = ["signal_lost", "no_one_to_carry"]
+hour = 20
+celsius = -14
+tests = "One distant vehicle costs a whole trip that could serve many more people lower down"
+
+[scene.cars_left_behind]
+story = "Cars that cannot be freed are left on the pass and the passengers are driven down to Sonamarg. Supplies already sent are heading for the empty cars."
+like = ["E04"]
+incident = "heavy_snow"
+places = ["zojila"]
+people = "shared_taxi"
+situation = "outside_vehicle"
+groups = [3, 12, 38]
+trouble = ["group_already_left", "wrong_drop_point"]
+hour = 16
+celsius = -9
+chain = "crowd_brought_down"
+tests = "The people move but their request still points to the old place, so deliveries must turn round"
+
+[scene.sick_driver_one_stays]
+size = 2
+story = "One driver of a two-person truck crew has a fever and wants to go down. The other will stay with the load."
+like = ["E31"]
+incident = "heavy_snow"
+places = ["zojila"]
+people = "truck_crew"
+situation = "cold_vehicle"
+groups = [1, 3, 8]
+vulnerable = ["fever"]
+trouble = ["group_splits", "need_changes"]
+hour = 22
+celsius = -12
+tests = "A group of two needs two different answers: a seat and a bed for one, a blanket and food for the other"
+
+[scene.passengers_gone_driver_stays]
+story = "Passengers have been taken down to the town. Their taxi drivers stay behind with the cars and nobody has counted them."
+incident = "blizzard"
+places = ["zojila", "baltal"]
+people = "taxi_driver"
+situation = "cold_vehicle"
+groups = [3, 10, 25]
+trouble = ["need_cancelled", "refuses_help"]
+hour = 1
+celsius = -19
+tests = "Closing the passengers' request must not close the driver's need with it"
+
+[scene.riders_behind_a_truck]
+story = "Motorcyclists shelter behind a parked truck on the pass. The truck crews have a few spare seats in their warm cabs."
+incident = "blizzard"
+places = ["zojila"]
+people = "bikers"
+situation = "outside_vehicle"
+groups = [1, 1, 3]
+givers = ["fellow_traveller"]
+trouble = ["group_splits", "signal_lost"]
+hour = 17
+celsius = -13
+tests = "The best help is ten metres away and not on any list, one seat at a time"
+
+[scene.clearing_takes_longer]
+story = "Crews are clearing avalanche debris near the top. The promised opening time slips from noon to evening to tomorrow."
+like = ["E03"]
+incident = "avalanche_road"
+places = ["zojila"]
+people = "truck_convoy"
+situation = "warm_vehicle"
+groups = [1, 2, 5]
+trouble = ["road_status_disputed", "late_delivery"]
+hour = 10
+celsius = -11
+chain = "pass_blizzard_trucks"
+tests = "Each two-hour delay looks too short to act on, but together they outlast the fuel"
+
+# ------------------------------------------------------------------ below the pass
+[scene.four_buses_seventy_trucks]
+story = "The queue below the pass is nearly all trucks, with a few buses somewhere among them. The buses hold most of the people."
+like = ["E30"]
+incident = "heavy_snow"
+places = ["baltal"]
+people = "tour_bus"
+situation = "out_of_fuel"
+groups = [1, 4, 6]
+vulnerable = ["child", "elderly"]
+trouble = ["place_is_vague"]
+hour = 2
+celsius = -15
+tests = "Counting vehicles instead of people sends help to the wrong part of the queue"
+
+[scene.one_tea_stall_for_days]
+story = "About fifty travellers sleep in their cars at Baltal and eat at the only open tea stall. Its stock shrinks every day."
+like = ["E34", "E36"]
+incident = "heavy_snow"
+places = ["baltal"]
+people = "tourist_friends"
+situation = "cold_vehicle"
+groups = [5, 10, 15]
+givers = ["roadside_dhaba"]
+trouble = ["offer_smaller", "signal_lost", "road_closes"]
+hour = 12
+celsius = -8
+tests = "One giver feeds everyone for days, so its stock must be stretched and never promised twice"
+
+[scene.drivers_can_cook]
+story = "A truck convoy at Baltal has stoves, rice and lentils but no clean water. They offer to cook for the cars around them."
+incident = "one_way_hold"
+places = ["baltal"]
+people = "truck_convoy"
+situation = "warm_vehicle"
+groups = [1, 2, 4]
+trouble = ["need_changes"]
+hour = 18
+celsius = -10
+tests = "A little water sent to one group turns into hot meals for many others"
+
+# ------------------------------------------------------------------ the tunnel
+[scene.breakdown_in_tunnel]
+story = "A shared taxi breaks down inside the tunnel at night. It is out of the wind, but vehicles keep passing close by."
+incident = "vehicle_breakdown"
+places = ["sonamarg_tunnel"]
+people = "shared_taxi"
+situation = "cold_vehicle"
+groups = [1, 1, 2]
+vulnerable = ["elderly"]
+trouble = ["signal_lost"]
+hour = 22
+celsius = -6
+tests = "The main danger is traffic, not cold, so a tow matters more than blankets"
+
+[scene.smoke_in_tunnel]
+story = "A vehicle ahead is smoking inside the tunnel. A tour bus behind it must be emptied, and one passenger uses a wheelchair."
+incident = "tunnel_smoke"
+places = ["sonamarg_tunnel"]
+people = "tour_bus"
+situation = "smoke_in_tunnel"
+groups = [1, 2, 4]
+vulnerable = ["wheelchair", "child"]
+trouble = ["signal_lost", "event_arrives_twice"]
+hour = 13
+celsius = -2
+chain = "tunnel_jam"
+tests = "The same words as an ordinary tunnel jam, but this one goes to 112 and nothing is sent in"
+
+[scene.tunnel_no_rooms_ahead]
+story = "Cars are led out of the tunnel area at night. Sonamarg has no rooms left, so families must turn back towards Gund and Kangan."
+like = ["E23"]
+incident = "traffic_jam"
+places = ["sonamarg_tunnel"]
+people = "tourist_family"
+situation = "stuck_in_tunnel"
+groups = [15, 60, 90]
+vulnerable = ["infant", "child"]
+trouble = ["shelter_fills_up", "road_partly_open"]
+hour = 21
+celsius = -7
+tests = "The nearest shelter is full, so the right match is farther away and in the other direction"
+
+# ------------------------------------------------------------------ queues and closures
+[scene.held_since_yesterday]
+story = "Truck crews have been held since yesterday morning and have stopped asking. Cars that came an hour ago are sending message after message."
+like = ["E06"]
+incident = "one_way_hold"
+places = ["kangan_gund_road"]
+people = "truck_crew"
+situation = "out_of_fuel"
+groups = [5, 25, 80]
+trouble = ["coordinator_busy"]
+hour = 9
+celsius = -5
+tests = "Those who waited longest are the quietest, so message volume cannot set the order"
+
+[scene.cheerful_by_day]
+story = "Shared-taxi passengers spent last night on the road. In the afternoon sun they are cheerful, playing games on the road, and say they need nothing."
+like = ["E11"]
+incident = "heavy_snow"
+places = ["kangan_gund_road"]
+people = "shared_taxi"
+situation = "warm_vehicle"
+groups = [10, 40, 100]
+trouble = ["need_cancelled", "temperature_drops"]
+hour = 14
+celsius = 1
+tests = "Cancelled needs all come back together after sunset, when givers have already been released"
+
+[scene.queue_on_both_sides]
+story = "A landslide divides the queue. There is spare food on one side and none on the other."
+incident = "landslide"
+places = ["kangan_gund_road", "gund_gagangir_road"]
+people = "shared_taxi"
+situation = "warm_vehicle"
+groups = [10, 50, 150]
+trouble = ["road_closes", "late_delivery"]
+hour = 11
+celsius = -3
+tests = "Offers that look close on the map cannot cross the block"
+
+[scene.trucks_fill_market_road]
+story = "Hundreds of trucks are parked through Kangan. The drivers can pay, and the small shops sell out before evening."
+incident = "one_way_hold"
+places = ["kangan"]
+people = "truck_convoy"
+situation = "warm_vehicle"
+groups = [3, 10, 25]
+trouble = ["gave_it_elsewhere", "count_too_low"]
+hour = 15
+celsius = -1
+tests = "Ordinary sales quietly drain the stock the engine thinks it still has"
+
+[scene.three_buses_one_minute]
+story = "Three public buses stop on the same stretch and all the conductors call within a minute."
+like = ["E20"]
+incident = "heavy_snow"
+places = ["kangan_gund_road"]
+people = "public_bus"
+situation = "cold_vehicle"
+groups = [2, 3, 3]
+vulnerable = ["pregnant", "elderly"]
+trouble = ["coordinator_busy", "offered_twice"]
+hour = 18
+celsius = -4
+tests = "Three large groups compete for the same hall at the same moment, and only one can have it"
+
+[scene.rumour_road_is_open]
+story = "A message says the road has opened. Families leave Kangan before dawn, while the traffic police still list it as shut."
+incident = "heavy_snow"
+places = ["kangan"]
+people = "tourist_family"
+situation = "warm_vehicle"
+groups = [10, 50, 150]
+trouble = ["road_status_disputed"]
+hour = 5
+celsius = -6
+chain = "cheerful_by_day"
+tests = "Two sources disagree about the road, and trusting the wrong one creates the next crowd"
+
+[scene.evening_gate_closes]
+story = "Downhill traffic is stopped for the night at Sonamarg. Couples on a day trip sit in their cold cars and all start asking at once."
+incident = "one_way_hold"
+places = ["sonamarg"]
+people = "tourist_couple"
+situation = "cold_vehicle"
+groups = [10, 35, 80]
+trouble = ["coordinator_busy", "event_arrives_twice"]
+hour = 17
+celsius = -5
+chain = "hotels_full"
+tests = "Everyone asks in the same ten minutes, so first come first served rewards fast typing"
+
+[scene.clearing_crew_unfed]
+story = "The snow-clearing crew has worked through the night without a meal. Hundreds of cars wait behind their machine."
+incident = "heavy_snow"
+places = ["gund_gagangir_road"]
+people = "road_workers"
+situation = "warm_vehicle"
+groups = [1, 2, 4]
+trouble = ["late_delivery"]
+hour = 7
+celsius = -8
+tests = "Feeding a few workers first may help hundreds more than feeding the queue"
+
+# ------------------------------------------------------------------ crashes and slides
+[scene.crash_blocks_everyone]
+story = "A car and a tipper collide on ice and block the only lane. Hundreds of people wait behind them, warm for now."
+like = ["E15"]
+incident = "vehicle_crash"
+places = ["gund_gagangir_road"]
+people = "tourist_family"
+situation = "warm_vehicle"
+groups = [20, 80, 150]
+vulnerable = ["child", "injured"]
+trouble = ["duplicate_report", "road_closes"]
+hour = 20
+celsius = -7
+tests = "Reports about one injured person are buried under hundreds about the delay"
+
+[scene.tanker_on_its_side]
+story = "A fuel tanker tips over and begins to leak. Its crew is out and standing nearby in the cold."
+incident = "vehicle_crash"
+places = ["gund_gagangir_road"]
+people = "fuel_tanker_crew"
+situation = "outside_vehicle"
+groups = [1, 1, 1]
+trouble = ["road_closes", "wrong_drop_point"]
+hour = 4
+celsius = -9
+tests = "No helper, heater or drop point may be close, so nearest is the wrong answer"
+
+[scene.rider_goes_quiet]
+size = 1
+story = "A lone motorcyclist sends one message at dawn, saying he has slid off near Hung. No reply comes after that."
+incident = "black_ice"
+places = ["hung"]
+people = "bikers"
+situation = "sliding_vehicle"
+groups = [1, 1, 1]
+trouble = ["phone_dies", "place_is_vague"]
+hour = 5
+celsius = -12
+tests = "One unconfirmed message from one person, and waiting for a second report could be fatal"
+
+[scene.wedding_on_two_sides]
+story = "A slide at Hung separates a wedding party. The first cars got through, and the grandparents' bus did not."
+incident = "avalanche_road"
+places = ["hung"]
+people = "wedding_party"
+situation = "cold_vehicle"
+groups = [1, 2, 2]
+vulnerable = ["elderly", "pregnant"]
+trouble = ["group_splits", "duplicate_report", "road_closes"]
+hour = 16
+celsius = -5
+tests = "Two reports under one family name look like duplicates but are two groups on two sides"
+
+# ------------------------------------------------------------------ travellers without a bed
+[scene.crowd_brought_down]
+story = "Families rescued from the pass reach Sonamarg before dawn, vehicle after vehicle, and are put in one hall."
+like = ["E27"]
+incident = "heavy_snow"
+places = ["sonamarg"]
+people = "tourist_family"
+situation = "crowded_hall"
+groups = [10, 60, 90]
+vulnerable = ["infant", "child"]
+trouble = ["group_grows", "shelter_fills_up"]
+hour = 3
+celsius = -7
+chain = "seats_for_half"
+tests = "A solved rescue on the pass becomes a sudden shelter and food problem in the town"
+
+[scene.seats_for_half]
+story = "The road opens for a few hours, but there are vehicle seats for only half of the stranded families."
+like = ["E12"]
+incident = "heavy_snow"
+places = ["sonamarg"]
+people = "tourist_family"
+situation = "crowded_hall"
+groups = [15, 30, 40]
+vulnerable = ["child", "pregnant", "cannot_walk_far"]
+trouble = ["road_partly_open", "group_splits"]
+hour = 11
+celsius = -4
+tests = "Choosing who leaves first without sending children down apart from their parents"
+
+[scene.waiting_for_ladakh]
+story = "Travellers going home to Kargil and Drass have waited in Sonamarg for days for the pass to open. Their money is running out."
+like = ["E33"]
+incident = "one_way_hold"
+places = ["sonamarg"]
+people = "ladakh_travellers"
+situation = "cold_room"
+groups = [10, 40, 120]
+vulnerable = ["elderly", "diabetic"]
+trouble = ["road_reopens_shuts", "giver_changes_mind"]
+hour = 10
+celsius = -10
+tests = "Need that lasts for days while givers planned for a single night"
+
+[scene.students_need_three_halls]
+story = "Two classes are stranded and no single building can hold them. The teachers will agree to split only if one of them goes with each part."
+like = ["E26"]
+incident = "heavy_snow"
+places = ["sonamarg"]
+people = "school_group"
+situation = "turned_away"
+groups = [1, 2, 3]
+vulnerable = ["child"]
+trouble = ["group_splits", "offer_has_condition"]
+hour = 20
+celsius = -5
+tests = "The group may be split, but only into as many parts as there are teachers"
+
+[scene.strangers_in_one_taxi]
+size = 8
+offers = [{ giver = "household", item = "heated_shelter", quantity = 3 }, { giver = "household", item = "heated_shelter", quantity = 2 }, { giver = "household", item = "heated_shelter", quantity = 3 }]
+story = "Eight strangers share a taxi that stops just short of Gagangir. Three homes nearby can each take two or three people."
+incident = "black_ice"
+places = ["gund_gagangir_road"]
+people = "shared_taxi"
+situation = "turned_away"
+groups = [1, 4, 10]
+vulnerable = ["woman_alone", "elderly"]
+trouble = ["offer_has_condition"]
+hour = 21
+celsius = -8
+tests = "One vehicle is not one group: strangers can be split, but not just anyone with anyone"
+
+[scene.child_left_at_sonamarg]
+size = 1
+story = "A tour bus leaves in a hurry before the road shuts. One child is still in the crowded hall."
+incident = "event_crowd"
+places = ["sonamarg"]
+people = "tour_bus"
+situation = "crowded_hall"
+groups = [1, 1, 1]
+vulnerable = ["child_alone"]
+trouble = ["group_already_left", "road_closes"]
+hour = 18
+celsius = -6
+tests = "A child alone needs a coordinator in person and is never matched to a free bed"
+
+[scene.room_up_the_stairs]
+story = "A family with a wheelchair user is offered the last free room, on the second floor with no lift."
+incident = "event_crowd"
+places = ["sonamarg"]
+people = "tourist_family"
+situation = "turned_away"
+groups = [1, 1, 2]
+vulnerable = ["wheelchair"]
+trouble = ["offer_unsuitable"]
+hour = 19
+celsius = -6
+tests = "Enough beds on paper, but none this family can reach"
+
+[scene.calls_not_answered]
+story = "A couple asks for help by text. One is deaf and the other is asleep, so the coordinator's calls ring out."
+incident = "black_ice"
+places = ["hung"]
+people = "tourist_couple"
+situation = "cold_vehicle"
+groups = [1, 1, 2]
+vulnerable = ["deaf"]
+trouble = ["coordinator_busy"]
+hour = 0
+celsius = -6
+tests = "An unanswered call must not close or lower a request, because text still works"
+
+[scene.lift_already_taken]
+story = "Foreign visitors whose car has broken down accept a lift from a passing car and tell nobody. A room and meals stay reserved for them."
+incident = "vehicle_breakdown"
+places = ["gund_gagangir_road"]
+people = "foreign_tourists"
+situation = "outside_vehicle"
+groups = [1, 2, 4]
+trouble = ["group_already_left", "offer_expires"]
+hour = 19
+celsius = -4
+tests = "Reserved help must be released in time for someone else to use it"
+
+[scene.ride_for_a_price]
+story = "Private 4x4 owners offer to take stranded visitors down for a high fare. Some can pay and some cannot."
+like = ["E02"]
+incident = "traffic_jam"
+places = ["gund_gagangir_road"]
+people = "tourist_friends"
+situation = "cold_vehicle"
+groups = [5, 25, 60]
+trouble = ["asks_for_money", "need_cancelled"]
+hour = 17
+celsius = -5
+tests = "A paid ride must not be counted as free help or hide those who cannot afford it"
+
+[scene.spring_snow_light_clothes]
+story = "Sudden spring snow stops visitors in thin jackets and canvas shoes. It is barely below freezing."
+like = ["E35", "E38"]
+incident = "heavy_snow"
+places = ["hung"]
+people = "tourist_friends"
+situation = "cold_vehicle"
+groups = [20, 60, 120]
+trouble = ["need_changes", "temperature_drops"]
+hour = 15
+celsius = -1
+tests = "Temperature alone says low risk, but wet clothes say otherwise, and winter givers have packed up"
+
+# ------------------------------------------------------------------ on foot, on duty, on the move
+[scene.trek_party_divides]
+size = 6
+story = "Two trekkers go down for help while three stay with a friend who has twisted a knee."
+incident = "heavy_snow"
+places = ["sonamarg_meadow"]
+people = "skiers_trekkers"
+situation = "walking_in_snow"
+groups = [1, 1, 2]
+vulnerable = ["injured"]
+trouble = ["group_splits", "signal_lost"]
+hour = 18
+celsius = -9
+chain = "skiers_overdue"
+tests = "One party in two places: the two who are found must lead to the ones who are not"
+
+[scene.trek_party_already_safe]
+story = "A trekking group has not returned and a friend raises the alarm. They came down another way and are asleep in a homestay."
+incident = "heavy_snow"
+places = ["sonamarg"]
+people = "skiers_trekkers"
+situation = "asking_for_other"
+groups = [1, 1, 2]
+trouble = ["false_report", "phone_dies"]
+hour = 22
+celsius = -8
+tests = "An honest mistake that ties up a search team, and the proof of safety sits in another record"
+
+[scene.walking_home_from_work]
+size = 2
+story = "Two commuters leave their stuck car to walk the last kilometres home, on a road they know well."
+incident = "black_ice"
+places = ["gund_gagangir_road"]
+people = "commuters"
+situation = "walking_in_snow"
+groups = [1, 2, 5]
+trouble = ["phone_dies", "need_cancelled"]
+hour = 19
+celsius = -6
+chain = "walked_away"
+tests = "They say no help is needed, so someone must check that they arrived"
+
+[scene.sheep_truck]
+story = "A truck carrying sheep is held for a second day. The crew will not leave the animals, which need feed and water."
+incident = "one_way_hold"
+places = ["kangan_gund_road"]
+people = "livestock_truck_crew"
+situation = "warm_vehicle"
+groups = [1, 2, 6]
+extra_needs = ["fodder"]
+trouble = ["refuses_help", "count_inflated"]
+hour = 13
+celsius = 0
+tests = "Sixty animals and three people: the animals must not be counted as sixty meals"
+
+[scene.relief_car_stuck]
+offers = [{ giver = "volunteer_group", item = "blankets", quantity = 40 }]
+story = "A volunteer car carrying forty blankets gets stuck halfway. Families in the queue beside it are cold too."
+incident = "heavy_snow"
+places = ["gund_gagangir_road"]
+people = "rescue_team"
+situation = "cold_vehicle"
+groups = [1, 1, 2]
+givers = ["volunteer_group"]
+trouble = ["helper_gets_stuck", "short_delivery"]
+hour = 23
+celsius = -10
+tests = "Promised blankets cannot arrive, but can be used where they are if the promise is reassigned"
+
+[scene.bus_at_the_other_school]
+story = "A bus driver says they are stopped 'near the school'. The meals go to a different school several kilometres away."
+incident = "landslide"
+places = ["kangan_gund_road"]
+people = "tour_bus"
+situation = "cold_vehicle"
+groups = [1, 1, 3]
+vulnerable = ["child", "diabetic"]
+trouble = ["wrong_drop_point", "place_is_vague"]
+hour = 22
+celsius = -4
+tests = "The delivery is marked done while the people it was for have received nothing"

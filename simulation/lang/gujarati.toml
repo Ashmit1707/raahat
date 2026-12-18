@@ -1,0 +1,226 @@
+# Everyday Gujarati as visitors type it, mixed with Hindi and English. Written by a non-speaker; please correct.
+# Phrases come from the writer's general knowledge; only a few words were checked online.
+# "# unsure" = least certain, ask a speaker about these first.
+name = "Gujarati"
+spoken_by = { tourist_family = 12, tourist_couple = 8, tourist_friends = 8, tour_bus = 15, school_group = 4, skiers_trekkers = 3 }
+confidence = "medium"
+
+[roman]
+open = ["bhai madad karo", "koi chhe?", "please help karo ne", "jay shree krishna, madad joie chhe", "hello koi sambhle chhe"]
+alone = ["mari sathe koi nathi", "hu ek j chhu ahiya"]
+shout = ["URGENT!!!", "jaldi karo please!!", "EMERGENCY!!", "bachavo!!"]
+chatter = ["phone ni battery puri thava aavi", "ame Gujarat thi aavya chhie", "koi reply to aapo", "helpline vala phone nathi upadta", "bahu bik lage chhe", "network nathi aavtu barabar"]
+count = ["ame {n} jan chhie", "{n} jan fasaya chhie", "total {n} jan", "ame {n} loko chhie ahiya"]
+place = ["{place} ni pase", "{place} thi thodu aagal", "{place} ma chhie", "{place} baju kyak"]
+correct = ["sorry {w} nahi {n} jan", "na na {n} jan chhie", "*{n}", "bhul thai, {n} jan chhie"]
+
+[roman.situation]
+walking_in_snow = ["gaadi mukine baraf ma chalta jaie chhie", "gaadi chhodi didhi, baraf ma pagpala chaliye chhie"]
+outside_vehicle = ["bahar baraf ma ubha chhie", "gaadi fasai gai, badha bahar baraf ma ubha chhie"]
+in_tent = [
+  "tent ma chhie, baraf na vajan thi tent dabay chhe",
+  "tent upar bahu baraf chhe, tent nami gayo chhe",  # unsure
+]
+cold_vehicle = ["gaadi ma betha chhie, heater bandh chhe", "gaadi bandh padi gai, bahu thandi chhe", "gaadi chalu nathi thati, thandi ma thari gaya", "bhai gaadi ma chhie heater nathi chaltu"]
+out_of_fuel = ["diesel khatam thai gayu, heater pan bandh", "diesel puru, have heater nathi chaltu", "gaadi ma diesel nathi etle heater bandh"]
+warm_vehicle = ["gaadi ma chhie, heater haji chale chhe", "gaadi ma chhie, thodu diesel bachyu chhe", "gaadi ma betha chhie, heater chalu chhe atyare"]
+snowed_in_vehicle = ["baraf kaach sudhi aavi gayo, engine chalu chhe, ungh aave chhe", "gaadi baraf ma dhankai gai baari sudhi, engine on chhe, badha ne ungh chade chhe"]
+stuck_in_tunnel = ["tunnel ma fasaya chhie, dhumado bahu chhe, toilet nathi", "tunnel ni andar chhie atki gaya, dhumado dhumado chhe, bathroom pan nathi"]
+sliding_vehicle = ["gaadi lapsi gai, khai baju latke chhe", "gaadi slip thai ne road ni bahar, khai ma latki rahi chhe"]
+under_avalanche = [
+  "avalanche aavyu, loko baraf niche dabai gaya chhe",
+  "baraf no pahad tuti padyo, manso baraf niche datai gaya",  # unsure
+]
+cold_room = ["room malyo pan heater nathi", "room ma bahu thandi chhe", "hotel no room baraf jevo thando chhe"]
+crowded_hall = ["ek hall ma bahu badha loko chhe, niche jamin par suie chhie", "hall ma bhid chhe, badha jamin par suta chhe"]
+turned_away = ["badhi hotel full chhe, kya jaie", "koi hotel vala room nathi aapta, badhu full"]
+power_cut_home = ["kal raat thi light nathi, ghar thandu thai gayu chhe", "gai kal raat ni light gai chhe, ghar ma bahu thandi"]
+frozen_pipes = ["nal jami gaya chhe, be divas thi paani nathi", "pipe ma baraf jami gayo, be divas thi paani nathi aavtu"]
+home_cut_off = ["gaam no rasto bandh chhe, rashan puru thava aavyu", "gaam ma thi nikalay em nathi rasto bandh, anaj khutva aavyu"]
+warm_room = ["hotel ma chhie, room garam chhe", "hotel na room ma chhie, heater chale chhe"]
+asking_for_other = ["maro bhai tya fasayo chhe, phone bandh aave chhe", "bhai no phone switch off chhe, e tya atvayo chhe"]
+
+[roman.vulnerability]
+newborn = ["newborn baby chhe sathe", "hamna j janmelu balak chhe sathe"]
+infant = ["nanu baby chhe sathe", "dhavnu balak chhe sathe"]
+child = ["chhokrao pan chhe sathe", "balako chhe amari sathe"]
+elderly = ["vadil chhe sathe", "dada dadi pan sathe chhe"]
+pregnant = ["ek ben pregnant chhe", "ek ben garbhvati chhe"]
+wheelchair = ["ek jan wheelchair ma chhe", "ek jan wheelchair vapre chhe"]
+cannot_walk_far = ["mummy vadhare chali shakta nathi", "mummy thi bahu chalatu nathi"]
+deaf = ["ek jan ne kaane sambhalatu nathi", "amara ma thi ek jan bilkul sambhli nathi shaktu"]
+diabetic = ["papa ne diabetes chhe, insulin puru thava aavyu", "papa ne sugar chhe, insulin khatam thay chhe"]
+heart_patient = ["ek heart patient chhe, dava puri thai gai", "ek jan ne heart ni bimari chhe, dava khatam"]
+fever = ["ek jan ne tav chhe", "ek jan ne tav aavyo chhe"]
+altitude_sick = ["upar aavya pachhi mathu bahu dukhe chhe ne ulti thay chhe", "upar aavya tyar thi mathu dukhe, ulti"]
+needs_oxygen = ["oxygen cylinder raat sudhi ma khali thai jashe", "oxygen par chhe, batlo aaje raate puro thai jashe"]
+in_labour = ["delivery no dukhavo upadyo chhe", "labour pain chalu thai gayu chhe, delivery thase"]
+severe_cold = [
+  "confuse thai gaya chhe, dhrujvanu pan bandh thai gayu",
+  "thandi ma lavara kare chhe, dhrujari bandh thai gai chhe",  # unsure
+]
+injured = ["ek jan ne bahu vagyu chhe", "ek jan ne gambhir ija thai chhe"]
+child_alone = ["ek chhokru eklu chhe, maa baap malta nathi", "ek balak ahi eklu chhe, ena mummy papa nathi malta"]
+woman_alone = ["hu ekli chhokri chhu, safe jagya joie chhe", "hu ekli lady chhu, salamat jagya joie"]
+
+[roman.item]
+meals = ["khavanu nathi", "savar thi kai khadhu nathi", "kaik khavanu moklo ne"]
+water = ["pivanu paani khatam", "paani joie chhe", "thodu paani aapo ne bhai"]
+blankets = ["dhabla joie chhe", "odhva mate kai nathi", "blanket aapo please"]
+heated_shelter = ["rokava ni jagya joie chhe", "raate kya suvu", "raat rokava kai jagya aapo ne"]
+hot_drinks = ["kaik garam pivanu male to, cha", "garam cha mali jay to saru"]
+dry_rations = ["chokha ne lot khatam thava aavya", "lot chokha khute chhe"]
+baby_food = ["baby nu dudh khatam", "balak mate dudh nathi"]
+nappies = ["diaper joie chhe", "baby na diaper khatam"]
+sanitary_pads = ["sanitary pad joie chhe", "pads joie chhe"]
+sleeping_bags = ["sleeping bag joie chhe", "sleeping bag malse?"]
+winter_clothing = ["kapda bhina thai gaya, jacket ne moja joie", "badhu palli gayu, jacket moja aapo"]
+firewood = ["lakda kolsa khatam", "balva mate lakda nathi"]
+diesel = ["diesel joie chhe", "gaadi mate diesel aapo"]
+medicine = ["dava joie chhe", "dava moklo please"]
+oxygen = ["oxygen cylinder joie chhe", "oxygen no batlo joie chhe jaldi"]
+medical_check = ["doctor ne batavvu chhe", "doctor joie chhe, ek var joi jay"]
+ambulance = ["ambulance joie chhe", "ambulance moklo jaldi"]
+rescue = ["rescue team moklo", "amne bachavo, rescue moklo"]
+transport_4x4 = ["niche java mate 4x4 joie chhe", "4x4 moklo, niche utarvu chhe"]
+tow_or_mechanic = ["gaadi kadhva mate koi joie chhe", "gaadi khenchi ne bahar kadhvi chhe, koi aavo"]
+snow_chains = ["tyre ni chain joie chhe", "snow chain joie"]
+power = ["phone charge karvo chhe", "mobile charge karva jagya joie"]
+toilet = ["ahi toilet nathi", "bathroom java ni jagya nathi"]
+fodder = ["janvaro no charo khatam", "janvar mate ghas charo nathi"]
+coordinator_visit = ["koi ne moklo please", "koi aavo ne ahiya"]
+
+[roman.spelling]
+chhe = ["che", "chey", "ch"]
+chhie = ["chie", "chhiye", "chiye"]
+gaadi = ["gadi", "gaddi"]
+nathi = ["nthi", "nati"]
+joie = ["joiye", "joye", "joiae"]
+baraf = ["barf", "braf"]
+paani = ["pani", "pane"]
+bahu = ["bau", "bhu"]
+thandi = ["thndi", "tandi"]
+please = ["plz", "pls"]
+khatam = ["khtm", "khalas"]
+khavanu = ["khawanu", "jamvanu"]
+bandh = ["band", "bndh"]
+raat = ["rat"]
+jagya = ["jagyaa", "jgya"]
+ahiya = ["aiya", "ahya"]
+jan = ["jn", "jana"]
+dava = ["dawa", "davaa"]
+moklo = ["mokalo", "mklo"]
+madad = ["maddad", "mdad"]
+sathe = ["saathe", "sthe"]
+dhabla = ["dhabda", "dhabala"]
+
+[native]
+open = ["ભાઈ મદદ કરો", "કોઈ છે?", "પ્લીઝ હેલ્પ કરો ને", "જય શ્રી કૃષ્ણ, મદદ જોઈએ છે", "હેલો કોઈ સાંભળે છે"]
+alone = ["મારી સાથે કોઈ નથી", "હું એક જ છું અહીંયા"]
+shout = ["અર્જન્ટ!!!", "જલ્દી કરો પ્લીઝ!!", "બચાવો!!"]
+chatter = ["ફોનની બેટરી પૂરી થવા આવી", "અમે ગુજરાતથી આવ્યા છીએ", "કોઈ રિપ્લાય તો આપો", "હેલ્પલાઈન વાળા ફોન નથી ઉપાડતા", "બહુ બીક લાગે છે"]
+count = ["અમે {n} જણ છીએ", "{n} જણ ફસાયા છીએ", "ટોટલ {n} જણ"]
+place = ["{place}ની પાસે", "{place}થી થોડું આગળ", "{place}માં છીએ"]
+correct = ["સોરી {w} નહીં {n} જણ", "ના ના {n} જણ છીએ", "ભૂલ થઈ, {n} જણ છીએ"]
+
+[native.situation]
+walking_in_snow = ["ગાડી મૂકીને બરફમાં ચાલતા જઈએ છીએ", "ગાડી છોડી દીધી, બરફમાં પગપાળા ચાલીએ છીએ"]
+outside_vehicle = ["બહાર બરફમાં ઊભા છીએ", "ગાડી ફસાઈ ગઈ, બધા બહાર બરફમાં ઊભા છીએ"]
+in_tent = [
+  "ટેન્ટમાં છીએ, બરફના વજનથી ટેન્ટ દબાય છે",
+  "ટેન્ટ ઉપર બહુ બરફ છે, ટેન્ટ નમી ગયો છે",  # unsure
+]
+cold_vehicle = ["ગાડીમાં બેઠા છીએ, હીટર બંધ છે", "ગાડી બંધ પડી ગઈ, બહુ ઠંડી છે", "ગાડી ચાલુ નથી થતી, ઠંડીમાં ઠરી ગયા"]
+out_of_fuel = ["ડીઝલ ખતમ થઈ ગયું, હીટર પણ બંધ", "ડીઝલ પૂરું, હવે હીટર નથી ચાલતું"]
+warm_vehicle = ["ગાડીમાં છીએ, હીટર હજી ચાલે છે", "ગાડીમાં છીએ, થોડું ડીઝલ બચ્યું છે"]
+snowed_in_vehicle = ["બરફ કાચ સુધી આવી ગયો, એન્જિન ચાલુ છે, ઊંઘ આવે છે", "ગાડી બારી સુધી બરફમાં ઢંકાઈ ગઈ, એન્જિન ઓન છે, બધાને ઊંઘ ચડે છે"]
+stuck_in_tunnel = ["ટનલમાં ફસાયા છીએ, ધુમાડો બહુ છે, ટોઇલેટ નથી", "ટનલની અંદર અટકી ગયા છીએ, ધુમાડો ધુમાડો છે, બાથરૂમ પણ નથી"]
+sliding_vehicle = ["ગાડી લપસી ગઈ, ખાઈ બાજુ લટકે છે", "ગાડી સ્લીપ થઈને રોડની બહાર, ખાઈમાં લટકી રહી છે"]
+under_avalanche = [
+  "બરફનો પહાડ તૂટી પડ્યો, માણસો બરફ નીચે દટાઈ ગયા",  # unsure
+  "હિમપ્રપાત થયો, લોકો બરફ નીચે દટાઈ ગયા છે",  # unsure
+]
+cold_room = ["રૂમ મળ્યો પણ હીટર નથી", "રૂમમાં બહુ ઠંડી છે", "હોટલનો રૂમ બરફ જેવો ઠંડો છે"]
+crowded_hall = ["એક હોલમાં બહુ બધા લોકો છે, નીચે જમીન પર સૂઈએ છીએ", "હોલમાં ભીડ છે, બધા જમીન પર સૂતા છે"]
+turned_away = ["બધી હોટલ ફુલ છે, ક્યાં જઈએ", "કોઈ હોટલ વાળા રૂમ નથી આપતા, બધું ફુલ"]
+power_cut_home = ["કાલ રાતથી લાઈટ નથી, ઘર ઠંડું થઈ ગયું છે", "ગઈકાલ રાતની લાઈટ ગઈ છે, ઘરમાં બહુ ઠંડી"]
+frozen_pipes = ["નળ જામી ગયા છે, બે દિવસથી પાણી નથી", "પાઈપમાં બરફ જામી ગયો, બે દિવસથી પાણી નથી આવતું"]
+home_cut_off = ["ગામનો રસ્તો બંધ છે, રાશન પૂરું થવા આવ્યું", "ગામમાંથી નીકળાય એમ નથી, રસ્તો બંધ, અનાજ ખૂટવા આવ્યું"]
+warm_room = ["હોટલમાં છીએ, રૂમ ગરમ છે", "હોટલના રૂમમાં છીએ, હીટર ચાલે છે"]
+asking_for_other = ["મારો ભાઈ ત્યાં ફસાયો છે, ફોન બંધ આવે છે", "ભાઈનો ફોન સ્વિચ ઓફ છે, એ ત્યાં અટવાયો છે"]
+
+[native.vulnerability]
+newborn = ["નવજાત બાળક છે સાથે", "હમણાં જ જન્મેલું બાળક છે સાથે"]
+infant = ["નાનું બેબી છે સાથે", "ધાવણું બાળક છે સાથે"]
+child = ["છોકરાઓ પણ છે સાથે", "બાળકો છે અમારી સાથે"]
+elderly = ["વડીલ છે સાથે", "દાદા દાદી પણ સાથે છે"]
+pregnant = ["એક બેન પ્રેગ્નન્ટ છે", "એક બેન ગર્ભવતી છે"]
+wheelchair = ["એક જણ વ્હીલચેરમાં છે", "એક જણ વ્હીલચેર વાપરે છે"]
+cannot_walk_far = ["મમ્મી વધારે ચાલી શકતા નથી", "મમ્મીથી બહુ ચલાતું નથી"]
+deaf = ["એક જણને કાને સંભળાતું નથી", "અમારામાંથી એક જણ બિલકુલ સાંભળી નથી શકતું"]
+diabetic = ["પપ્પાને ડાયાબિટીસ છે, ઇન્સ્યુલિન પૂરું થવા આવ્યું", "પપ્પાને સુગર છે, ઇન્સ્યુલિન ખતમ થાય છે"]
+heart_patient = ["એક હાર્ટ પેશન્ટ છે, દવા પૂરી થઈ ગઈ", "એક જણને હાર્ટની બીમારી છે, દવા ખતમ"]
+fever = ["એક જણને તાવ છે", "એક જણને તાવ આવ્યો છે"]
+altitude_sick = ["ઉપર આવ્યા પછી માથું બહુ દુખે છે ને ઉલ્ટી થાય છે", "ઉપર આવ્યા ત્યારથી માથું દુખે, ઉલ્ટી"]
+needs_oxygen = ["ઓક્સિજન સિલિન્ડર રાત સુધીમાં ખાલી થઈ જશે", "ઓક્સિજન પર છે, બાટલો આજે રાતે પૂરો થઈ જશે"]
+in_labour = ["પ્રસૂતિની પીડા ઉપડી છે", "ડિલિવરીનો દુખાવો ઉપડ્યો છે"]
+severe_cold = [
+  "કન્ફ્યુઝ થઈ ગયા છે, ધ્રુજવાનું પણ બંધ થઈ ગયું",
+  "ઠંડીમાં લવારા કરે છે, ધ્રુજારી બંધ થઈ ગઈ છે",  # unsure
+]
+injured = ["એક જણને બહુ વાગ્યું છે", "એક જણને ગંભીર ઈજા થઈ છે"]
+child_alone = ["એક છોકરું એકલું છે, મા બાપ મળતા નથી", "એક બાળક અહીં એકલું છે, એના મમ્મી પપ્પા નથી મળતા"]
+woman_alone = ["હું એકલી છોકરી છું, સેફ જગ્યા જોઈએ છે", "હું એકલી લેડી છું, સલામત જગ્યા જોઈએ"]
+
+[native.item]
+meals = ["ખાવાનું નથી", "સવારથી કંઈ ખાધું નથી", "કંઈક ખાવાનું મોકલો ને"]
+water = ["પીવાનું પાણી ખતમ", "પાણી જોઈએ છે", "થોડું પાણી આપો ને ભાઈ"]
+blankets = ["ધાબળા જોઈએ છે", "ઓઢવા માટે કંઈ નથી"]
+heated_shelter = ["રોકાવાની જગ્યા જોઈએ છે", "રાતે ક્યાં સૂવું", "રાત રોકાવા કોઈ જગ્યા આપો ને"]
+hot_drinks = ["કંઈક ગરમ પીવાનું મળે તો, ચા", "ગરમ ચા મળી જાય તો સારું"]
+dry_rations = ["ચોખા ને લોટ ખતમ થવા આવ્યા", "લોટ ચોખા ખૂટે છે"]
+baby_food = ["બેબીનું દૂધ ખતમ", "બાળક માટે દૂધ નથી"]
+nappies = ["ડાયપર જોઈએ છે", "બેબીના ડાયપર ખતમ"]
+sanitary_pads = ["સેનેટરી પેડ જોઈએ છે"]
+sleeping_bags = ["સ્લીપિંગ બેગ જોઈએ છે"]
+winter_clothing = ["કપડાં ભીના થઈ ગયા, જેકેટ ને મોજાં જોઈએ", "બધું પલળી ગયું, જેકેટ મોજાં આપો"]
+firewood = ["લાકડા કોલસા ખતમ", "બાળવા માટે લાકડા નથી"]
+diesel = ["ડીઝલ જોઈએ છે", "ગાડી માટે ડીઝલ આપો"]
+medicine = ["દવા જોઈએ છે", "દવા મોકલો પ્લીઝ"]
+oxygen = ["ઓક્સિજન સિલિન્ડર જોઈએ છે", "ઓક્સિજનનો બાટલો જોઈએ છે જલ્દી"]
+medical_check = ["ડોક્ટરને બતાવવું છે", "ડોક્ટર જોઈએ છે, એક વાર જોઈ જાય"]
+ambulance = ["એમ્બ્યુલન્સ જોઈએ છે", "એમ્બ્યુલન્સ મોકલો જલ્દી"]
+rescue = ["રેસ્ક્યુ ટીમ મોકલો", "અમને બચાવો, રેસ્ક્યુ મોકલો"]
+transport_4x4 = ["નીચે જવા માટે 4x4 જોઈએ છે", "4x4 મોકલો, નીચે ઉતરવું છે"]
+tow_or_mechanic = ["ગાડી કાઢવા માટે કોઈ જોઈએ છે", "ગાડી ખેંચીને બહાર કાઢવી છે, કોઈ આવો"]
+snow_chains = ["ટાયરની ચેન જોઈએ છે", "સ્નો ચેન જોઈએ"]
+power = ["ફોન ચાર્જ કરવો છે", "મોબાઈલ ચાર્જ કરવા જગ્યા જોઈએ"]
+toilet = ["અહીં ટોઇલેટ નથી", "બાથરૂમ જવાની જગ્યા નથી"]
+fodder = ["જાનવરોનો ચારો ખતમ", "જાનવર માટે ઘાસચારો નથી"]
+coordinator_visit = ["કોઈને મોકલો પ્લીઝ", "કોઈ આવો ને અહીંયા"]
+
+[native.spelling]
+"પાણી" = ["પાણિ", "પાની"]
+"જોઈએ" = ["જોઇએ", "જોયે"]
+"અહીં" = ["અહી", "અહિ"]
+"નથી" = ["નથિ"]
+"છીએ" = ["છિએ", "છીયે"]
+"જલ્દી" = ["જલદી"]
+
+[native.place_names]
+kangan = "કંગન"
+cherwan = "ચેરવાન"
+mamar = "મમર"  # unsure
+hariganiwan = "હરિગનીવાન"  # unsure
+gund = "ગુંડ"
+kullan = "કુલ્લન"
+gagangir = "ગગનગીર"
+sonamarg_tunnel = "સોનમર્ગ ટનલ"
+hung = "હંગ"
+sonamarg = "સોનમર્ગ"
+nilgrar = "નીલગ્રાર"  # unsure
+baltal = "બાલતાલ"
+zojila = "ઝોજિલા"
+gund_gagangir_road = "ગુંડ-ગગનગીર રોડ"
+kangan_gund_road = "કંગન-ગુંડ રોડ"
+sonamarg_meadow = "સોનમર્ગ ઉપરના ભાગ"

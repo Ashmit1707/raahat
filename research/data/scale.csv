@@ -1,0 +1,80 @@
+name,low,typical,high,unit,evidence_type,source,url,access,note
+people_per_event,137,300,900,people (quartiles),our data,research/data/winter_events.csv,,our_data,17 winter road strandings; news favours large events
+vehicles_per_event,92.5,350,900,vehicles (quartiles),our data,research/data/winter_events.csv,,our_data,"17 events, not the same set as people; raised by NH-44 truck queues"
+people_lognormal,40,324,2608,people (10/50/90%),derived,research/data/scripts/scale_analysis.py,,our_data,sigma 1.63 of natural log; rough fit to 17 points
+people_per_vehicle,1.2,4.0,9.0,people per vehicle (min/median/max),derived,research/data/winter_events.csv,,our_data,11 events with both counts; E26 left out
+small_event_zojila_2026,,20,,vehicles,evidence,Kashmir Life,https://kashmirlife.net/police-evacuate-20-vehicles-stranded-at-zojila-amid-snowfall-428582/,full_text,March 2026; people not counted
+small_event_gurez_2024,20,,,vehicles,evidence,Tribune,https://www.tribuneindia.com/news/j-k/bro-rescues-20-vehicles-after-seasons-first-snowfall-in-kashmir,full_text,"November 2024, at least 20; people not counted"
+release_after_6_days,962,,,light vehicles,evidence,Greater Kashmir,https://www.greaterkashmir.com/gk-top-news/srinagar-leh-nh-reopens-after-6-days/,full_text,"at least 962, some carrying goods; Sonamarg to Kargil; apparently in one day"
+heavy_share_light_queue,,0.1,,share of vehicles,derived,Akashvani News,https://newsonair.gov.in/over-1000-commuters-rescued-from-snowbound-zojila-pass-along-srinagar-leh-highway-in-sub-zero-temperatures/,full_text,E01: 36 heavy of 377
+heavy_share_truck_queue,0.8,0.85,0.91,share of vehicles,derived,research/data/winter_events.csv,,our_data,E30 70 of 82; E31 105 of 115; low value is a reopening day (next row)
+heavy_share_reopening_day,,0.8,,share of vehicles,evidence,Greater Kashmir,https://www.greaterkashmir.com/kashmir/srinagar-leh-highway-reopens-after-two-days,full_text,about 120 heavy of about 150 sent up
+groups_in_300_people,75,96,254,vehicles,derived,research/data/scripts/scale_analysis.py,,our_data,"typical is the mean of E23, E30 and E01; high is E27; low is also the matched median of 4.0"
+groups_in_1000_people,250,318,846,vehicles,derived,research/data/scripts/scale_analysis.py,,our_data,same ratios; high is E27's 1.2 people per vehicle
+calls_lake_shore_drive,,700,,calls from stranded motorists,evidence,ABC7 Chicago,https://abc7chicago.com/archive/8075642/,full_text,some callers were relatives at home
+cars_lake_shore_drive,,900,,cars abandoned,evidence,CBS Chicago,https://www.cbsnews.com/chicago/news/looking-back-at-the-blizzard-of-2011-one-year-later,full_text,about 900
+calls_per_vehicle,0.78,,2.7,calls per vehicle,derived,research/data/scripts/scale_analysis.py,,our_data,Chicago 700/900 and Highway 402 400/150; calls are not callers
+calls_highway_402,,400,,calls,evidence,The Weather Network / CBC,https://www.theweathernetwork.com/en/news/weather/severe/150-vehicles-abandoned-in-weekend-blizzard-that-saw-snowmobilers-and-farmers-helping,full_text,"roughly 400 for the whole weather event, so an upper bound per vehicle"
+vehicles_highway_402,,150,,vehicles abandoned,evidence,The Weather Network / CBC,https://www.theweathernetwork.com/en/news/weather/severe/150-vehicles-abandoned-in-weekend-blizzard-that-saw-snowmobilers-and-farmers-helping,full_text,roughly 150
+rescues_through_one_site,,0.13,,share of rescues,evidence,"Feng, Shao & Lin 2022",https://par.nsf.gov/servlets/purl/10481171,full_text,"Hurricane Harvey website; flood, not snow"
+people_per_request,,5.4,,people per request,derived,"Feng, Shao & Lin 2022",https://par.nsf.gov/servlets/purl/10481171,full_text,"40,280 people / 7,453 cleaned requests"
+used_twitter_to_ask,,0.49,,share of Twitter users needing rescue,evidence,Mihunov et al. 2020,https://par.nsf.gov/servlets/purl/10146545,full_text,195 of 402; online panel
+also_called_911,,0.4,,share of Twitter requesters,evidence,Mihunov et al. 2020,https://par.nsf.gov/servlets/purl/10146545,full_text,about 40% in the text; selected sample
+buffalo_calls,,6119,,emergency calls in 4 days,evidence,NYU Wagner Buffalo blizzard report 2023,https://wagner.nyu.edu/files/faculty/publications/NYU%20Buffalo%20Blizzard%20Report%20-%20June2023_0.pdf,full_text,"23-26 Dec 2022, whole city"
+buffalo_stranded_motorist_calls,,1158,,calls,evidence,NYU Wagner Buffalo blizzard report 2023,https://wagner.nyu.edu/files/faculty/publications/NYU%20Buffalo%20Blizzard%20Report%20-%20June2023_0.pdf,full_text,"19% of the 6,119 (derived); no vehicle count"
+exact_duplicate_calls,0.011,,,share of calls,derived,NYU Wagner Buffalo blizzard report 2023,https://wagner.nyu.edu/files/faculty/publications/NYU%20Buffalo%20Blizzard%20Report%20-%20June2023_0.pdf,full_text,"68 removed for identical date, time and place; a floor"
+i95_road_line_calls,20000,,,calls in 2 days,evidence,"CNA after-action report, Virginia I-95",https://www.fairfaxcounty.gov/boardofsupervisors/sites/boardofsupervisors/files/assets/meeting-materials/2022/oct18-legislative-winter-weather-event-i-95-incident-after-action-report.pdf,full_text,statewide road line; five-fold rise on the previous week
+passerby_reports_blocking,,0.38,,share of incidents,evidence,I-880 Field Experiment (cellular phones),https://escholarship.org/uc/item/3mw0660h,full_text,lane-blocking incidents found by mobile callers; 1990s
+passerby_reports_other,,0.01,,share of events,evidence,I-880 Field Experiment (cellular phones),https://escholarship.org/uc/item/3mw0660h,full_text,other events such as shoulder breakdowns
+early_vehicles_e01,200,,,vehicles,evidence,Hans India,https://www.thehansindia.com/news/national/jk-rescue-operations-clear-150-stranded-vehicles-on-snowbound-zojila-pass-1151069,full_text,over 200; no clock time
+final_vehicles_e01,,377,,vehicles,evidence,Akashvani News,https://newsonair.gov.in/over-1000-commuters-rescued-from-snowbound-zojila-pass-along-srinagar-leh-highway-in-sub-zero-temperatures/,full_text,341 light + 36 heavy
+growth_vehicles_e01,,1.9,,times,derived,research/data/scripts/scale_analysis.py,,our_data,377/200; one event; mixes arrivals with better counting
+growth_people_e01,,1.25,,times,derived,research/data/scripts/scale_analysis.py,,our_data,"1,000/800; one event"
+kan_etsu_vehicles,1100,,2100,vehicles,evidence,AJC,https://www.ajc.com/news/snow-has-trapped-thousands-of-drivers-on-japan-expressway-this-week/5EC22OGGLVA5BIIOL3576L7XBA,full_text,order of the two counts unclear; not used as growth
+guests_gund_mosque,,150,,people,evidence,Tribune,https://www.tribuneindia.com/news/j-k/visitors-offered-shelter-in-residences-mosque,full_text,"E10; around 150, mosque president"
+guests_gund_homes,250,,,people,evidence,Tribune,https://www.tribuneindia.com/news/j-k/visitors-offered-shelter-in-residences-mosque,full_text,"E10; more than 250, mosque president"
+gund_residents,,3688,,people,evidence,Census 2011 via VillageInfo (our notes),https://villageinfo.in/jammu-and-kashmir/ganderbal/gund/gund-sarsingh/,our_data,505 households; 2011
+guests_per_100_residents,,11,36,guests per 100 residents,derived,research/data/scripts/scale_analysis.py,,our_data,"typical = Gund 400/3,688; high = Gander town"
+guests_gander_town,,3767,,people,evidence,"Scanlon 2003, Australian Journal of Emergency Management",https://knowledge.aidr.org.au/media/3681/ajem-18-02-12.pdf,full_text,"population 10,347; organised response, mild weather"
+homes_hosting_gund,0.1,,0.12,share of households,derived,research/data/scripts/scale_analysis.py,,our_data,assumes 4 or 5 guests a home
+sonamarg_places,115,,370,people,derived,research/data/scripts/scale_analysis.py,,our_data,"Gund and Gander rates on 1,051 residents; hotels extra"
+sonamarg_spare_hotel_places,183,,274,people,derived,research/data/scripts/scale_analysis.py,,our_data,"305 rooms, 30% empty, 2-3 a room; room counts conflict"
+army_camp_share,0.36,,0.4,share of crowd,derived,research/data/winter_events.csv,,our_data,"E25 570 of about 1,600; E19 360 of 900"
+kobe_rescued_by_community,0.7,,,share of rescued,evidence,"IISEE presentation, Kobe 1995",https://iisee.kenken.go.jp/symposium/pdf/Reference_5_201202_Hanshin.pdf,full_text,more than 70%; city earthquake
+silent_share,0.15,0.5,0.85,share of groups,judgement,our judgement; see research/scale.md,,our_data,never write to us directly; not measured anywhere
+messages_per_writing_group,1.3,2,3,messages,judgement,our judgement; see research/scale.md,,our_data,simulator now gives 1.8
+stuck_at_start,,0.5,,share of groups,judgement,our judgement; see research/scale.md,,our_data,rest arrive over 6 hours or until the road is shut
+size_small_people,,60,,people,recommended,research/data/scripts/scale_analysis.py,,our_data,see scale.md
+size_small_groups,,20,,groups,recommended,research/data/scripts/scale_analysis.py,,our_data,one vehicle = one group
+size_small_silent,,0.3,,share of groups,judgement,our judgement; see research/scale.md,,our_data,rise with size is also judgement
+size_small_messages,,28,,messages,judgement,research/data/scripts/scale_analysis.py,,our_data,groups x (1 - silent) x 2
+size_small_givers,,11,,givers,judgement,research/data/scripts/scale_analysis.py,,our_data,5 + 60 x (1 - exp(-people/600))
+size_small_offers,,18,,offers listed,judgement,research/data/scripts/scale_analysis.py,,our_data,"givers x 1.7, as in the present code"
+size_small_frequency,,0.5,,share of incidents,judgement,our judgement; see research/scale.md,,our_data,news cannot show how common small events are
+size_typical_people,,300,,people,recommended,research/data/scripts/scale_analysis.py,,our_data,see scale.md
+size_typical_groups,,95,,groups,recommended,research/data/scripts/scale_analysis.py,,our_data,one vehicle = one group
+size_typical_silent,,0.5,,share of groups,judgement,our judgement; see research/scale.md,,our_data,rise with size is also judgement
+size_typical_messages,,95,,messages,judgement,research/data/scripts/scale_analysis.py,,our_data,groups x (1 - silent) x 2
+size_typical_givers,,29,,givers,judgement,research/data/scripts/scale_analysis.py,,our_data,5 + 60 x (1 - exp(-people/600))
+size_typical_offers,,49,,offers listed,judgement,research/data/scripts/scale_analysis.py,,our_data,"givers x 1.7, as in the present code"
+size_typical_frequency,,0.3,,share of incidents,judgement,our judgement; see research/scale.md,,our_data,news cannot show how common small events are
+size_large_people,,1000,,people,recommended,research/data/scripts/scale_analysis.py,,our_data,see scale.md
+size_large_groups,,320,,groups,recommended,research/data/scripts/scale_analysis.py,,our_data,one vehicle = one group
+size_large_silent,,0.6,,share of groups,judgement,our judgement; see research/scale.md,,our_data,rise with size is also judgement
+size_large_messages,,256,,messages,judgement,research/data/scripts/scale_analysis.py,,our_data,groups x (1 - silent) x 2
+size_large_givers,,54,,givers,judgement,research/data/scripts/scale_analysis.py,,our_data,5 + 60 x (1 - exp(-people/600))
+size_large_offers,,91,,offers listed,judgement,research/data/scripts/scale_analysis.py,,our_data,"givers x 1.7, as in the present code"
+size_large_frequency,,0.15,,share of incidents,judgement,our judgement; see research/scale.md,,our_data,news cannot show how common small events are
+size_extreme_people,,2600,,people,recommended,research/data/scripts/scale_analysis.py,,our_data,"stress test, not observed on this road"
+size_extreme_groups,,960,,groups,recommended,research/data/scripts/scale_analysis.py,,our_data,one vehicle = one group
+size_extreme_silent,,0.65,,share of groups,judgement,our judgement; see research/scale.md,,our_data,rise with size is also judgement
+size_extreme_messages,,672,,messages,judgement,research/data/scripts/scale_analysis.py,,our_data,groups x (1 - silent) x 2
+size_extreme_givers,,64,,givers,judgement,research/data/scripts/scale_analysis.py,,our_data,5 + 60 x (1 - exp(-people/600))
+size_extreme_offers,,109,,offers listed,judgement,research/data/scripts/scale_analysis.py,,our_data,"givers x 1.7, as in the present code"
+size_extreme_frequency,,0.05,,share of incidents,judgement,our judgement; see research/scale.md,,our_data,news cannot show how common small events are
+growth_vehicles_e14,,1.5,,times,derived,research/data/winter_events.csv,,our_data,"about 1,000 early, 1,500 final"
+mix_light_people_per_vehicle,2.65,2.9,4.3,people per vehicle,judgement,research/data/scripts/scale_analysis.py,,our_data,low is E01; high uses the taxonomy's larger group sizes
+mix_truck_people_per_vehicle,3.05,3.1,4.0,people per vehicle,judgement,research/data/scripts/scale_analysis.py,,our_data,low is E30; high uses the taxonomy's larger group sizes
+rescued_by_relatives_or_friends,,0.53,,share of Twitter requesters,evidence,Mihunov et al. 2020,https://par.nsf.gov/servlets/purl/10146545,full_text,several answers allowed
+rescued_by_volunteer,,0.40,,share of Twitter requesters,evidence,Mihunov et al. 2020,https://par.nsf.gov/servlets/purl/10146545,full_text,several answers allowed
+rescued_by_police_or_fire,,0.28,,share of Twitter requesters,evidence,Mihunov et al. 2020,https://par.nsf.gov/servlets/purl/10146545,full_text,several answers allowed

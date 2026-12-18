@@ -1,0 +1,205 @@
+# Bhojpuri as typed in phone messages: "baani ja" for we are, "ba" for is, "naikhe" for is not, "chaahi" for need,
+# "ora gail" for finished. Drafted by a non-speaker.
+# "baani ja" and "chaahi" are used all through and no source we could open confirmed them: check these two first.
+# A comment "# unsure" names the phrase to check first on that line.
+name = "Bhojpuri"
+spoken_by = { migrant_labour = 40, road_workers = 25, tunnel_workers = 25, truck_crew = 8 }
+confidence = "low"
+
+[roman]
+open = ["bhaiya madad kari", "kehu sunat ba?", "parnaam bhaiya, madad chaahi", "e bhaiya kehu ba ka", "hamni ke madad kar dihin"]
+alone = ["ham akele baani", "ham akele baani ihaan", "hamra sange kehu naikhe"]
+count = ["hamni ke {n} aadmi baani ja", "{n} aadmi fansal baani ja ihaan", "kul {n} log baani ja"]
+place = ["{place} ke lage", "{place} se tani aage", "{place} me"]
+shout = ["JALDI KARI!!!", "JALDI AAIN BHAIYA!!", "EMERGENCY BA!!"]
+chatter = ["phone ke battery khatam hokhe wala ba", "kehu jawab ta di bhaiya", "helpline wala phone naikhe uthawat", "ghar ke log bahut chinta me ba", "kab se baat johat baani ja", "network aawat jaat ba"]
+correct = ["galti ho gail {w} na {n} aadmi baani ja", "na na {n} log baani ja", "{w} na bhaiya {n}"]
+
+[roman.situation]
+walking_in_snow = ["gaadi chhod ke baraf me paidal chalat baani ja", "gaadi pichhe chhod deni ja, baraf me paidale jaat baani"]  # unsure: "chhod deni ja"
+outside_vehicle = ["baahar baraf me khada baani ja", "gaadi lock ho gail, hamni ke baahar baraf me khada baani"]
+in_tent = ["tent me baani ja, baraf se dabal jaat ba", "tent par bahut baraf gir gail, tent dabat ba"]
+cold_vehicle = ["gaadi me baithal baani ja, heater band ba", "gaadi band ho gail, bahut jaad lagat ba", "gaadi ke heater naikhe chalat, jaad se haal kharaab ba"]
+out_of_fuel = ["diesel ora gail, heater bhi band", "gaadi ke tel khatam ho gail, ab heater naikhe chalat", "diesel naikhe bachal bhaiya, heater band ho gail"]
+warm_vehicle = ["gaadi me baani ja, heater abhi chalat ba", "gaadi me baithal baani ja, tani sa diesel bachal ba", "heater ta chalat ba gaadi ke, tel kam ba"]
+snowed_in_vehicle = ["baraf sheesa tak aa gail, engine chaalu ba, neend aawat ba", "gaadi sheesa tak baraf me dab gail, engine chalat ba, hamni ke neend lagat ba"]
+stuck_in_tunnel = ["tunnel ke bhitar fansal baani ja, dhuan bahut ba, toilet naikhe", "surang me kab se atkal baani, dhuan bharal ba, bathroom naikhe"]
+sliding_vehicle = ["gaadi fisal ke khaai ke or latkal ba", "gaadi sadak se pichhal gail, khaai ke or latkal ba"]  # unsure: "pichhal gail"
+under_avalanche = ["avalanche aa gail, log baraf me dab gail ba", "pahaad se baraf gir gail, aadmi sab baraf ke neeche dabal baaran"]
+cold_room = ["kamra mil gail baaki heater naikhe", "kamra me bahut jaad ba", "kamra ekdam thanda ba, heater naikhe"]
+crowded_hall = ["ek hall me bahut log ba, bhuinya me sutal ba", "hall me bheed ba, sab kehu jameen par sutat ba"]
+turned_away = ["sab hotel bharal ba, kahan jaain ja", "kawno hotel me jagah naikhe, ab kahan jaain"]  # unsure: "jaain ja"
+power_cut_home = ["kaalh raat se line naikhe, ghar thanda ho gail", "raat se bijli kat gail ba, ghar ekdam thanda ba"]  # unsure: "line" (electricity) may be misread
+frozen_pipes = ["nal jam gail, du din se paani naikhe aawat", "paip me baraf jam gail, du din se paani naikhe"]
+home_cut_off = ["gaon ke rasta band ba, raasan oraat ba", "hamni ke gaon ke sadak band ba, raasan khatam hot ba"]
+warm_room = ["hotel me baani ja, kamra garam ba", "hotel mil gail, kamra garam ba"]
+asking_for_other = ["hamaar bhai uhaan fansal ba, phone band aawat ba", "hamra bhai ke phone naikhe lagat, u uhen fansal ba"]
+
+[roman.vulnerability]
+newborn = ["abhi janmal bachcha saathe ba", "du chaar din ke bachcha ba hamni ke saathe"]
+infant = ["chhot bachcha saathe ba", "godi ke laika ba hamni ke saathe"]
+child = ["laika log bhi saathe ba", "laika bachcha bhi ba hamni ke saathe"]
+elderly = ["boodh purniya bhi saathe ba", "boodh maai baabu bhi saathe baaran"]
+pregnant = ["ego mehraru pet se baadi", "hamaar mehraru pregnant baadi"]
+wheelchair = ["ego aadmi wheelchair par ba"]
+cannot_walk_far = ["maai se jyada chalal naikhe jaat", "maai door tak naikhi chal sakat"]
+deaf = ["ego aadmi ke sunaai naikhe det", "hamni me ek jana ke sunaai na dela"]
+diabetic = ["baabuji ke sugar ba, insulin oraat ba", "baabuji sugar ke mareej baani, insulin khatam hot ba"]
+heart_patient = ["ego dil ke mareej ba, dawaai ora gail", "ek jana ke heart ke bemaari ba, dawaai khatam ba"]
+fever = ["ek jana ke bokhaar ba", "ego aadmi ke bokhaar chadhal ba"]
+altitude_sick = ["jab se upar aini ja maatha bathat ba aa ulti hot ba", "upar aawe ke baad se kapaar dukhaat ba, ulti bhi bhail"]  # unsure: "aini ja"
+needs_oxygen = ["oxygen ke cylinder raat tak ora jaai", "oxygen cylinder aaj raat tak khatam ho jaai bhaiya"]  # unsure: "ora jaai"
+in_labour = ["delivery ke darad shuru ho gail", "mehraru ke darad uth gail ba, bachcha hokhe wala ba, delivery"]  # unsure: "darad uth gail"
+severe_cold = ["u bahkal bahkal baat karat ba, kaampal band ho gail", "ulta pulta bolat ba aa ab kaampat bhi naikhe"]  # unsure: "kaampal band"
+injured = ["ego aadmi ke bahut chot lagal ba", "ek jana buri tarah ghaayal ba"]
+child_alone = ["ego laika akele ba, maai baap naikhe milat", "ihaan ek chhot laika akele ba, okar maai baap ke pata naikhe"]
+woman_alone = ["ham akele mehraru baani, safe jagah chaahi", "ham akele ladki baani, kawno safe jagah bataain"]
+
+[roman.item]
+meals = ["khaaye ke kuchh naikhe", "bhore se kuchho naikhi khaile ja", "khaana ke intejaam kar dihin", "bhookhe baithal baani ja"]  # unsure: "naikhi khaile ja"
+water = ["piye wala paani ora gail", "paani chaahi", "piye ke paani naikhe bhaiya"]
+blankets = ["kambal chaahi", "odhe ke kuchh naikhe", "kambal rajaai de dihin bhaiya"]
+heated_shelter = ["ruke ke jagah chaahi", "raat kahan kaati ja", "raat me rahe ke thikaana naikhe"]  # unsure: "kaati ja"
+hot_drinks = ["kuchh garam piye ke mil jaait, chaay", "garam chaay mil jaait ta thik rahit"]
+dry_rations = ["chaaur aata oraat ba", "aata chaaur khatam hokhe wala ba"]
+baby_food = ["bachcha ke doodh ora gail", "chhot laika khaatir doodh naikhe"]
+nappies = ["diaper chaahi", "bachcha ke diaper khatam ho gail"]
+sanitary_pads = ["pads chaahi"]
+sleeping_bags = ["sleeping bag chaahi"]
+winter_clothing = ["kapda bheej gail, jacket aa mauja chaahi", "kapda geela ba sab, jacket mauja chaahi"]
+firewood = ["lakdi koila ora gail", "jaraawe ke lakdi naikhe"]
+diesel = ["diesel chaahi", "tani diesel pahuncha dihin"]
+medicine = ["dawaai chaahi", "dawaai kahan mili bhaiya"]
+oxygen = ["oxygen cylinder chaahi", "oxygen ke cylinder bhej dihin"]
+medical_check = ["doctor ke dekhaawe ke ba", "kawno doctor ek ber dekh lihit"]  # unsure: "dekh lihit"
+ambulance = ["ambulance chaahi", "ambulance bhej dihin"]
+rescue = ["rescue team bhejin", "bachaawe wala team bhejin, hamni ke nikaalin ihaan se"]
+transport_4x4 = ["neeche jaaye khaatir 4x4 chaahi", "kawno 4x4 bhej dihin, hamni ke neeche le jaao"]
+tow_or_mechanic = ["gaadi nikaale khaatir kehu chaahi", "gaadi kheench ke nikaale ke ba, kehu ke bhejin"]
+snow_chains = ["tyre wala chain chaahi"]
+power = ["phone charge kare ke ba", "phone kahan charge hoi"]
+toilet = ["ihaan toilet naikhe", "bathroom naikhe ihaan"]
+fodder = ["maal jaanwar ke chaara ora gail", "goru khaatir chaara naikhe"]
+coordinator_visit = ["kehu ke bhej dihin", "kehu aadmi bhejin ihaan"]
+
+[roman.spelling]
+baani = ["bani", "bni"]
+ba = ["baa", "b"]
+naikhe = ["nikhe", "nekhe", "naikhey"]
+chaahi = ["chahi", "chahin", "chaahin"]
+gail = ["gel", "gyl", "gaeel"]
+gaadi = ["gadi", "gari"]
+baraf = ["barf", "braf"]
+paani = ["pani", "pni"]
+bahut = ["bht", "bahoot", "bhut"]
+jaad = ["jad", "jaar"]
+kambal = ["kambl", "kammal"]
+dihin = ["dihi", "dihn"]
+khaatir = ["khatir", "khatirr"]
+ihaan = ["iha", "ihan", "ehaan"]
+bhaiya = ["bhaia", "bhiya"]
+hamni = ["hamani", "humni"]
+ham = ["hum", "hm"]
+fansal = ["phansal", "fnsal"]
+laika = ["laeka", "lika"]
+kehu = ["kehoo", "keu"]
+raat = ["rat"]
+aawat = ["awat", "aavat"]
+dawaai = ["dawai", "dwai"]
+madad = ["madat", "mdad"]
+ora = ["oraa", "oura"]
+kuchh = ["kuch", "kuchu"]
+
+[native]
+open = ["भइया मदद करीं", "केहू सुनत बा?", "परनाम भइया, मदद चाहीं", "हमनी के मदद कर दिहीं"]
+alone = ["हम अकेले बानी", "हमरा संगे केहू नइखे"]
+count = ["हमनी के {n} आदमी बानी जा", "{n} आदमी फंसल बानी जा इहां", "कुल {n} लोग बानी जा"]
+place = ["{place} के लगे", "{place} से तनी आगे", "{place} में"]
+shout = ["जल्दी करीं!!!", "जल्दी आईं भइया!!", "इमरजेंसी बा!!"]
+chatter = ["फोन के बैटरी खतम होखे वाला बा", "केहू जवाब त दीं भइया", "हेल्पलाइन वाला फोन नइखे उठावत", "घर के लोग बहुत चिंता में बा", "कब से बाट जोहत बानी जा"]
+correct = ["गलती हो गइल {w} ना {n} आदमी बानी जा", "ना ना {n} लोग बानी जा"]
+
+[native.situation]
+walking_in_snow = ["गाड़ी छोड़ के बरफ में पैदल चलत बानी जा", "गाड़ी पीछे छोड़ देनी जा, बरफ में पैदले जात बानी"]  # unsure: "छोड़ देनी जा"
+outside_vehicle = ["बाहर बरफ में खड़ा बानी जा", "गाड़ी लॉक हो गइल, हमनी के बाहर बरफ में खड़ा बानी"]
+in_tent = ["टेंट में बानी जा, बरफ से दबल जात बा", "टेंट पर बहुत बरफ गिर गइल, टेंट दबत बा"]
+cold_vehicle = ["गाड़ी में बइठल बानी जा, हीटर बंद बा", "गाड़ी बंद हो गइल, बहुत जाड़ लागत बा", "गाड़ी के हीटर नइखे चलत, जाड़ से हाल खराब बा"]
+out_of_fuel = ["डीजल ओरा गइल, हीटर भी बंद", "गाड़ी के तेल खतम हो गइल, अब हीटर नइखे चलत"]
+warm_vehicle = ["गाड़ी में बानी जा, हीटर अभी चलत बा", "गाड़ी में बइठल बानी जा, तनी सा डीजल बचल बा"]
+snowed_in_vehicle = ["बरफ शीशा तक आ गइल, इंजन चालू बा, नींद आवत बा", "गाड़ी शीशा तक बरफ में दब गइल, इंजन चलत बा, हमनी के नींद लागत बा"]
+stuck_in_tunnel = ["सुरंग के भीतर फंसल बानी जा, धुआं बहुत बा, टॉयलेट नइखे", "सुरंग में कब से अटकल बानी, धुआं भरल बा, बाथरूम नइखे"]
+sliding_vehicle = ["गाड़ी फिसल के खाई के ओर लटकल बा", "गाड़ी सड़क से पिछल गइल, खाई के ओर लटकल बा"]  # unsure: "पिछल गइल"
+under_avalanche = ["पहाड़ से बरफ गिर गइल, आदमी सब बरफ के नीचे दबल बाड़न", "एवलांच आ गइल, लोग बरफ में दब गइल बा"]
+cold_room = ["कमरा मिल गइल बाकी हीटर नइखे", "कमरा में बहुत जाड़ बा"]
+crowded_hall = ["एक हॉल में बहुत लोग बा, भुइंया में सुतल बा", "हॉल में भीड़ बा, सब केहू जमीन पर सुतत बा"]
+turned_away = ["सब होटल भरल बा, कहां जाईं जा", "कवनो होटल में जगह नइखे, अब कहां जाईं"]  # unsure: "जाईं जा"
+power_cut_home = ["काल्ह रात से बिजली नइखे, घर ठंडा हो गइल", "रात से बिजली कट गइल बा, घर एकदम ठंडा बा"]
+frozen_pipes = ["नल जम गइल, दू दिन से पानी नइखे आवत", "पाइप में बरफ जम गइल, दू दिन से पानी नइखे"]
+home_cut_off = ["गांव के रास्ता बंद बा, रासन ओरात बा", "हमनी के गांव के सड़क बंद बा, रासन खतम होत बा"]
+warm_room = ["होटल में बानी जा, कमरा गरम बा", "होटल मिल गइल, कमरा गरम बा"]
+asking_for_other = ["हमार भाई उहां फंसल बा, फोन बंद आवत बा", "हमरा भाई के फोन नइखे लागत, ऊ उहें फंसल बा"]
+
+[native.vulnerability]
+newborn = ["अभी जनमल बच्चा साथे बा", "दू चार दिन के बच्चा बा हमनी के साथे"]
+infant = ["छोट बच्चा साथे बा", "गोदी के लइका बा हमनी के साथे"]
+child = ["लइका लोग भी साथे बा", "लइका बच्चा भी बा हमनी के साथे"]
+elderly = ["बूढ़ पुरनिया भी साथे बा", "बूढ़ माई बाबू भी साथे बाड़न"]
+pregnant = ["एगो मेहरारू पेट से बाड़ी", "हमार मेहरारू गर्भवती बाड़ी"]
+wheelchair = ["एगो आदमी व्हीलचेयर पर बा"]
+cannot_walk_far = ["माई से ज्यादा चलल नइखे जात", "माई दूर तक नइखी चल सकत"]
+deaf = ["एगो आदमी के सुनाई नइखे देत", "हमनी में एक जना के सुनाई ना देला"]
+diabetic = ["बाबूजी के शुगर बा, इंसुलिन ओरात बा", "बाबूजी शुगर के मरीज बानी, इंसुलिन खतम होत बा"]
+heart_patient = ["एगो दिल के मरीज बा, दवाई ओरा गइल"]
+fever = ["एक जना के बोखार बा", "एगो आदमी के बोखार चढ़ल बा"]
+altitude_sick = ["जब से ऊपर अइनी जा माथा बथत बा आ उल्टी होत बा", "ऊपर आवे के बाद से कपार दुखात बा, उल्टी भी भइल"]  # unsure: "अइनी जा"
+needs_oxygen = ["ऑक्सीजन के सिलेंडर रात तक ओरा जाई", "ऑक्सीजन सिलेंडर आज रात तक खतम हो जाई भइया"]  # unsure: "ओरा जाई"
+in_labour = ["डिलीवरी के दरद शुरू हो गइल", "मेहरारू के दरद उठ गइल बा, बच्चा होखे वाला बा, डिलीवरी"]  # unsure: "दरद उठ गइल"
+severe_cold = ["ऊ बहकल बहकल बात करत बा, कांपल बंद हो गइल", "उल्टा पुल्टा बोलत बा आ अब कांपत भी नइखे"]  # unsure: "कांपल बंद"
+injured = ["एगो आदमी के बहुत चोट लागल बा", "एक जना बुरी तरह घायल बा"]
+child_alone = ["एगो लइका अकेले बा, माई बाप नइखे मिलत", "इहां एक छोट लइका अकेले बा, ओकर माई बाप के पता नइखे"]
+woman_alone = ["हम अकेले मेहरारू बानी, सेफ जगह चाहीं"]
+
+[native.item]
+meals = ["खाए के कुछ नइखे", "भोरे से कुछो नइखीं खइले जा", "खाना के इंतजाम कर दिहीं"]  # unsure: "नइखीं खइले जा"
+water = ["पिए वाला पानी ओरा गइल", "पानी चाहीं"]
+blankets = ["कंबल चाहीं", "ओढ़े के कुछ नइखे", "कंबल रजाई दे दिहीं भइया"]
+heated_shelter = ["रुके के जगह चाहीं", "रात कहां काटीं जा", "रात में रहे के ठिकाना नइखे"]  # unsure: "काटीं जा"
+hot_drinks = ["कुछ गरम पिए के मिल जाइत, चाय", "गरम चाय मिल जाइत त ठीक रहित"]
+dry_rations = ["चाउर आटा ओरात बा", "आटा चाउर खतम होखे वाला बा"]
+baby_food = ["बच्चा के दूध ओरा गइल", "छोट लइका खातिर दूध नइखे"]
+nappies = ["डायपर चाहीं", "बच्चा के डायपर खतम हो गइल"]
+sanitary_pads = ["सैनिटरी पैड चाहीं"]
+sleeping_bags = ["स्लीपिंग बैग चाहीं"]
+winter_clothing = ["कपड़ा भीज गइल, जैकेट आ मोजा चाहीं", "कपड़ा गीला बा सब, जैकेट मोजा चाहीं"]
+firewood = ["लकड़ी कोइला ओरा गइल", "जरावे के लकड़ी नइखे"]
+diesel = ["डीजल चाहीं", "तनी डीजल पहुंचा दिहीं"]
+medicine = ["दवाई चाहीं", "दवाई कहां मिली भइया"]
+oxygen = ["ऑक्सीजन सिलेंडर चाहीं", "ऑक्सीजन के सिलेंडर भेज दिहीं"]
+medical_check = ["डॉक्टर के देखावे के बा"]
+ambulance = ["एम्बुलेंस चाहीं", "एम्बुलेंस भेज दिहीं"]
+rescue = ["रेस्क्यू टीम भेजीं", "बचावे वाला टीम भेजीं, हमनी के निकालीं इहां से"]
+transport_4x4 = ["नीचे जाए खातिर 4x4 चाहीं"]
+tow_or_mechanic = ["गाड़ी निकाले खातिर केहू चाहीं", "गाड़ी खींच के निकाले के बा, केहू के भेजीं"]
+snow_chains = ["टायर वाला चेन चाहीं"]
+power = ["फोन चार्ज करे के बा"]
+toilet = ["इहां टॉयलेट नइखे", "बाथरूम नइखे इहां"]
+fodder = ["माल जानवर के चारा ओरा गइल", "गोरू खातिर चारा नइखे"]
+coordinator_visit = ["केहू के भेज दिहीं", "केहू आदमी भेजीं इहां"]
+
+[native.place_names]
+kangan = "कंगन"
+cherwan = "चेरवान"
+mamar = "ममर"
+hariganiwan = "हरिगनीवन"
+gund = "गुंड"
+kullan = "कुल्लन"
+gagangir = "गगनगीर"
+sonamarg_tunnel = "सोनमर्ग सुरंग"
+hung = "हंग"
+sonamarg = "सोनमर्ग"
+nilgrar = "नीलग्रार"
+baltal = "बालटाल"
+zojila = "ज़ोजिला"
+gund_gagangir_road = "गुंड-गगनगीर रोड"
+kangan_gund_road = "कंगन-गुंड रोड"
+sonamarg_meadow = "सोनमर्ग के ऊपर"

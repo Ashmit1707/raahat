@@ -1,0 +1,23 @@
+# Extra names used by scenes_villages.toml. Same format as taxonomy.toml.
+# No src = our assumption. Weights, sizes and rates are guesses.
+
+[incident]
+avalanche_warning = { weight = 3, src = "news", on = ["village", "town"] }    # people move out before anything falls
+house_fire        = { src = "news", weight = 1, on = ["village", "town"] }
+
+[people]
+hall_strangers    = { src = "news", weight = 3, size = [12, 45, 150], who = "mixed", stays = 0.05, on = ["village", "town"] }   # many small parties under one roof
+clinic_staff      = { src = "news", weight = 1, size = [1, 4, 10], who = "adults", stays = 0.8, on = ["village", "town"] }
+
+[giver]
+bedding_hire      = { weight = 1, on = ["village", "town"], fails = [0.02, 0.10, 0.30], gives = { blankets = [20, 80, 300] } }    # rents quilts for weddings
+bakery            = { weight = 3, on = ["village", "town"], fails = [0.02, 0.08, 0.30], gives = { dry_rations = [10, 40, 150] } }
+city_collection   = { src = "similar", weight = 2, on = ["village", "town"], fails = [0.05, 0.16, 0.41], gives = { winter_clothing = [20, 100, 500], blankets = [10, 50, 200], dry_rations = [20, 80, 400] } }    # goods gathered far away and sent up
+generator_owner   = { weight = 1, on = ["village", "town"], fails = [0.05, 0.15, 0.40], gives = { power = [5, 20, 60] } }
+
+[trouble]
+offer_not_confirmed  = { hits = "offer", rate = [0.01, 0.05, 0.15] }       # posted by someone else, the owner never agreed
+items_not_returned   = { hits = "hub", rate = [0.05, 0.15, 0.40] }         # blankets leave with the people who used them
+goods_freeze         = { hits = "delivery", rate = [0.02, 0.10, 0.30] }    # water, insulin, cooked food
+unsafe_heat          = { src = "news", hits = "hub", rate = [0.01, 0.03, 0.10] }         # smoke or fumes in a closed room
+old_message_returns  = { src = "similar", hits = "system", rate = [0.02, 0.10, 0.30] }      # a past appeal is forwarded again

@@ -1,0 +1,221 @@
+# Everyday spoken Marathi as visitors from Maharashtra type it, mixed with English and some Hindi.
+# Draft by a non-speaker: a fluent speaker should correct it. "# unsure" = could not be supported.
+name = "Marathi"
+spoken_by = { tourist_family = 8, tour_bus = 10, tourist_couple = 8, tourist_friends = 7, school_group = 6, skiers_trekkers = 5, bikers = 5 }
+confidence = "medium"
+
+[roman]
+open = ["madat pahije", "please madat kara", "koni aahe ka?", "hello sir", "dada help kara na please"]
+alone = ["mi ekta aahe", "ithe ektach aahe mi"]
+count = ["amhi {n} jan aahot", "{n} jan adakloy ithe", "total {n} lok aahot", "{n} jan aahet amchya group madhe"]
+place = ["{place} javal", "{place} chya thoda pudhe", "{place} madhe", "{place} la aahot"]
+shout = ["URGENT!!!", "LAVKAR YA PLEASE!!", "EMERGENCY AAHE!!", "lavkar kara kahitari!!"]
+chatter = ["phone chi battery sampat aali", "amhi Pune varun aaloy", "koni reply ka det nahi", "helpline var koni phone uchlat nahi", "deva vachva aata", "network yetay jatay", "ghari sagle tension madhe aahet"]
+correct = ["sorry {w} nahi {n} jan", "*{n}", "nahi nahi {n} jan aahot", "chukla, {n} aahot {w} nahi"]
+
+[roman.situation]
+walking_in_snow = ["gaadi sodun barfatun chalat chaloy", "gaadi sodli, barfat payi chaltoy amhi"]
+outside_vehicle = ["baher barfat ubhe aahot, gaadi lock zali", "gaadi chya baher barfat ubhe aahot"]
+in_tent = ["tent madhe aahot, barfane tent khali dabtoy", "tent var khup barf saathlay, tent vaktoy"]
+cold_vehicle = ["gaadit basloy, heater chalat nahi", "gaadi band padli, khup thandi aahe", "gaadi madhe aahot heater band, gaarathloy purna"]
+out_of_fuel = ["diesel sampla, heater pan band", "gaadi cha diesel sampla mhanun heater band zala", "diesel khatam zala, aata heater nahi"]
+warm_vehicle = ["gaadit aahot, heater chalu aahe ajun", "gaadi madhe aahot, thoda diesel urlay", "gaadit basloy, heater sadhya chaltoy"]
+snowed_in_vehicle = ["barf kache paryant aala, engine chalu aahe, zop yetey", "gaadi barfat khidki paryant gadli, engine on aahe, sagle zopela aalet"]
+stuck_in_tunnel = ["tunnel madhe adakloy, khup dhur aahe, toilet nahi", "tunnel chya aat traffic madhe adakloy, dhur ch dhur, toilet pan nahi"]
+sliding_vehicle = ["gaadi ghasarli, dari chya kadela latakliye", "gaadi road varun slip houn dari kade latakte aahe"]
+under_avalanche = [
+  "avalanche aala, lok barfakhali gadle gelet",  # unsure
+  "avalanche zala, mansa barfat dabli geli aahet"]
+cold_room = ["room milali pan heater nahi", "room madhe khup thandi aahe", "room ekdam thandgaar aahe, zop yet nahi"]
+crowded_hall = ["eka hall madhe khup lok aahet, jaminivar zoptoy", "hall madhe khup gardi, sagle khali jaminivar zoplet"]
+turned_away = ["sagle hotel full aahet, kuthe jaycha", "hotel wale nahi mhantayt, sagle full, kuthe jau aata"]
+power_cut_home = ["kal ratri pasun light nahi, ghar thand padlay", "light geliye kal ratri pasun, gharat khup thandi"]
+frozen_pipes = ["nal gothle, don divas pani nahi", "pipe madhe barf zala, don divas zale pani yet nahi"]
+home_cut_off = ["gavacha rasta band aahe, ration sampat aalay", "gavat yaycha rasta band zala, kirana sampat chalay"]
+warm_room = ["hotel madhe aahot, room garam aahe", "hotel var aahot, room madhe heater chalu aahe"]
+asking_for_other = ["maza bhau tikde adaklay, phone band yetoy", "bhau tikde adakla aahe, tyacha phone lagat nahi switch off"]
+
+[roman.vulnerability]
+newborn = ["navjaat baal aahe sobat", "nuktach janmalela baal aahe amchya barobar"]
+infant = ["tanha baal aahe sobat", "chhota baby aahe sobat, ajun chalat nahi"]
+child = ["lahan mula pan aahet", "mula aahet sobat"]
+elderly = ["mhatari mansa aahet sobat", "aaji aajoba pan aahet"]
+pregnant = ["ek bai pregnant aahe", "amchya sobat ek garodar bai aahe"]
+wheelchair = ["ek jan wheelchair var aahe", "ekala wheelchair lagte"]
+cannot_walk_far = ["aai la jasta chalta yet nahi", "aai jast lamb chalu shakat nahi"]
+deaf = ["amchyatlya ekala aiku yet nahi", "ekala ajibat aiku yet nahi"]
+diabetic = ["baba na sugar aahe, insulin sampat aalay", "papa diabetic aahet, insulin sampat chalay"]
+heart_patient = ["ek heart patient aahe, goli sampli", "heart patient aahet ek jan, aushadh sampla"]
+fever = ["ekala tap aalay", "ek jan tapane fanfantoy"]
+altitude_sick = ["var aalyapasun khup doka dukhtay ani ulti hotey", "var aalo tevhapasun doka dukhtay, ultya hotayt"]
+needs_oxygen = ["oxygen cylinder ratri paryant sampel", "oxygen cylinder aaj ratri sampnar aahe"]
+in_labour = ["delivery chya kala suru zalya", "bai la delivery pain suru zala aahe", "prasuti chya kala yetayt", "labour pain suru zalet"]
+severe_cold = [
+  "to kahihi badbadtoy, thartharna band zala aahe",  # unsure
+  "tyala kahi kalat nahiye, thartharna pan thambla",
+  "to barlatoy ani kudkudna thambla",  # unsure
+]
+injured = ["ekala khup lagla aahe, serious aahe", "ek jan khup jakhmi aahe"]
+child_alone = ["ithe ek mul ekta aahe, aai baba sapdat nahit", "ek lahan mul aahe ithe, tyache aai vadil milat nahit"]
+woman_alone = ["mi ekti mulgi aahe, safe jaga pahije", "ekti ladies aahe mi, surakshit jaga havi"]
+
+[roman.item]
+meals = ["jevan nahi", "sakal pasun kahi khalla nahi", "khayla kahich nahi, bhuk lagli khup"]
+water = ["pyaycha pani sampla", "pani pahije", "pyayla pani nahi please pani dya"]
+blankets = ["blanket pahije", "pangharayla kahi nahi", "chadar blanket kahi pan dya"]
+heated_shelter = ["rahayla jaga pahije", "ratri zopayla jaga nahi", "aaj ratri kuthe thambaycha, jaga dya please"]
+hot_drinks = ["garam chaha milel ka", "kahitari garam pyayla dya"]
+dry_rations = ["tandul pith sampat aalay", "ghari tandul ani pith sampat chalay"]
+baby_food = ["balacha dudh sampla", "baby cha milk sampla"]
+nappies = ["diaper pahijet", "baby che diaper sample, pahije"]
+sanitary_pads = ["pads pahijet", "sanitary pads havet please"]
+sleeping_bags = ["sleeping bag pahije", "sleeping bags milel ka"]
+winter_clothing = ["kapde ole zalet, jacket ani moje pahijet", "sagle kapde bhijle, jacket moje dya"]
+firewood = ["lakda ani kolsa sampla", "jalayla lakda nahit, kolsa pan nahi"]
+diesel = ["diesel pahije", "thoda diesel milel ka"]
+medicine = ["aushadh pahije", "goli aushadh pahije please"]
+oxygen = ["oxygen cylinder pahije", "oxygen cha cylinder lagel lagech"]
+medical_check = ["doctor la dakhvaycha aahe", "doctor pahije tapasayla"]
+ambulance = ["ambulance pahije", "ambulance pathva lagech"]
+rescue = ["rescue team pathva", "please rescue kara amhala"]
+transport_4x4 = ["khali jayla 4x4 pahije", "4x4 gaadi pathva, khali jaycha aahe"]
+tow_or_mechanic = ["gaadi baher kadhayla koni tari pahije", "gaadi adakliye, odhun kadhayla koni pathva"]
+snow_chains = ["tyre chi chain pahije", "snow chain pahije tyre la"]
+power = ["phone charge karaycha aahe", "mobile charging la kuthe milel"]
+toilet = ["ithe toilet nahi", "toilet chi soy nahi ithe"]
+fodder = ["janavrancha chara sampla", "janavranna khayla chara nahi"]
+coordinator_visit = ["koni tari pathva please", "please kunala tari pathva ikde"]
+
+[roman.spelling]
+aahe = ["ahe", "ahey", "aahey"]
+aahot = ["ahot", "aahoth"]
+aahet = ["ahet", "ahett"]
+amhi = ["aamhi", "ami"]
+nahi = ["nai", "nhi", "naahi"]
+pahije = ["paije", "pahijey", "phije"]
+khup = ["khoop", "khupp"]
+pani = ["paani", "pani"]
+gaadi = ["gadi", "gaadii", "gari"]
+gaadit = ["gadit", "gaadi t"]
+madhe = ["madhye", "mdhe"]
+barf = ["baraf", "burf"]
+thandi = ["thandii", "thndi"]
+jevan = ["jewan", "jevaan"]
+adakloy = ["adkaloy", "adakloye"]
+sampla = ["sampl", "samplay"]
+pathva = ["pathwa", "patva"]
+madat = ["madad", "mdt"]
+lavkar = ["lawkar", "lvkr"]
+please = ["plz", "pls", "plss"]
+aushadh = ["aushad", "awshadh"]
+zala = ["jhala", "zhala"]
+
+[native]
+open = ["मदत पाहिजे", "प्लीज मदत करा", "कोणी आहे का?", "दादा जरा मदत करा ना"]
+alone = ["मी एकटा आहे", "इथे एकटाच आहे मी"]
+count = ["आम्ही {n} जण आहोत", "{n} जण अडकलोय इथे", "टोटल {n} लोक आहोत"]
+place = ["{place} जवळ", "{place} च्या थोडं पुढे", "{place} मध्ये"]
+shout = ["लवकर या प्लीज!!", "इमर्जन्सी आहे!!", "अर्जंट!!!"]
+chatter = ["फोनची बॅटरी संपत आली", "आम्ही पुण्यावरून आलोय", "कोणी रिप्लाय का देत नाही", "हेल्पलाइनवर कोणी फोन उचलत नाही", "देवा वाचव आता"]
+correct = ["सॉरी {w} नाही {n} जण", "*{n}", "नाही नाही {n} जण आहोत"]
+
+[native.situation]
+walking_in_snow = ["गाडी सोडून बर्फातून चालत चाललोय", "गाडी सोडली, बर्फात पायी चालतोय आम्ही"]
+outside_vehicle = ["बाहेर बर्फात उभे आहोत, गाडी लॉक झाली", "गाडीच्या बाहेर बर्फात उभे आहोत"]
+in_tent = ["टेंटमध्ये आहोत, बर्फाने टेंट खाली दबतोय", "तंबूवर खूप बर्फ साठलाय, तंबू वाकतोय"]
+cold_vehicle = ["गाडीत बसलोय, हीटर चालत नाही", "गाडी बंद पडली, खूप थंडी आहे", "गाडीत आहोत हीटर बंद, गारठलोय पूर्ण"]
+out_of_fuel = ["डिझेल संपलं, हीटर पण बंद", "गाडीचं डिझेल संपलं म्हणून हीटर बंद झाला"]
+warm_vehicle = ["गाडीत आहोत, हीटर चालू आहे अजून", "गाडीत आहोत, थोडं डिझेल उरलंय"]
+snowed_in_vehicle = ["बर्फ काचेपर्यंत आला, इंजिन चालू आहे, झोप येतेय", "गाडी खिडकीपर्यंत बर्फात गाडली, इंजिन चालू आहे, सगळ्यांना झोप येतेय"]
+stuck_in_tunnel = ["बोगद्यात अडकलोय, खूप धूर आहे, टॉयलेट नाही", "टनेलच्या आत अडकलोय, धूरच धूर, टॉयलेट पण नाही"]
+sliding_vehicle = ["गाडी घसरली, दरीच्या कडेला लटकलीये", "गाडी रोडवरून घसरून दरीकडे लटकते आहे"]
+under_avalanche = [
+  "हिमस्खलन झालं, लोक बर्फाखाली गाडले गेलेत",  # unsure
+  "avalanche आला, माणसं बर्फात दबली गेली आहेत"]
+cold_room = ["रूम मिळाली पण हीटर नाही", "रूममध्ये खूप थंडी आहे", "रूम एकदम थंडगार आहे, झोप येत नाही"]
+crowded_hall = ["एका हॉलमध्ये खूप लोक आहेत, जमिनीवर झोपतोय", "हॉलमध्ये खूप गर्दी, सगळे खाली जमिनीवर झोपलेत"]
+turned_away = ["सगळे हॉटेल फुल आहेत, कुठे जायचं", "हॉटेलवाले नाही म्हणतायत, सगळं फुल, कुठे जाऊ आता"]
+power_cut_home = ["काल रात्रीपासून लाईट नाही, घर थंड पडलंय", "लाईट गेलीये काल रात्रीपासून, घरात खूप थंडी"]
+frozen_pipes = ["नळ गोठले, दोन दिवस पाणी नाही", "पाइपमध्ये बर्फ झाला, दोन दिवस झाले पाणी येत नाही"]
+home_cut_off = ["गावाचा रस्ता बंद आहे, रेशन संपत आलंय", "गावात यायचा रस्ता बंद झाला, किराणा संपत चाललाय"]
+warm_room = ["हॉटेलमध्ये आहोत, रूम गरम आहे", "हॉटेलवर आहोत, रूममध्ये हीटर चालू आहे"]
+asking_for_other = ["माझा भाऊ तिकडे अडकलाय, फोन बंद येतोय", "भाऊ तिकडे अडकला आहे, त्याचा फोन लागत नाही, स्विच ऑफ"]
+
+[native.vulnerability]
+newborn = ["नवजात बाळ आहे सोबत", "नुकतंच जन्मलेलं बाळ आहे आमच्या बरोबर"]
+infant = ["तान्हं बाळ आहे सोबत", "छोटं बेबी आहे सोबत, अजून चालत नाही"]
+child = ["लहान मुलं पण आहेत", "मुलं आहेत सोबत"]
+elderly = ["म्हातारी माणसं आहेत सोबत", "आजी आजोबा पण आहेत"]
+pregnant = ["एक बाई प्रेग्नंट आहे", "एक बाई गरोदर आहे"]
+wheelchair = ["एक जण व्हीलचेअरवर आहे", "एकाला व्हीलचेअर लागते"]
+cannot_walk_far = ["आईला जास्त चालता येत नाही", "आई जास्त लांब चालू शकत नाही"]
+deaf = ["आमच्यातल्या एकाला ऐकू येत नाही", "एकाला अजिबात ऐकू येत नाही"]
+diabetic = ["बाबांना शुगर आहे, इन्सुलिन संपत आलंय", "पप्पा डायबेटिक आहेत, इन्सुलिन संपत चाललंय"]
+heart_patient = ["एक हार्ट पेशंट आहे, गोळी संपली", "हार्ट पेशंट आहेत एक जण, औषध संपलं"]
+fever = ["एकाला ताप आलाय", "एक जण तापाने फणफणतोय"]
+altitude_sick = ["वर आल्यापासून खूप डोकं दुखतंय आणि उलटी होतेय", "वर आलो तेव्हापासून डोकं दुखतंय, उलट्या होतायत"]
+needs_oxygen = ["ऑक्सिजन सिलेंडर रात्रीपर्यंत संपेल", "ऑक्सिजन सिलेंडर आज रात्री संपणार आहे"]
+in_labour = ["डिलिव्हरीच्या कळा सुरू झाल्या", "बाईला प्रसूतीच्या कळा येतायत"]
+severe_cold = [
+  "तो काहीही बडबडतोय, थरथरणं बंद झालं आहे",  # unsure
+  "त्याला काही कळत नाहीये, थरथरणं पण थांबलं",
+  "तो बरळतोय आणि कुडकुडणं थांबलं",  # unsure
+]
+injured = ["एकाला खूप लागलं आहे, सीरियस आहे", "एक जण खूप जखमी आहे"]
+child_alone = ["इथे एक मूल एकटं आहे, आई बाबा सापडत नाहीत", "एक लहान मूल आहे इथे, त्याचे आई वडील मिळत नाहीत"]
+woman_alone = ["मी एकटी मुलगी आहे, सेफ जागा पाहिजे", "एकटी लेडीज आहे मी, सुरक्षित जागा हवी"]
+
+[native.item]
+meals = ["जेवण नाही", "सकाळपासून काही खाल्लं नाही", "खायला काहीच नाही, भूक लागली खूप"]
+water = ["प्यायचं पाणी संपलं", "पाणी पाहिजे", "प्यायला पाणी नाही प्लीज पाणी द्या"]
+blankets = ["ब्लँकेट पाहिजे", "पांघरायला काही नाही", "चादर ब्लँकेट काही पण द्या"]
+heated_shelter = ["राहायला जागा पाहिजे", "रात्री झोपायला जागा नाही", "आज रात्री कुठे थांबायचं, जागा द्या प्लीज"]
+hot_drinks = ["गरम चहा मिळेल का", "काहीतरी गरम प्यायला द्या"]
+dry_rations = ["तांदूळ पीठ संपत आलंय", "घरी तांदूळ आणि पीठ संपत चाललंय"]
+baby_food = ["बाळाचं दूध संपलं", "बेबीचं मिल्क संपलं"]
+nappies = ["डायपर पाहिजेत", "बाळाचे डायपर संपले, पाहिजेत"]
+sanitary_pads = ["पॅड पाहिजेत", "सॅनिटरी पॅड हवेत प्लीज"]
+sleeping_bags = ["स्लीपिंग बॅग पाहिजे", "स्लीपिंग बॅग मिळेल का"]
+winter_clothing = ["कपडे ओले झालेत, जॅकेट आणि मोजे पाहिजेत", "सगळे कपडे भिजले, जॅकेट मोजे द्या"]
+firewood = ["लाकडं आणि कोळसा संपला", "जाळायला लाकडं नाहीत, कोळसा पण नाही"]
+diesel = ["डिझेल पाहिजे", "थोडं डिझेल मिळेल का"]
+medicine = ["औषध पाहिजे", "गोळी औषध पाहिजे प्लीज"]
+oxygen = ["ऑक्सिजन सिलेंडर पाहिजे", "ऑक्सिजनचा सिलेंडर लागेल लगेच"]
+medical_check = ["डॉक्टरला दाखवायचं आहे", "डॉक्टर पाहिजे तपासायला"]
+ambulance = ["ॲम्ब्युलन्स पाहिजे", "ॲम्ब्युलन्स पाठवा लगेच"]
+rescue = ["रेस्क्यू टीम पाठवा", "प्लीज रेस्क्यू करा आम्हाला"]
+transport_4x4 = ["खाली जायला 4x4 पाहिजे", "4x4 गाडी पाठवा, खाली जायचं आहे"]
+tow_or_mechanic = ["गाडी बाहेर काढायला कोणीतरी पाहिजे", "गाडी अडकलीये, ओढून काढायला कोणी पाठवा"]
+snow_chains = ["टायरची चेन पाहिजे", "स्नो चेन पाहिजे टायरला"]
+power = ["फोन चार्ज करायचा आहे", "मोबाईल चार्जिंगला कुठे मिळेल"]
+toilet = ["इथे टॉयलेट नाही", "टॉयलेटची सोय नाही इथे"]
+fodder = ["जनावरांचा चारा संपला", "जनावरांना खायला चारा नाही"]
+coordinator_visit = ["कोणीतरी पाठवा प्लीज", "प्लीज कुणाला तरी पाठवा इकडे"]
+
+[native.spelling]
+"आहे" = ["आहें", "अहे"]
+"नाही" = ["नाहि", "नाय"]
+"पाणी" = ["पाणि", "पानी"]
+"पाहिजे" = ["पाहीजे", "पायजे"]
+"गाडी" = ["गाडि"]
+"खूप" = ["खुप"]
+"थंडी" = ["थंडि"]
+"मध्ये" = ["मधे"]
+
+[native.place_names]
+kangan = "कंगन"
+cherwan = "चेरवान"
+mamar = "ममर"
+hariganiwan = "हरिगनीवन"
+gund = "गुंड"
+kullan = "कुल्लन"
+gagangir = "गगनगीर"
+sonamarg_tunnel = "सोनमर्ग बोगदा"
+hung = "हंग"
+sonamarg = "सोनमर्ग"
+nilgrar = "नीलग्रार"
+baltal = "बालटाल"
+zojila = "झोजिला"
+gund_gagangir_road = "गुंड-गगनगीर रोड"
+kangan_gund_road = "कंगन-गुंड रोड"
+sonamarg_meadow = "सोनमर्गच्या वर"

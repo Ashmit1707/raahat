@@ -1,0 +1,25 @@
+# Gaps found by the agents who wrote the languages and scenes.
+# Only English, Hinglish and Hindi so far. Other languages fall back to Hinglish or English here.
+
+[situation]
+smoke_in_tunnel  = { src = "similar", weight = 1, on = ["tunnel"], exposure = "vehicle_no_heat", emergency = true, needs = ["rescue"], en = ["a vehicle is on fire in the tunnel, smoke everywhere", "thick smoke in the tunnel, we cannot breathe"], hg = ["tunnel mein gaadi jal rahi hai, dhuaan bhar gaya", "tunnel mein dhuaan hi dhuaan, saans nahi aa rahi"], hi = ["सुरंग में गाड़ी जल रही है, धुआँ भर गया है"] }
+fumes_in_room    = { src = "news", weight = 1, on = ["village", "town"], exposure = "heated_indoor", emergency = true, needs = ["rescue"], en = ["coal is burning in the closed room and everyone has a headache", "heater is on, windows shut, two of us feel dizzy"], hg = ["band kamre mein koyla jal raha hai, sabko sar dard ho raha", "angithi jal rahi hai, sabko chakkar aa rahe hain"], hi = ["बंद कमरे में कोयला जल रहा है, सबको सिर दर्द हो रहा है", "अंगीठी जल रही है, सबको चक्कर आ रहे हैं"] }
+under_roof       = { weight = 1, on = ["village"], exposure = "outdoors", emergency = true, needs = ["rescue"], en = ["the roof fell from the snow, people are under it"], hg = ["baraf se chhat gir gayi, log neeche dabe hain"], hi = ["बर्फ से छत गिर गई, लोग नीचे दबे हैं"] }
+tin_shed         = { weight = 3, on = ["village", "town", "road", "pass"], exposure = "unheated_room", needs = ["blankets", "meals", "firewood"], en = ["we workers are in a tin shed, it is freezing"], hg = ["hum mazdoor tin shed mein hain, bahut thand hai"], hi = ["हम मज़दूर टिन शेड में हैं, बहुत ठंड है"] }
+home_destroyed   = { weight = 1, on = ["village", "town"], exposure = "outdoors", needs = ["heated_shelter", "winter_clothing", "blankets", "meals"], en = ["our house burned down, we are standing outside", "we have lost the house, nothing left"], hg = ["ghar jal gaya, hum bahar khade hain", "ghar khatam ho gaya, kuch nahi bacha"], hi = ["घर जल गया, हम बाहर खड़े हैं", "घर ख़त्म हो गया, कुछ नहीं बचा"] }
+out_of_money     = { src = "news", weight = 1, on = ["road", "town", "pass"], exposure = "vehicle_no_heat", needs = ["meals", "water", "hot_drinks"], en = ["our money is finished, we cannot buy food", "stuck for days and no cash left"], hg = ["paise khatam ho gaye, khana nahi khareed sakte", "kai din se fase hain, jeb mein paisa nahi bacha"], hi = ["पैसे ख़त्म हो गए, खाना नहीं ख़रीद सकते", "कई दिन से फँसे हैं, जेब में पैसा नहीं बचा"] }
+warm_home        = { weight = 4, on = ["village", "town"], exposure = "heated_indoor", needs = [], en = ["we are at home and warm for now"], hg = ["hum ghar pe hain, abhi garam hai"], hi = ["हम घर पर हैं, अभी गर्म है"] }
+
+[vulnerability]
+unconscious      = { src = "news", share = 0.001, emergency = true, needs = ["ambulance"], en = ["he is not waking up"], hg = ["wo behosh hai, uth nahi raha"], hi = ["वो बेहोश है, उठ नहीं रहा"] }
+breathless       = { src = "news", share = 0.003, emergency = true, needs = ["ambulance"], en = ["she cannot breathe properly"], hg = ["unko saans nahi aa rahi"], hi = ["उनको साँस नहीं आ रही"] }
+frostbite        = { src = "news", share = 0.004, emergency = true, needs = ["ambulance"], en = ["his fingers have turned white and he cannot feel them"], hg = ["ungliyan safed pad gayi, kuch mehsoos nahi ho raha"], hi = ["उंगलियाँ सफ़ेद पड़ गईं, कुछ महसूस नहीं हो रहा"] }
+dialysis         = { src = "news", share = 0.001, needs = ["transport_4x4", "coordinator_visit"], en = ["he needs dialysis and already missed one"], hg = ["unka dialysis hai, ek miss ho chuka"], hi = ["उनका डायलिसिस है, एक छूट चुका है"] }
+blind            = { share = 0.002, needs = [], en = ["one of us cannot see"], hg = ["ek bande ko dikhta nahi"], hi = ["एक व्यक्ति को दिखाई नहीं देता"] }
+minor_injury     = { share = 0.02, needs = ["medicine"], en = ["small cut on the hand, not serious"], hg = ["haath pe halki chot hai, zyada nahi"], hi = ["हाथ पर हल्की चोट है, ज़्यादा नहीं"] }
+wet_clothes      = { share = 0.10, needs = ["winter_clothing"], en = ["our clothes are soaked"], hg = ["kapde poore bheeg gaye"], hi = ["कपड़े पूरे भीग गए"] }
+member_missing   = { src = "news", share = 0.002, emergency = true, needs = ["rescue"], en = ["one of our group went out and has not come back"], hg = ["hamara ek banda gaya tha, wapas nahi aaya"], hi = ["हमारा एक साथी गया था, वापस नहीं आया"] }
+
+[item]
+petrol           = { src = "news", engine = false, kind = "used_up", unit = "litre", per_person = 3, hours = 0, en = ["need petrol"], hg = ["petrol chahiye"], hi = ["पेट्रोल चाहिए"] }
+special_meals    = { engine = false, kind = "used_up", unit = "meal", per_person = 1, hours = 4, en = ["we only eat pure veg"], hg = ["hum sirf pure veg khate hain"], hi = ["हम सिर्फ़ शुद्ध शाकाहारी खाते हैं"] }

@@ -1,0 +1,612 @@
+# Kashmiri, short and mixed with Urdu, as a draft by a writer who does not speak it.
+# Words and frames come from Wiktionary, Tatoeba, Wikivoyage and the DLIFLC survival kit. Whole sentences are
+# our own. "# unsure" = no source for the wording or the mix. No line has been checked by a speaker.
+# The native script is written with few vowel marks, as in casual typing.
+name = "Kashmiri"
+confidence = "low"
+
+[spoken_by]
+elderly_couple = 45
+local_household = 40
+herders = 35
+pony_handlers = 35
+patient_travel = 30
+commuters = 25
+wedding_party = 25
+shared_taxi = 20
+taxi_driver = 20
+public_bus = 15
+walkers = 10
+hotel_staff = 10
+clinic_staff = 20
+hall_strangers = 10
+
+[roman]
+open = [
+  "salam, madad gasi",
+  "asi gasi madad",
+  "meharbani kariv, madad kariv",
+  "salam alaikum, kanh chha yeti?",
+  "hata sa madad kariv", # unsure
+]
+alone = [
+  "bi chus kunuy zon yeti",
+  "bi chus kunuy, beyi kanh chune", # unsure
+]
+count = [
+  "es chi {n} nafar",
+  "yeti chi {n} nafar",
+  "es chi {n} zain", # unsure
+  "{n} log chi phasemit yeti", # unsure
+]
+place = [
+  "{place} nish",
+  "{place} nazdeek",
+  "{place} ke paas chi", # unsure
+  "{place} kun", # unsure
+]
+shout = [
+  "JALDI KARIV!!!",
+  "khudayi sund khatre jaldi!!", # unsure
+  "JALDI YIYIV!!", # unsure
+]
+chatter = [
+  "phone chune kanh tulan",
+  "gar wael chi pareshan", # unsure
+  "kanh chha bozan?",
+  "network chune yeti",
+  "khuda karin khair", # unsure
+]
+correct = [
+  "na na, {n} nafar chi",
+  "{w} na, {n} chi",
+  "galat lyukhum, {n} chi", # unsure
+]
+
+[roman.vulnerability]
+newborn = [
+  "wuni zaamut bachi chu asi seeth", # unsure
+  "nozaida bachi chu seeth", # unsure
+]
+infant = [
+  "lokut bachi chu asi seeth",
+  "dod chewan bachi chu seeth", # unsure
+]
+child = [
+  "bachi ti chi asi seeth",
+  "shuri ti chi seeth",
+]
+elderly = [
+  "buzurg ti chi asi seeth",
+  "mouj te mol chi buzurg",
+]
+pregnant = [
+  "akh zanan che pregnant",
+  "akh zanan che hamila", # unsure
+]
+wheelchair = [
+  "akh nafar chu wheelchair pyeth",
+]
+cannot_walk_far = [
+  "mouj hyeki ne zyade pakith",
+  "mouj chene door taam pakan", # unsure
+]
+deaf = [
+  "akh nafar chune bozan, kan chine theek", # unsure
+  "akis nafras chu sunai nahi deta", # unsure
+]
+diabetic = [
+  "mol chu sugar patient, insulin chu khatam gasan",
+  "babas che sugar, insulin chu khatam gasan", # unsure
+]
+heart_patient = [
+  "akh heart patient chu, dawa gov khatam",
+  "dil ka mareez chu seeth, dawa chu khatam gomut", # unsure
+]
+fever = [
+  "akis nafras chu taph",
+  "akis chu bukhar",
+]
+altitude_sick = [
+  "yeli hyor aayi teli pyeth kale doud te ulti", # unsure
+  "upar aane ke baad kale doud chu sakht, ulti ti", # unsure
+]
+needs_oxygen = [
+  "oxygen cylinder chu khatam gasan, raat tak hi chalega", # unsure
+  "mareez chu oxygen pyeth, cylinder az raat khatam ho jayega", # unsure
+]
+in_labour = [
+  "delivery ka dard shuru gov", # unsure
+  "zananas chu delivery dard shuru gomut, bacha hone wala hai", # unsure
+]
+severe_cold = [
+  "su chu behki baatein karan, kaanpna band gov", # unsure
+  "tur seeth chune hosh theek, ab kaanp bhi nahi raha", # unsure
+]
+injured = [
+  "akh nafar chu sakht zakhmi",
+  "akh nafar chu zakhmi, rath chu yiwan, halat kharab", # unsure
+]
+child_alone = [
+  "akh bachi chu kunuy, mouj mol chine melan", # unsure
+  "yeti chu akh bachi, maa baap nahi mil rahe", # unsure
+]
+woman_alone = [
+  "bi chas kuni zanan, mehfooz jaay gasi", # unsure
+  "bi chas akeli zanan safras manz, safe jaay gasi", # unsure
+]
+
+[roman.situation]
+walking_in_snow = [
+  "gaadi traav, sheenas manz chi pakan", # unsure
+  "gaadi chhod ke sheenas manz paidal pakan", # unsure
+]
+outside_vehicle = [
+  "nebar chi sheenas manz, gaadi che lock", # unsure
+  "es chi nebar sheenas manz wodni, gaadi che band", # unsure
+]
+in_tent = [
+  "tentas manz chi, sheen seeth chu dab raha", # unsure
+]
+cold_vehicle = [
+  "gaadi manz chi bihith, heater chune chalan",
+  "gaadi gayi kharab, sakht tur che",
+  "gaadi band pad gayi, tur seeth chi maran", # unsure
+]
+out_of_fuel = [
+  "diesel gov khatam, heater ti gov band",
+  "gaadi hund teel gov khatam, heater chu band",
+  "teel chune gaadi manz, heater band gomut", # unsure
+]
+warm_vehicle = [
+  "gaadi manz chi, heater chu wuni chalan",
+  "gaadi manz chi bihith, thoda teel chu wuni",
+  "gaadi che wuni garam, heater chu on",
+]
+snowed_in_vehicle = [
+  "sheen chu sheeshan taam, engine chu on, nendar che yiwan", # unsure
+  "baraf sheeshe tak aa gayi, engine chalan, asi che nendar yiwan", # unsure
+]
+stuck_in_tunnel = [
+  "tunnelas manz chi phasemit, dhuan chu setha, toilet chune", # unsure
+  "tunnel andar chi band, dhuan bohat, bathroom chune", # unsure
+]
+sliding_vehicle = [
+  "gaadi phisal gayi sadak pyeth, khai ki taraf latki hai", # unsure
+  "gaadi che sadki nish phisal ke latki hui", # unsure
+]
+under_avalanche = [
+  "avalanche aav, log sheenas tal dab gaye", # unsure
+  "avalanche aa gaya, nafar chi sheenas tal", # unsure
+]
+cold_room = [
+  "kamre chu myulmut magar heater chune", # unsure
+  "kamras manz che sakht tur",
+  "kamre chu setha turun",
+]
+crowded_hall = [
+  "hallas manz chi setha log, zameen pyeth chi shongan", # unsure
+  "akis hallas manz setha nafar, zameen pe so rahe", # unsure
+]
+turned_away = [
+  "saeri hotel chi full, kot gasav",
+  "hotelan manz chene jaay, kahan jayein", # unsure
+]
+power_cut_home = [
+  "raath pyeth chene bijli, gar chu turun",
+  "kal raat se bijli chene, garas manz che tur",
+]
+frozen_pipes = [
+  "nalke jam gaye, don dohan pyeth chune aab", # unsure
+  "pipe chi jam, do din se aab chune", # unsure
+]
+home_cut_off = [
+  "gaamich wath che band, rashan chu khatam gasan", # unsure
+  "gaam ka rasta band, rashan chu khatam gasan", # unsure
+]
+warm_room = [
+  "hotelas manz chi, kamre chu garam",
+]
+asking_for_other = [
+  "myon boy chu tati phasemut, phone chus band",
+  "boy chu tati phas gaya, phone chu off", # unsure
+]
+
+[roman.item]
+meals = [
+  "bate chune",
+  "subhas pyeth kenh khyov ne",
+  "khyon gasi, bochi chi", # unsure
+]
+water = [
+  "chyon aab gov khatam",
+  "tresh gasi",
+  "aab gasi asi",
+]
+blankets = [
+  "kambal gasi",
+  "asi che kambalan hinz zaroorat",
+  "vurun chune kenh",
+]
+heated_shelter = [
+  "raath kadni jaay gasi", # unsure
+  "asi gasi rozni jaay",
+  "raat rukne ki jaay chene", # unsure
+]
+hot_drinks = [
+  "garam chai gasi",
+  "kenh garam chyon gasi",
+]
+dry_rations = [
+  "tomul te ot chu khatam gasan", # unsure
+  "chawal aata chu khatam gasan",
+]
+baby_food = [
+  "bachi sund dod gov khatam",
+  "bachas gasi dod",
+]
+nappies = [
+  "bachas gasi diaper",
+]
+sanitary_pads = [
+  "pads gasan zananan khatre",
+  "sanitary pads chi zaroori", # unsure
+]
+sleeping_bags = [
+  "sleeping bag gasi",
+]
+winter_clothing = [
+  "palav chi adir, jacket te mauze gasan", # unsure
+  "kapde geele, jacket te socks gasan", # unsure
+]
+firewood = [
+  "zyun te koyla gov khatam", # unsure
+  "zalun chune kenh, koyla ti khatam",
+]
+diesel = [
+  "diesel gasi",
+  "asi che diesel ki zaroorat", # unsure
+]
+medicine = [
+  "dawa gasi",
+  "asi che dawa ki zaroorat", # unsure
+]
+oxygen = [
+  "oxygen cylinder gasi",
+  "oxygen cylinder soziv jaldi",
+]
+medical_check = [
+  "doctoras gasi haavun",
+  "kanh doctor gasi yun",
+]
+ambulance = [
+  "ambulance gasi",
+  "ambulance soziv jaldi",
+]
+rescue = [
+  "rescue team soziv",
+  "asi bachaviv, rescue soziv", # unsure
+]
+transport_4x4 = [
+  "bon gasne khatre gasi 4x4",
+  "4x4 gaadi soziv, bon chu gasun",
+]
+tow_or_mechanic = [
+  "gaadi kadni khatre gasi kanh",
+  "gaadi nikalne ke liye kanh soziv", # unsure
+]
+snow_chains = [
+  "tyre chain gasi",
+]
+power = [
+  "phone chu charge karun",
+]
+toilet = [
+  "yeti chune toilet",
+  "yeti chune bathroom kenh",
+]
+fodder = [
+  "chaarvayan hund gaase gov khatam",
+  "gupnan khatre chune gaase",
+]
+coordinator_visit = [
+  "kanh soziv yeti",
+  "meharbani kariv, kanh nafar soziv",
+]
+
+[roman.spelling]
+chu = ["chhu", "cxu", "chuh"]
+chi = ["chhi", "chih"]
+che = ["chhe", "cha"]
+chune = ["chhune", "chu ne", "chuna"]
+chene = ["chhene", "che ne"]
+asi = ["ase", "assi"]
+es = ["ais", "eys"]
+gasi = ["gatsi", "gaxi", "gachi", "gassi"]
+gov = ["gow", "gou"]
+manz = ["manj", "mnz"]
+sheen = ["shin", "sheeen"]
+tur = ["tuer", "toor"]
+bate = ["batte", "bata"]
+tresh = ["traesh", "treish"]
+aab = ["ab"]
+gaadi = ["gadi", "gari"]
+kanh = ["kaanh", "kahn"]
+kenh = ["keh", "kehn"]
+yeti = ["yete", "yati"]
+pyeth = ["peth", "paith"]
+seeth = ["sith", "sueth", "seet"]
+khatam = ["khtm", "khatem"]
+madad = ["madath", "mdad"]
+jaay = ["jai", "jay"]
+kambal = ["kambl"]
+zaroorat = ["zarurat", "zaroorath"]
+setha = ["seetha", "sitha"]
+phasemit = ["phasimit", "fasemit"]
+soziv = ["suziv", "soozyiv"]
+bi = ["be", "bo"]
+dod = ["dodh", "dwad"]
+
+[native]
+open = [
+  "سلام، مدد گژھہِ",
+  "اسہِ گژھہِ مدد",
+  "مہربانی کٔرِو، مدد کٔرِو",
+  "سلام علیکم، کانہہ چھا یتہِ؟",
+]
+alone = [
+  "بہٕ چھُس کُنُے زون یتہِ",
+  "بہٕ چھُس کُنُے، بییہِ کانہہ چھُنہٕ", # unsure
+]
+count = [
+  "أسۍ چھِ {n} نفر",
+  "یتہِ چھِ {n} نفر",
+  "{n} لوکھ چھِ پھسیمتۍ یتہِ", # unsure
+]
+place = [
+  "{place} نِش",
+  "{place} نزدیک",
+  "{place} کے پاس چھِ", # unsure
+]
+shout = [
+  "جلدی کٔرِو!!!",
+  "جلدی یِیِو!!", # unsure
+]
+chatter = [
+  "فون چھُنہٕ کانہہ تُلان",
+  "گرٕ وٲلۍ چھِ پریشان", # unsure
+  "کانہہ چھا بوزان؟",
+  "نیٹ ورک چھُنہٕ یتہِ",
+]
+correct = [
+  "نہٕ نہٕ، {n} نفر چھِ",
+  "{w} نہٕ، {n} چھِ",
+]
+
+[native.vulnerability]
+newborn = [
+  "وُنۍ زامُت بچہٕ چھُ اسہِ سٟتۍ", # unsure
+]
+infant = [
+  "لۄکُٹ بچہٕ چھُ اسہِ سٟتۍ",
+]
+child = [
+  "بچہٕ تہِ چھِ اسہِ سٟتۍ",
+  "شُرۍ تہِ چھِ سٟتۍ",
+]
+elderly = [
+  "بزرگ تہِ چھِ اسہِ سٟتۍ",
+  "موج تہٕ مول چھِ بزرگ",
+]
+pregnant = [
+  "اکھ زنانہٕ چھےٚ حاملہ", # unsure
+]
+wheelchair = [
+  "اکھ نفر چھُ وہیل چیئر پؠٹھ",
+]
+cannot_walk_far = [
+  "موج ہیٚکہِ نہٕ زیادٕ پکِتھ",
+]
+deaf = [
+  "اکھ نفر چھُنہٕ بوزان، کن چھِنہٕ ٹھیک", # unsure
+]
+diabetic = [
+  "مول چھُ شوگر مریض، انسولین چھُ ختم گژھان",
+]
+heart_patient = [
+  "اکھ ہارٹ مریض چھُ، دوا گو ختم",
+]
+fever = [
+  "اکِس نفرس چھُ تپھ",
+  "اکِس چھُ بخار",
+]
+altitude_sick = [
+  "اوپر آنے کے بعد کلہٕ دود چھُ سخت، اُلٹی تہِ", # unsure
+]
+needs_oxygen = [
+  "آکسیجن سلنڈر چھُ ختم گژھان، رات تک ہی چلے گا", # unsure
+  "مریض چھُ آکسیجن پؠٹھ، سلنڈر آج رات ختم ہو جائے گا", # unsure
+]
+in_labour = [
+  "ڈیلیوری کا درد شروع گو", # unsure
+  "زنانس چھُ ڈیلیوری درد شروع گومُت، بچہ ہونے والا ہے", # unsure
+]
+severe_cold = [
+  "سُہ چھُ بہکی باتیں کران، کانپنا بند گو", # unsure
+  "تٟر سٟتۍ چھُنہٕ ہوش ٹھیک، اب کانپ بھی نہیں رہا", # unsure
+]
+injured = [
+  "اکھ نفر چھُ سخت زخمی",
+  "اکھ نفر چھُ زخمی، رَتھ چھُ یِوان، حالت خراب", # unsure
+]
+child_alone = [
+  "اکھ بچہٕ چھُ کُنُے، موج مول چھِنہٕ میلان", # unsure
+]
+woman_alone = [
+  "بہٕ چھَس کُنۍ زنانہٕ، محفوظ جاے گژھہِ", # unsure
+]
+
+[native.situation]
+walking_in_snow = [
+  "گاڑی چھوڑ کے شیٖنس منز پیدل پکان", # unsure
+]
+outside_vehicle = [
+  "نیبر چھِ شیٖنس منز، گاڑِ چھےٚ لاک", # unsure
+]
+in_tent = [
+  "ٹینٹس منز چھِ، شیٖن سٟتۍ چھُ دب رہا", # unsure
+]
+cold_vehicle = [
+  "گاڑِ منز چھِ بِہِتھ، ہیٹر چھُنہٕ چلان",
+  "گاڑِ گٔیہِ خراب، سخت تٟر چھےٚ",
+]
+out_of_fuel = [
+  "ڈیزل گو ختم، ہیٹر تہِ گو بند",
+  "گاڑِ ہُند تیل گو ختم، ہیٹر چھُ بند",
+]
+warm_vehicle = [
+  "گاڑِ منز چھِ، ہیٹر چھُ وُنۍ چلان",
+  "گاڑِ منز چھِ بِہِتھ، تھوڑا تیل چھُ وُنۍ",
+]
+snowed_in_vehicle = [
+  "شیٖن چھُ شیشن تام، انجن چھُ آن، نیٚندٕر چھےٚ یِوان", # unsure
+  "برف شیشے تک آ گئی، انجن چلان، اسہِ چھےٚ نیٚندٕر یِوان", # unsure
+]
+stuck_in_tunnel = [
+  "ٹنلس منز چھِ پھسیمتۍ، دھواں چھُ سیٹھا، ٹوائلٹ چھُنہٕ", # unsure
+]
+sliding_vehicle = [
+  "گاڑی پھسل گئی سڑکہِ پؠٹھ، کھائی کی طرف لٹکی ہے", # unsure
+]
+under_avalanche = [
+  "ایوالانچ آو، لوگ شیٖنس تل دب گئے", # unsure
+  "برفانی تودہ آو، نفر چھِ شیٖنس تل", # unsure
+]
+cold_room = [
+  "کمرس منز چھےٚ سخت تٟر",
+  "کمرٕ چھُ سیٹھا تُرُن",
+]
+crowded_hall = [
+  "ہالس منز چھِ سیٹھا لوکھ، زمین پؠٹھ چھِ شۄنگان", # unsure
+]
+turned_away = [
+  "سٲری ہوٹل چھِ فُل، کوت گژھو",
+]
+power_cut_home = [
+  "راتھ پؠٹھ چھےٚ نہٕ بجلی، گرٕ چھُ تُرُن",
+]
+frozen_pipes = [
+  "نلکے جم گئے، دو دن سے آب چھُنہٕ", # unsure
+]
+home_cut_off = [
+  "گامٕچ وَتھ چھےٚ بند، راشن چھُ ختم گژھان", # unsure
+]
+warm_room = [
+  "ہوٹلس منز چھِ، کمرٕ چھُ گرم",
+]
+asking_for_other = [
+  "میون بوے چھُ تتہِ پھسیومُت، فون چھُس بند",
+]
+
+[native.item]
+meals = [
+  "بتہٕ چھُنہٕ",
+  "صبحس پؠٹھ کینہہ کھیوو نہٕ",
+]
+water = [
+  "چیون آب گو ختم",
+  "تریش گژھہِ",
+]
+blankets = [
+  "کمبل گژھہِ",
+  "اسہِ چھےٚ کمبلن ہٕنز ضرورت",
+]
+heated_shelter = [
+  "اسہِ گژھہِ روزنہٕ جاے",
+  "رات رکنے کی جاے چھےٚ نہٕ", # unsure
+]
+hot_drinks = [
+  "گرم چاے گژھہِ",
+  "کینہہ گرم چیون گژھہِ",
+]
+dry_rations = [
+  "تومُل تہٕ اوٹ چھُ ختم گژھان", # unsure
+]
+baby_food = [
+  "بچہٕ سُند دۄد گو ختم",
+]
+nappies = [
+  "بچس گژھہِ ڈائپر",
+]
+sanitary_pads = [
+  "پیڈز گژھن زنانن خٲطرٕ",
+]
+sleeping_bags = [
+  "سلیپنگ بیگ گژھہِ",
+]
+winter_clothing = [
+  "پلو چھِ أدٕرۍ، جیکٹ تہٕ موزے گژھن", # unsure
+]
+firewood = [
+  "زیُن تہٕ کوئلہ گو ختم", # unsure
+]
+diesel = [
+  "ڈیزل گژھہِ",
+]
+medicine = [
+  "دوا گژھہِ",
+]
+oxygen = [
+  "آکسیجن سلنڈر گژھہِ",
+  "آکسیجن سلنڈر سوزِو جلدی",
+]
+medical_check = [
+  "ڈاکٹرس گژھہِ ہاوُن",
+]
+ambulance = [
+  "ایمبولینس گژھہِ",
+  "ایمبولینس سوزِو جلدی",
+]
+rescue = [
+  "ریسکیو ٹیم سوزِو",
+  "اسہِ بچاوِو، ریسکیو سوزِو", # unsure
+]
+transport_4x4 = [
+  "بۄن گژھنہٕ خٲطرٕ گژھہِ 4x4",
+]
+tow_or_mechanic = [
+  "گاڑِ کڈنہٕ خٲطرٕ گژھہِ کانہہ",
+]
+snow_chains = [
+  "ٹائر چین گژھہِ",
+]
+power = [
+  "فون چھُ چارج کرُن",
+]
+toilet = [
+  "یتہِ چھُنہٕ ٹوائلٹ",
+]
+fodder = [
+  "چاروایَن ہُند گاسہٕ گو ختم",
+]
+coordinator_visit = [
+  "کانہہ سوزِو یتہِ",
+]
+
+[native.place_names]
+kangan = "کنگن"
+cherwan = "چیروان" # unsure
+mamar = "مامر" # unsure
+hariganiwan = "ہری گنی ون" # unsure
+gund = "گنڈ" # unsure
+kullan = "کلن" # unsure
+gagangir = "گگن گیر" # unsure
+sonamarg_tunnel = "سۄنہٕ مرٕگ ٹنل"
+hung = "ہنگ" # unsure
+sonamarg = "سۄنہٕ مرٕگ"
+nilgrar = "نیلگرار" # unsure
+baltal = "بال تل" # unsure
+zojila = "زوجیلا"
+gund_gagangir_road = "گنڈ گگن گیر روڈ" # unsure
+kangan_gund_road = "کنگن گنڈ روڈ" # unsure
+sonamarg_meadow = "سۄنہٕ مرگہٕ ہیور" # unsure

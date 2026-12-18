@@ -1,0 +1,594 @@
+# Villages, health, givers and supply failures. Same fields as scenes.toml, plus:
+#   hour = time of day it starts, 0-23      celsius = outside temperature then (our choice, within the weather data)
+#   chain = another scene this one can lead to
+# like = the event shares the setting or the main fact. The reports say almost nothing about offers
+# failing, so the way an offer goes wrong is invented unless a comment says otherwise.
+
+# ------------------------------------------------------------------ offers that shrink, vanish or were never real
+[scene.free_rooms_withdrawn]
+offers = [{ giver = "budget_hotel", item = "heated_shelter", quantity = 18, real = 6 }]
+story = "A guest house offers six free rooms, and three taxi groups are sent there. A party with a booking turns up and four of the rooms are taken back."
+like = ["E10"]                # free hotel rooms at Gagangir; the withdrawal is invented
+incident = "heavy_snow"
+places = ["gagangir"]
+people = "shared_taxi"
+situation = "turned_away"
+groups = [2, 3, 6]
+givers = ["budget_hotel", "household"]
+trouble = ["giver_changes_mind", "offer_smaller"]
+hour = 21
+celsius = -7
+tests = "An offer shrinks after people are already walking towards it, so they need a new place within minutes"
+[scene.one_pot_three_lists]
+offers = [{ giver = "roadside_dhaba", item = "meals", quantity = 60, real = 60, listed = 3 }]
+story = "One pot of rice for 60 is posted by the dhaba, by the cook's nephew and by the hall. The list now shows 180 meals."
+like = ["E10"]                # local help was arranged partly over a WhatsApp group; the triple count is invented
+incident = "heavy_snow"
+places = ["gund"]
+people = "tour_bus"
+situation = "crowded_hall"
+groups = [2, 4, 6]
+givers = ["roadside_dhaba"]
+trouble = ["offered_twice"]
+hour = 19
+celsius = -3
+tests = "Three offers with different names and phones are one pot, and counting them all leaves 120 people unfed"
+[scene.rumour_of_free_rooms]
+story = "A forwarded message says a large hotel is taking everyone for free. The hotel never agreed, and a crowd is now at its gate."
+incident = "event_crowd"
+places = ["sonamarg"]
+people = "tourist_friends"
+situation = "turned_away"
+groups = [8, 25, 60]
+vulnerable = ["fever"]
+givers = ["large_hotel"]
+trouble = ["offer_not_confirmed", "group_grows"]
+hour = 22
+celsius = -12
+tests = "An offer nobody confirmed with its owner must never be allocated, however often it is repeated"
+[scene.yesterdays_pledges]
+story = "Forty homes promised beds before the storm. Two days later nobody has checked which of them still can."
+incident = "village_cut_off"
+places = ["gund", "kullan"]
+people = "shared_taxi"
+situation = "outside_vehicle"
+groups = [3, 8, 15]
+givers = ["household", "homestay"]
+trouble = ["giver_changes_mind", "gave_it_elsewhere", "offer_expires"]
+hour = 17
+celsius = -2
+tests = "Trust in an offer should fall with its age, and the oldest promises should be checked before they are used"
+[scene.milk_sold_out]
+offers = [{ giver = "grocery_shop", item = "baby_food", quantity = 30 }]
+story = "A shop lists 30 tins of baby milk, then sells most of them over the counter. Three families were each told that a tin is waiting."
+incident = "village_cut_off"
+places = ["kullan"]
+people = "local_household"
+situation = "home_cut_off"
+groups = [2, 3, 8]
+vulnerable = ["infant"]
+extra_needs = ["baby_food"]
+givers = ["grocery_shop"]
+trouble = ["gave_it_elsewhere", "offer_smaller"]
+hour = 11
+celsius = 1
+tests = "Stock falls outside the system, and an adult meal cannot stand in for the missing item"
+[scene.breads_counted_as_meals]
+offers = [{ giver = "bakery", item = "meals", quantity = 150, real = 40 }]
+story = "A bakery gives 150 breads and they are logged as 150 meals. A hall full of labourers gets one bread each and nothing else."
+incident = "cold_wave"
+places = ["kangan"]
+people = "migrant_labour"
+situation = "crowded_hall"
+groups = [4, 8, 15]
+givers = ["bakery"]
+trouble = ["offer_smaller", "need_changes"]
+hour = 20
+celsius = -5
+tests = "The wrong unit makes a need look closed when people are still hungry"
+
+# ------------------------------------------------------------------ offers with conditions, limits or a return date
+[scene.women_and_children_only]
+size = 8
+offers = [{ giver = "household", item = "heated_shelter", quantity = 5 }]
+story = "Only women are at home in one house, and they can take women and children tonight. The taxi group has eight people, and two brothers do not want to be separated from their mother."
+incident = "heavy_snow"
+places = ["gund"]
+people = "shared_taxi"
+situation = "turned_away"
+groups = [1, 2, 5]
+vulnerable = ["child", "elderly"]
+givers = ["household", "community_hall"]
+trouble = ["offer_has_condition", "group_splits"]
+hour = 20
+celsius = -4
+tests = "A fair condition fits only part of a group, so splitting needs the group's consent and a second place close by"
+[scene.beds_until_five]
+story = "A homestay can keep people only until five in the morning, when its own guests arrive. That is close to the coldest hour."
+incident = "cold_wave"
+places = ["sonamarg"]
+people = "tourist_couple"
+situation = "turned_away"
+groups = [1, 2, 4]
+givers = ["homestay"]
+trouble = ["offer_has_condition", "offer_expires"]
+hour = 23
+celsius = -15
+tests = "A place that covers half the night looks like a full match but puts people out at the worst time"
+[scene.quilts_due_at_noon]
+offers = [{ giver = "bedding_hire", item = "blankets", quantity = 120 }]
+story = "A bedding hire shop lends 120 quilts that must be back by noon for a wedding. By morning 35 have left with the travellers."
+incident = "heavy_snow"
+places = ["kangan"]
+people = "hall_strangers"
+situation = "crowded_hall"
+groups = [1, 2, 3]
+givers = ["bedding_hire"]
+trouble = ["offer_has_condition", "items_not_returned"]
+hour = 8
+celsius = -3
+tests = "Blankets are on loan, not owned, so tonight's plan cannot assume that last night's stock is still there"
+[scene.visitors_only]
+story = "A lodge says its beds are for stranded visitors. A group of labourers whose room has no heat has asked for the same beds since the afternoon."
+incident = "cold_wave"
+places = ["gagangir"]
+people = "migrant_labour"
+situation = "cold_room"
+groups = [1, 2, 4]
+givers = ["government_lodge", "household"]
+trouble = ["offer_has_condition"]
+hour = 19
+celsius = -8
+tests = "A giver's condition shuts out the same people every time, so the engine must show who is left waiting and why"
+[scene.dinner_they_cannot_eat]
+size = 40
+offers = [{ giver = "roadside_dhaba", item = "meals", quantity = 40 }]
+story = "A tour group of 40 eats only vegetarian food. The village has cooked 40 plates of rice with meat."
+incident = "heavy_snow"
+places = ["gagangir"]
+people = "tour_bus"
+situation = "warm_room"
+groups = [1, 1, 2]
+vulnerable = ["elderly"]
+givers = ["roadside_dhaba", "household"]
+trouble = ["offer_unsuitable"]
+hour = 20
+celsius = -5
+tests = "The meal count matches exactly and the food still cannot be used, so two groups should trade meals"
+[scene.invitation_declined]
+story = "A family keeps its warm room and dinner ready for six tired travellers. They politely say no and stay in the cold hall."
+like = ["E10"]                # a resident said one group declined an invitation (winter_events.md)
+incident = "heavy_snow"
+places = ["gund"]
+people = "foreign_tourists"
+situation = "cold_room"
+groups = [1, 1, 3]
+givers = ["household"]
+trouble = ["refuses_help"]
+hour = 22
+celsius = -6
+tests = "A refused bed must be freed quickly for someone else, without dropping the group that said no"
+
+# ------------------------------------------------------------------ the wrong things, at the wrong time or place
+[scene.sacks_of_old_clothes]
+story = "A truck of clothes collected in the city fills the only dry room in the village. Most of it is thin summer wear, and the homes are short of flour."
+incident = "village_cut_off"
+places = ["mamar"]
+people = "local_household"
+situation = "home_cut_off"
+groups = [10, 30, 70]
+givers = ["city_collection"]
+trouble = ["offer_unsuitable", "no_one_to_carry"]
+hour = 14
+celsius = 2
+tests = "Accepting everything does harm, because unwanted goods use up space and helpers"
+[scene.lunch_at_bedtime]
+story = "Food cooked at two in the afternoon waits for a vehicle. It reaches the hall at nine at night and nobody knows if it is safe."
+incident = "heavy_snow"
+places = ["kullan"]
+people = "school_group"
+situation = "crowded_hall"
+groups = [1, 1, 2]
+vulnerable = ["child"]
+givers = ["household", "roadside_dhaba"]
+trouble = ["offer_expires", "late_delivery"]
+hour = 21
+celsius = -6
+tests = "Food goes off on the way, so a smaller meal close by beats a big one that arrives late"
+[scene.water_turns_to_ice]
+offers = [{ giver = "grocery_shop", item = "water", quantity = 200 }]
+story = "Forty cans of water travel on an open pickup for three hours. They arrive as solid ice at a room with no stove."
+incident = "cold_wave"
+places = ["sonamarg"]
+people = "migrant_labour"
+situation = "cold_room"
+groups = [2, 5, 10]
+extra_needs = ["firewood"]
+givers = ["grocery_shop"]
+trouble = ["goods_freeze", "late_delivery"]
+hour = 7
+celsius = -19
+tests = "A delivery of the right item in the right amount is useless unless heat goes with it"
+[scene.insulin_frozen]
+story = "Insulin for an old couple spends the night in a cold van. Once frozen it cannot be used, and the next pack is in Kangan."
+incident = "cold_wave"
+places = ["hariganiwan"]
+people = "elderly_couple"
+situation = "home_cut_off"
+groups = [1, 1, 2]
+vulnerable = ["diabetic", "elderly"]
+givers = ["chemist", "health_centre"]
+trouble = ["goods_freeze", "road_partly_open"]
+hour = 8
+celsius = -9
+tests = "A request marked as delivered must open again, now with much less time left"
+[scene.blankets_behind_a_lock]
+offers = [{ giver = "city_collection", item = "blankets", quantity = 60 }]
+story = "Sixty blankets reach the right village and are locked in a shop for safety. The shopkeeper has gone home, and the families in the school sleep without them."
+incident = "avalanche_warning"
+places = ["nilgrar", "kullan"]
+people = "local_household"
+situation = "crowded_hall"
+groups = [5, 9, 18]
+vulnerable = ["child", "elderly"]
+givers = ["city_collection", "school"]
+trouble = ["wrong_drop_point", "no_one_to_carry"]
+hour = 20
+celsius = -9
+tests = "Delivered to the village is not the same as in people's hands, so a need closes only when the group confirms"
+[scene.ten_plates_short]
+size = 30
+offers = [{ giver = "roadside_dhaba", item = "meals", quantity = 60 }]
+story = "Sixty meals were promised and fifty arrive. Two groups of thirty are already standing in line."
+incident = "heavy_snow"
+places = ["gund"]
+people = "tour_bus"
+situation = "crowded_hall"
+groups = [2, 2, 3]
+vulnerable = ["child", "diabetic"]
+givers = ["roadside_dhaba", "household"]
+trouble = ["short_delivery"]
+hour = 20
+celsius = -3
+tests = "A shortage found at the serving table: share it, feed one group fully, or find ten more plates nearby"
+[scene.breakfast_for_nobody]
+offers = [{ giver = "mosque_committee", item = "meals", quantity = 200 }]
+story = "The road opens at nine and the buses leave at once. Breakfast for 200 is still on the stove."
+incident = "heavy_snow"
+places = ["gagangir"]
+people = "tour_bus"
+situation = "warm_room"
+groups = [3, 6, 10]
+givers = ["mosque_committee", "roadside_dhaba", "household"]
+trouble = ["group_already_left", "need_cancelled"]
+hour = 9
+celsius = -2
+tests = "Demand ends in minutes, so cooks must be told to stop and the cooked food sent elsewhere before it spoils"
+[scene.wedding_feast_no_van]
+offers = [{ giver = "roadside_dhaba", item = "meals", quantity = 50 }, { giver = "roadside_dhaba", item = "meals", quantity = 50 }, { giver = "roadside_dhaba", item = "meals", quantity = 50 }]
+story = "A wedding is put off by snow and 150 cooked meals are left at the three dhabas that made them. Nobody has a vehicle that can climb to the hungry villages above."
+incident = "heavy_snow"
+places = ["kullan", "gagangir"]
+people = "hall_strangers"
+situation = "crowded_hall"
+groups = [1, 3, 5]
+givers = ["roadside_dhaba"]
+trouble = ["no_one_to_carry", "offer_expires"]
+hour = 15
+celsius = 0
+tests = "Plenty of food and no transport, so how far each meal can travel matters more than how many there are"
+
+# ------------------------------------------------------------------ shelters and heat
+[scene.beds_but_no_wood]
+offers = [{ giver = "school", item = "heated_shelter", quantity = 50 }]
+story = "A school is listed as heated shelter for 50. It has one stove, two bundles of wood and a broken window."
+incident = "heavy_snow"
+places = ["kullan"]
+people = "wedding_party"
+situation = "crowded_hall"
+groups = [1, 1, 2]
+vulnerable = ["infant", "elderly"]
+extra_needs = ["firewood"]
+givers = ["school", "household"]
+trouble = ["shelter_loses_heat", "offer_smaller"]
+hour = 18
+celsius = -4
+chain = "headache_in_the_hall"
+tests = "Heated shelter is heated only while the fuel lasts, so places and wood must be planned together"
+[scene.headache_in_the_hall]
+story = "The hall is warm at last, with coal burning and every window shut. Several people now say they have a headache and feel dizzy."
+incident = "cold_wave"
+places = ["cherwan", "kullan"]
+people = "hall_strangers"
+situation = "fumes_in_room"
+groups = [1, 1, 1]
+vulnerable = ["child", "pregnant"]
+givers = ["community_hall"]
+trouble = ["unsafe_heat", "need_changes"]
+hour = 2
+celsius = -11
+tests = "Several mild complaints from one warm shelter are one emergency, and no more people may be sent there"
+[scene.generator_promised_twice]
+offers = [{ giver = "generator_owner", item = "power", quantity = 80 }]
+story = "The only generator is promised to a hall with 80 people. An old man two lanes away needs it for his oxygen machine."
+incident = "power_cut"
+places = ["gund"]
+people = "local_household"
+situation = "power_cut_home"
+groups = [1, 1, 2]
+vulnerable = ["needs_oxygen", "elderly"]
+extra_needs = ["power"]
+givers = ["generator_owner", "health_centre"]
+trouble = ["gave_it_elsewhere", "shelter_loses_heat"]
+hour = 1
+celsius = -10
+tests = "One machine against eighty cold people and one life, with emergency services called at the same time"
+[scene.fever_goes_round]
+story = "On the second night in a packed hall, one fever has become nine. People are asking for more blankets, but what they need is a separate room."
+incident = "village_cut_off"
+places = ["gund"]
+people = "hall_strangers"
+situation = "crowded_hall"
+groups = [1, 1, 2]
+vulnerable = ["fever", "infant", "elderly"]
+givers = ["health_centre", "homestay"]
+trouble = ["need_changes", "shelter_fills_up"]
+hour = 4
+celsius = -8
+tests = "Filling every bed in a shelter can be the wrong goal when illness is spreading"
+[scene.small_dhaba_day_four]
+offers = [{ giver = "roadside_dhaba", item = "heated_shelter", quantity = 50 }]
+story = "A small roadside dhaba took in 50 people for one night. It is now the fourth day, its store is nearly empty and the owner has not told anyone."
+like = ["E34"]                # a dhaba at Batal took in 52 people during a stranding of about five days; the empty store is invented
+incident = "village_cut_off"
+places = ["gagangir"]
+people = "shared_taxi"
+situation = "warm_room"
+groups = [4, 6, 8]
+givers = ["roadside_dhaba"]
+trouble = ["offer_smaller"]
+hour = 13
+celsius = 1
+tests = "Nobody reports the shortage, so it must be worked out from the days passed and the number of mouths"
+
+# ------------------------------------------------------------------ homes and villages
+[scene.told_to_leave_home]
+story = "A warning says the slope above the village may slide. Families must leave warm houses for a cold school, and some will not go."
+like = ["E05"]                # high avalanche-danger warning for Ganderbal above 2,000 m; the move to a school is invented
+incident = "avalanche_warning"
+places = ["nilgrar"]
+people = "local_household"
+situation = "crowded_hall"
+groups = [8, 20, 45]
+vulnerable = ["elderly", "cannot_walk_far", "child"]
+givers = ["school", "army_camp"]
+trouble = ["refuses_help", "group_grows"]
+hour = 16
+celsius = -8
+chain = "blankets_behind_a_lock"
+tests = "People who were not in need an hour ago all need a place at once, and staying home looks safer than it is"
+[scene.house_burns_at_night]
+size = 14
+story = "A stove fire destroys a house at three in the morning. Fourteen people are outside in night clothes, and every neighbour reports it."
+incident = "house_fire"
+places = ["mamar"]
+people = "local_household"
+situation = "home_destroyed"
+groups = [1, 1, 2]
+vulnerable = ["child", "elderly"]
+extra_needs = ["winter_clothing", "blankets"]
+givers = ["household", "clothes_shop"]
+trouble = ["duplicate_report", "need_changes"]
+hour = 3
+celsius = -9
+tests = "Twenty calls and thirty offers for one family, who still need clothes and a home a week later"
+[scene.buried_are_cows]
+size = 5
+story = "A message says five are buried under a fallen roof. A second one says they are cows, and the family is safe indoors."
+incident = "roof_collapse"
+places = ["hariganiwan"]
+people = "local_household"
+situation = "under_roof"
+groups = [1, 1, 1]
+extra_needs = ["fodder"]
+givers = ["police_sdrf", "fodder_seller"]
+trouble = ["need_changes", "duplicate_report"]
+hour = 6
+celsius = -8
+tests = "Treat it as people until someone confirms, then step down without ignoring a loss the family lives on"
+[scene.sixty_homes_forty_cans]
+offers = [{ giver = "grocery_shop", item = "water", quantity = 200 }]
+story = "The village pump is frozen and has no power. One shop has forty cans of water, 200 litres in all, for sixty homes that ask within an hour."
+incident = "water_frozen"
+places = ["mamar"]
+people = "local_household"
+situation = "frozen_pipes"
+groups = [40, 60, 90]
+vulnerable = ["infant", "fever"]
+givers = ["grocery_shop"]
+trouble = ["count_inflated", "offer_smaller"]
+hour = 10
+celsius = -4
+tests = "Equal claims on far too little: a small share each, babies first, and no reward for asking for more"
+[scene.trade_rice_for_wood]
+offers = [{ giver = "household", item = "meals", quantity = 10 }]
+story = "One house offers ten hot meals and asks for two bundles of wood so that it can cook them. Both messages come from the same phone."
+incident = "power_cut"
+places = ["cherwan"]
+people = "local_household"
+situation = "power_cut_home"
+groups = [1, 4, 10]
+extra_needs = ["firewood"]
+givers = ["household"]
+trouble = ["offer_has_condition", "offer_expires"]
+hour = 16
+celsius = -1
+tests = "Giver and asker are the same people, and the offer is real only if their own need is met first"
+[scene.seats_on_the_helicopter]
+offers = [{ giver = "army_camp", item = "transport_4x4", quantity = 12 }]
+story = "The weather clears for two hours and a helicopter can take 12 people from a cut-off village. Thirty have asked, and some gave up their place yesterday."
+like = ["E17", "E32"]         # airlifts from snowbound villages; the seat count and the waiting list are invented
+incident = "village_cut_off"
+places = ["nilgrar"]
+people = "patient_travel"
+situation = "home_cut_off"
+groups = [5, 10, 15]
+vulnerable = ["pregnant", "heart_patient", "child"]
+givers = ["army_camp"]
+trouble = ["need_changes", "group_splits"]
+hour = 11
+celsius = -9
+tests = "A short window and few seats, where yesterday's order is out of date and patients need someone with them"
+[scene.village_goes_silent]
+story = "Phones have been dead in one village since last night. Its neighbours send dozens of requests, and a shopkeeper in Kangan wonders why nobody from there has called."
+like = ["E36"]                # no mobile signal, so officials heard from relatives; there it was tourists, not a village
+incident = "power_cut"
+places = ["nilgrar"]
+people = "local_household"
+situation = "asking_for_other"
+groups = [1, 2, 6]
+vulnerable = ["elderly"]
+givers = ["volunteer_group"]
+trouble = ["signal_lost", "coordinator_busy"]
+hour = 12
+celsius = -5
+chain = "backlog_lands_at_once"
+tests = "Its neighbours' many requests push the silent village off the list, so an expected call that never came must count"
+[scene.herders_at_the_old_wall]
+story = "A herding family is camped beside the village under a plastic sheet. They speak Gojri and describe the place by an old wall and a stream."
+incident = "heavy_snow"
+places = ["kullan"]
+people = "herders"
+situation = "in_tent"
+groups = [1, 2, 4]
+vulnerable = ["fever", "child"]
+extra_needs = ["fodder"]
+givers = ["household", "fodder_seller"]
+trouble = ["place_is_vague", "count_too_low"]
+hour = 5
+celsius = -9
+tests = "A serious need that is hard to read, so low confidence in the text must lead to a call and not a low rank"
+
+# ------------------------------------------------------------------ health
+[scene.dialysis_on_thursday]
+story = "A man needs dialysis in the city on Thursday and has already missed Monday. He says he feels fine, and the road may open for small cars."
+incident = "village_cut_off"
+places = ["gund"]
+people = "local_household"
+situation = "home_cut_off"
+groups = [1, 1, 2]
+vulnerable = ["dialysis"]
+extra_needs = ["transport_4x4", "medical_check"]
+givers = ["health_centre", "driver_4x4"]
+trouble = ["road_partly_open", "need_changes"]
+hour = 15
+celsius = 0
+tests = "A fixed deadline hidden in a calm message, where waiting is what turns it into an emergency"
+[scene.due_in_ten_days]
+story = "A woman is due in ten days and heavy snow is forecast for tomorrow. Today the road to Kangan is open and no one has asked for an ambulance."
+incident = "heavy_snow"
+places = ["mamar", "hariganiwan"]
+people = "local_household"
+situation = "warm_home"
+groups = [1, 1, 3]
+vulnerable = ["pregnant"]
+extra_needs = ["transport_4x4"]
+givers = ["driver_4x4", "volunteer_group"]
+trouble = ["road_closes", "refuses_help"]
+hour = 10
+celsius = 2
+tests = "One easy trip today prevents an emergency later, but ranking by present need puts it last"
+[scene.clinic_third_night]
+size = 4
+story = "Four health workers have been on duty for three nights. The clinic has no power, and they ask for food only after being called twice."
+incident = "power_cut"
+places = ["kullan"]
+people = "clinic_staff"
+situation = "cold_room"
+groups = [1, 1, 2]
+extra_needs = ["power", "firewood"]
+givers = ["household", "generator_owner"]
+trouble = ["refuses_help", "late_delivery"]
+hour = 0
+celsius = -10
+tests = "A small group that says it can wait, although the whole area's medical help depends on it"
+[scene.neighbour_hears_nothing]
+story = "A neighbour says the old man next door cannot hear and has not lit his stove today. He has no phone, and snow blocks his door."
+incident = "cold_wave"
+places = ["cherwan"]
+people = "elderly_couple"
+situation = "asking_for_other"
+groups = [1, 1, 1]
+vulnerable = ["deaf", "elderly"]
+givers = ["household", "volunteer_group"]
+trouble = ["no_one_to_carry"]
+hour = 17
+celsius = -3
+tests = "The person in need cannot be called back, so someone must dig out the door and look before any delivery"
+
+# ------------------------------------------------------------------ camps and labourers
+[scene.beds_shared_by_shifts]
+size = 60
+story = "A tunnel camp counts 60 beds and reports 60 men. Two shifts share those beds, and tonight the night shift is sent back early."
+incident = "heavy_snow"
+places = ["gagangir"]
+people = "tunnel_workers"
+situation = "cold_room"
+groups = [1, 2, 3]
+givers = ["army_camp", "community_hall"]
+trouble = ["count_too_low", "shelter_fills_up"]
+hour = 1
+celsius = -9
+tests = "The count was honest but measured beds, so the real number is double when both shifts are in"
+[scene.everyone_is_fine]
+story = "A site manager reports that all his workers are fine. The grocer says they have bought nothing but salt and tea for four days."
+incident = "village_cut_off"
+places = ["gagangir", "kullan"]
+people = "road_workers"
+situation = "asking_for_other"
+groups = [1, 2, 4]
+givers = ["grocery_shop", "household"]
+trouble = ["count_too_low", "need_cancelled"]
+hour = 18
+celsius = -6
+tests = "Two second-hand reports disagree, so a request must not be closed until the workers themselves are asked"
+
+# ------------------------------------------------------------------ messages, approvals and helpers
+[scene.last_winters_appeal]
+story = "An appeal from last winter for 100 stranded people is forwarded again with today's greeting. Four villages start cooking for a hall that is empty."
+incident = "heavy_snow"
+places = ["gund"]
+people = "hall_strangers"
+situation = "asking_for_other"
+groups = [1, 1, 2]
+givers = ["household", "mosque_committee", "bakery"]
+trouble = ["old_message_returns", "false_report"]
+hour = 18
+celsius = -1
+tests = "Many people repeating one old message is not proof, and checking must finish before scarce food is cooked"
+[scene.ninety_offers_one_person]
+story = "An appeal works too well and ninety offers arrive in an hour. One tired coordinator approves them in order, with the warm beds near the bottom."
+incident = "heavy_snow"
+places = ["sonamarg"]
+people = "tourist_family"
+situation = "cold_room"
+groups = [10, 25, 50]
+vulnerable = ["infant", "child"]
+givers = ["household", "budget_hotel", "local_ngo", "tour_gear_shop", "clothes_shop"]
+trouble = ["coordinator_busy", "offer_expires"]
+hour = 20
+celsius = -9
+tests = "Human approval is the bottleneck, so the few decisions that matter most must be shown first"
+[scene.backlog_lands_at_once]
+story = "The network returns and a night of saved messages arrives together, some of them twice. Half of the needs were already met on foot."
+incident = "power_cut"
+places = ["nilgrar", "kangan"]
+people = "local_household"
+situation = "power_cut_home"
+groups = [10, 30, 80]
+vulnerable = ["elderly", "heart_patient"]
+givers = ["household", "chemist", "volunteer_group"]
+trouble = ["signal_lost", "event_arrives_twice", "need_cancelled"]
+hour = 7
+celsius = -9
+tests = "Order messages by when they were sent, count each one once, and ask again before sending anything"

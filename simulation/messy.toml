@@ -1,0 +1,83 @@
+# How clean phrases turn into the way people really type. Everything here is a draft by a
+# non-native writer: fluent speakers should correct it and add to it.
+
+# chance of each kind of mess at each level
+[level]
+clean = { spelling = 0.0, typo = 0.0, drop = 0.0, shuffle = 0.0, split = 0.0, mix = 0.0, correct = 0.0, chatter = 0.0, bare = 0.0 }
+messy = { spelling = 0.5, typo = 0.03, drop = 0.1, shuffle = 0.3, split = 0.3, mix = 0.15, correct = 0.08, chatter = 0.2, bare = 0.5 }
+awful = { spelling = 0.8, typo = 0.10, drop = 0.25, shuffle = 0.6, split = 0.6, mix = 0.35, correct = 0.2, chatter = 0.4, bare = 0.9 }
+
+[spelling.hg]
+hai = ["h", "he", "hy"]
+hain = ["h", "hai", "hn"]
+nahi = ["nhi", "nai", "ni", "nahin"]
+mein = ["me", "mai", "m"]
+gaadi = ["gadi", "gari", "gaddi"]
+khana = ["khaana", "kahna"]
+paani = ["pani", "pane"]
+chahiye = ["chaiye", "chahie", "chaie", "chye"]
+bahut = ["bht", "bohot", "bhot"]
+thand = ["thnd", "thandi"]
+bachha = ["bacha", "baccha"]
+kambal = ["kambl", "kamble"]
+baraf = ["barf", "brf"]
+khatam = ["khtm", "khatm"]
+please = ["plz", "pls", "plzz"]
+raat = ["rat"]
+log = ["log", "loog"]
+bhai = ["bhaiya", "bhaii", "bro"]
+rahe = ["rhe"]
+raha = ["rha"]
+se = ["sy"]
+ke = ["k"]
+[spelling.en]
+please = ["pls", "plz", "plss"]
+people = ["ppl", "peoples"]
+we = ["v", "we"]
+are = ["r"]
+you = ["u"]
+blankets = ["blanket", "blankits"]
+heater = ["heatr", "hitter"]
+working = ["wrking"]
+nothing = ["nothng"]
+finished = ["finish", "over", "khatam"]
+vehicle = ["vehical", "gaadi"]
+the = ["", "da"]
+is = ["", "iz"]
+[spelling.hi]
+"नहीं" = ["नही", "नहि"]
+"हैं" = ["है", "हे"]
+"में" = ["मे"]
+"चाहिए" = ["चाहिये", "चाइए"]
+"गाड़ी" = ["गाडी"]
+"कंबल" = ["कम्बल"]
+"ठंड" = ["ठण्ड", "ठंढ"]
+"पानी" = ["पानि"]
+
+# place names as people type them
+[spelling.place]
+Sonamarg = ["sonmarg", "sonamrg", "sonmerg", "Sona marg"]
+Gagangir = ["gagangeer", "gagan gir", "ganganir"]
+Gund = ["gund", "goond"]
+Kangan = ["kangan", "kangen"]
+Zojila = ["zojilla", "zozila", "zoji la"]
+Baltal = ["baltaal", "balthal"]
+tunnel = ["tunel", "tanal"]
+
+# things people add that are not needs. The intake must ignore them.
+[chatter]
+en = ["my phone is 8%", "is anyone reading this", "called the helpline, no one picks up", "god bless you"]
+hg = ["phone 8% bacha hai", "koi reply to karo", "helpline utha nahi rahe", "bahut pareshan hain", "bhagwan ke liye"]
+hi = ["फ़ोन 8% बचा है", "कोई जवाब दो", "हेल्पलाइन नहीं उठा रहे"]
+
+# a wrong number, then the right one. {w} wrong, {n} right
+[correct]
+en = ["sorry {n} people not {w}", "*{n}", "wait, {n} of us"]
+hg = ["sorry {w} nahi {n} log", "*{n}", "nahi nahi {n} hain"]
+hi = ["माफ़ कीजिए {w} नहीं {n} लोग", "*{n}"]
+
+# only visitors say these
+[chatter.visitor]
+en = ["we are from Pune", "we have a flight tomorrow"]
+hg = ["hum Pune se hain", "kal flight hai hamari"]
+hi = ["हम पुणे से हैं", "कल हमारी फ़्लाइट है"]

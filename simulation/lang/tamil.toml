@@ -1,0 +1,220 @@
+# Spoken Tamil as visitors from Tamil Nadu type it, often slipping into simple English.
+# Roman uses "snow", not "pani": in Hindi pani means water and helpers would misread it.
+# Draft by a non-speaker: a fluent speaker should correct it. "# unsure" = could not be supported.
+name = "Tamil"
+spoken_by = { tourist_family = 5, tour_bus = 6, tourist_couple = 5, tourist_friends = 5, school_group = 3, skiers_trekkers = 2, bikers = 4 }
+confidence = "medium"
+
+[roman]
+open = ["help venum", "sir please help pannunga", "yaaravadhu irukkingala?", "hello sir", "anna konjam help pannunga"]
+alone = ["naan mattum dhan irukken", "inga thaniya irukken", "i am alone here sir"]
+count = ["naanga {n} per irukkom", "{n} per maatikittom inga", "total {n} per", "we are {n} persons sir"]
+place = ["{place} pakkathula", "{place} thaandi konjam dhooram", "{place} la irukkom", "near {place} sir"]
+shout = ["URGENT!!!", "SEEKIRAM VAANGA PLEASE!!", "EMERGENCY SIR!!", "konjam seekiram!!"]
+chatter = ["phone la charge kammiya irukku", "naanga Chennai la irundhu vandhom", "yaarum reply panna maatringa", "helpline call eduka maatranga", "kadavule kaapathu", "hindi theriyadhu sir", "bayama irukku"]
+correct = ["sorry {w} illa {n} per", "*{n}", "illa illa {n} per irukkom", "wrong sir, {n} persons"]
+
+[roman.situation]
+walking_in_snow = ["car ah vittutu snow la nadandhu porom", "vandi ya vittutom, snow la nadakkurom", "we left car sir, walking in snow"]
+outside_vehicle = ["veliya snow la nikkurom, car lock aayiduchu", "vandi ku veliya snow la ninnutu irukkom"]
+in_tent = ["tent la irukkom, snow weight la tent keezha erangudhu", "tent mela romba snow, tent amungudhu"]
+cold_vehicle = ["car la ukkandhu irukkom, heater work aagala", "vandi ninnu pochu, romba kuliru", "vandi start aagala, kulir thaanga mudiyala", "sitting in car sir, heater not working"]
+out_of_fuel = ["diesel theendhu pochu, heater um off", "vandi la diesel kaali, heater odala", "diesel over sir, so heater also off"]
+warm_vehicle = ["car la irukkom, heater innum odudhu", "vandi la irukkom, konjam diesel irukku", "inside car sir, heater is working now"]
+snowed_in_vehicle = ["snow kannadi varaikkum vandhuduchu, engine on la irukku, thookam varudhu", "car window varaikkum snow moodiduchu, engine odudhu, ellarukkum thookama varudhu"]
+stuck_in_tunnel = ["tunnel kulla maatikittom, romba pogai, toilet illa", "tunnel ulla nikkurom, ore pogai, toilet kooda illa"]
+sliding_vehicle = ["car vazhukki pallathu pakkam thongitu irukku", "vandi road la irundhu slip aagi pallathula thongudhu", "car slipped sir, hanging on the edge"]
+under_avalanche = ["avalanche vandhuduchu, aalunga snow kulla pudhanjittanga", "avalanche sir, people buried in snow", 
+  "snow sarinju vizhundhu aalunga ulla pudhanju irukkanga",  # unsure
+]
+cold_room = ["room kedachuchu aana heater illa", "room la romba kuliru", "room freezing sir, no heater"]
+crowded_hall = ["ore hall la romba per irukkanga, tharaila thoongurom", "hall full ah koottam, ellarum keezha tharaila paduthu irukkom"]
+turned_away = ["ella hotel um full, enga poradhu", "every hotel full nu solranga, enga poradhu theriyala"]
+power_cut_home = ["nethu night la irundhu current illa, veedu romba kulirudhu", "current pochu nethu rathiri, innum varala, veedu jillunu irukku"]
+frozen_pipes = ["pipe la thanni freeze aayiduchu, rendu naala thanni illa", "pipe ellam ice aayiduchu, rendu naala thanni varala"]
+home_cut_off = ["oorukku pora road close, ration theera pogudhu", "engal oor road moodittanga, maligai saaman theera pogudhu"]
+warm_room = ["hotel la irukkom, room soodha irukku", "hotel la dhan irukkom, room la heater odudhu"]
+asking_for_other = ["en thambi anga maatikittan, phone switch off", "en annan anga maatikittu irukkar, phone off nu varudhu", "my brother stuck there sir, phone is off"]
+
+[roman.vulnerability]
+newborn = ["ippo dhan porandha kuzhandhai irukku", "porandhu konja naal dhan aana baby kooda irukku", "new born baby is there sir"]
+infant = ["kai kuzhandhai irukku", "chinna baby kooda irukku, innum nadakkadhu"]
+child = ["chinna pasanga kooda irukkanga", "kids irukkanga engaloda"]
+elderly = ["vayasanavanga irukkanga", "thatha paati kooda irukkanga"]
+pregnant = ["oru ponnu pregnant ah irukkanga", 
+  "oruthanga maasama irukkanga",  # unsure
+  "one lady is pregnant sir"]
+wheelchair = ["oruthar wheelchair la irukkar", "oruthar wheelchair la dhan povar"]
+cannot_walk_far = ["amma naala romba dhooram nadakka mudiyadhu", "amma ku konjam dhooram dhan nadakka mudiyum"]
+deaf = ["engalla oruthar ku kaadhu kekkadhu", "oruthar ku kaadhu sutthama kekkadhu"]
+diabetic = ["appa ku sugar, insulin theera pogudhu", "appa sugar patient, insulin konjam dhan irukku"]
+heart_patient = ["oru heart patient irukkar, marundhu theendhu pochu", "heart patient sir, tablet over"]
+fever = ["oruthar ku juram", "oruthar ku udambu kodhikkudhu, fever"]
+altitude_sick = ["mela vandhadhula irundhu thala vali, vaandhi", "mela vandha apram romba thalavali, vomit edukkudhu"]
+needs_oxygen = ["oxygen cylinder night kulla theendhudum", "oxygen innaiku rathiri varaikkum dhan varum, cylinder theera pogudhu"]
+in_labour = [
+  "prasava vali vandhuduchu",  # unsure
+  "delivery pain start aayiduchu", "labour pain started sir"]
+severe_cold = [
+  "avar ularitu irukkar, nadukkam ninnu pochu",
+  "enna pesurar nu avarukke theriyala, udambu nadungaradhu ninnuduchu",
+  "he is talking confused sir, shivering stopped",
+]
+injured = ["oruthar ku romba adi pattuduchu, serious", "oruthar ku balamana kaayam", "one person badly injured sir"]
+child_alone = ["inga oru kuzhandhai thaniya irukku, amma appa va kaanom", "oru chinna paiyan inga irukkan, avan parents ah kandupidika mudiyala"]
+woman_alone = ["naan thaniya vandha ponnu, safe ana edam venum", "i am single lady sir, need safe place"]
+
+[roman.item]
+meals = ["saapadu illa", "kaalaila irundhu onnum saapadala", "romba pasikkudhu, saapida edhuvum illa", "no food sir"]
+water = ["kudikka thanni illa", "thanni venum", "drinking water over sir"]
+blankets = ["blanket venum", "porthika onnum illa", "porvai kedaikkuma sir"]
+heated_shelter = ["thanga edam venum", "night thoonga edam illa", "innaiku rathiri enga thangaradhu, edam kudunga", "need place to stay sir"]
+hot_drinks = ["soodha tea kedaikkuma", "kudikka edhavadhu soodha kudunga"]
+dry_rations = ["arisi maavu theera pogudhu", "veetla arisi, godhumai maavu konjam dhan irukku"]
+baby_food = ["kuzhandhai ku paal theendhu pochu", "baby milk over sir"]
+nappies = ["diaper venum", "baby ku diaper theendhu pochu, venum"]
+sanitary_pads = ["pads venum", "sanitary napkin venum please"]
+sleeping_bags = ["sleeping bag venum", "sleeping bag kedaikkuma"]
+winter_clothing = ["dress ellam nanaindhu pochu, jacket socks venum", "thuni ellam eeram, jacket um socks um kudunga"]
+firewood = ["viragu, coal ellam theendhu pochu", "erikka viragu illa, coal um illa"]
+diesel = ["diesel venum", "konjam diesel kedaikkuma"]
+medicine = ["marundhu venum", "tablet venum sir please"]
+oxygen = ["oxygen cylinder venum", "oxygen cylinder udane venum sir"]
+medical_check = ["doctor kitta kaatanum", "doctor vandhu paakanum"]
+ambulance = ["ambulance venum", "udane ambulance anuppunga"]
+rescue = ["rescue team anuppunga", "engala vandhu kaapathunga, rescue venum"]
+transport_4x4 = ["keezha poga 4x4 venum", "4x4 vandi anuppunga, keezha poganum"]
+tow_or_mechanic = ["car ah veliya izhukka yaaravadhu venum", "vandi sikkiduchu, izhuthu edukka aal venum"]
+snow_chains = ["tyre ku chain venum", "snow chain venum tyre ku"]
+power = ["phone charge pannanum", "mobile charge panna edam irukka"]
+toilet = ["inga toilet illa", "bathroom poga vasadhi illa inga"]
+fodder = ["aadu maadu ku theeni illa", "animals ku theevanam theendhu pochu"]
+coordinator_visit = ["yaaravadhu anuppunga please", "please send someone sir"]
+
+[roman.spelling]
+romba = ["rombo", "rmba", "rombha"]
+irukkom = ["irukom", "irukkoam", "irkom"]
+irukku = ["iruku", "irku", "irukuu"]
+irukkanga = ["irukanga", "irukkaanga", "irkanga"]
+illa = ["ila", "illai", "ille"]
+venum = ["vennum", "venm", "vendum"]
+thanni = ["tanni", "thannii", "thanneer"]
+saapadu = ["sapadu", "saapaadu", "sappadu"]
+kuliru = ["kulir", "kuluru"]
+maatikittom = ["matikitom", "maattikittom", "maatikitom"]
+vandhuduchu = ["vanthuduchu", "vandhuruchu", "vanduchu"]
+theendhu = ["theenthu", "thindhu"]
+kuzhandhai = ["kulandhai", "kozhandha", "kuzhanthai"]
+marundhu = ["marunthu", "marundu"]
+yaaravadhu = ["yaravathu", "yaaravathu"]
+anuppunga = ["anupunga", "anuppungaa"]
+pannunga = ["panunga", "pannungaa"]
+vandi = ["vandy", "vandii"]
+edam = ["idam", "yedam"]
+please = ["pls", "plz", "plss"]
+seekiram = ["sikiram", "seekram"]
+
+[native]
+open = ["ஹெல்ப் வேணும்", "சார் ப்ளீஸ் உதவி பண்ணுங்க", "யாராவது இருக்கீங்களா?", "அண்ணா கொஞ்சம் help பண்ணுங்க"]
+alone = ["நான் மட்டும் தான் இருக்கேன்", "இங்க தனியா இருக்கேன்"]
+count = ["நாங்க {n} பேர் இருக்கோம்", "{n} பேர் மாட்டிக்கிட்டோம் இங்க", "மொத்தம் {n} பேர்"]
+place = ["{place} பக்கத்துல", "{place} தாண்டி கொஞ்ச தூரம்", "{place} ல இருக்கோம்"]
+shout = ["அவசரம்!!!", "சீக்கிரம் வாங்க ப்ளீஸ்!!", "எமர்ஜென்சி சார்!!"]
+chatter = ["போன்ல சார்ஜ் கம்மியா இருக்கு", "நாங்க சென்னைல இருந்து வந்தோம்", "யாரும் reply பண்ண மாட்றீங்க", "ஹெல்ப்லைன் call எடுக்க மாட்றாங்க", "கடவுளே காப்பாத்து", "ஹிந்தி தெரியாது சார்"]
+correct = ["சாரி {w} இல்ல {n} பேர்", "*{n}", "இல்ல இல்ல {n} பேர் இருக்கோம்"]
+
+[native.situation]
+walking_in_snow = ["காரை விட்டுட்டு பனில நடந்து போறோம்", "வண்டிய விட்டுட்டோம், snow ல நடக்குறோம்"]
+outside_vehicle = ["வெளிய பனில நிக்குறோம், கார் லாக் ஆயிடுச்சு", "வண்டிக்கு வெளிய பனில நின்னுட்டு இருக்கோம்"]
+in_tent = ["டென்ட்ல இருக்கோம், பனி வெயிட்ல டென்ட் கீழ இறங்குது", "டென்ட் மேல ரொம்ப பனி, டென்ட் அமுங்குது"]
+cold_vehicle = ["கார்ல உக்காந்து இருக்கோம், heater வேலை செய்யல", "வண்டி நின்னு போச்சு, ரொம்ப குளிரு", "வண்டி ஸ்டார்ட் ஆகல, குளிர் தாங்க முடியல"]
+out_of_fuel = ["டீசல் தீந்து போச்சு, ஹீட்டரும் ஆஃப்", "வண்டில டீசல் காலி, ஹீட்டர் ஓடல"]
+warm_vehicle = ["கார்ல இருக்கோம், ஹீட்டர் இன்னும் ஓடுது", "வண்டில இருக்கோம், கொஞ்சம் டீசல் இருக்கு"]
+snowed_in_vehicle = ["பனி கண்ணாடி வரைக்கும் வந்துடுச்சு, இன்ஜின் ஆன்ல இருக்கு, தூக்கம் வருது", "கார் ஜன்னல் வரைக்கும் பனி மூடிடுச்சு, இன்ஜின் ஓடுது, எல்லாருக்கும் தூக்கமா வருது"]
+stuck_in_tunnel = ["டனலுக்குள்ள மாட்டிக்கிட்டோம், ரொம்ப புகை, டாய்லெட் இல்ல", "டனல் உள்ள நிக்குறோம், ஒரே புகை, டாய்லெட் கூட இல்ல"]
+sliding_vehicle = ["கார் வழுக்கி பள்ளத்து பக்கம் தொங்கிட்டு இருக்கு", "வண்டி ரோட்ல இருந்து ஸ்லிப் ஆகி பள்ளத்துல தொங்குது"]
+under_avalanche = ["பனிச்சரிவு வந்துடுச்சு, ஆளுங்க பனிக்குள்ள புதைஞ்சிட்டாங்க", "avalanche சார், ஆளுங்க உள்ள புதைஞ்சு இருக்காங்க"]
+cold_room = ["ரூம் கெடச்சுச்சு ஆனா ஹீட்டர் இல்ல", "ரூம்ல ரொம்ப குளிரு"]
+crowded_hall = ["ஒரே ஹால்ல ரொம்ப பேர் இருக்காங்க, தரைல தூங்குறோம்", "ஹால் ஃபுல்லா கூட்டம், எல்லாரும் கீழ தரைல படுத்து இருக்கோம்"]
+turned_away = ["எல்லா ஹோட்டலும் ஃபுல், எங்க போறது", "ஹோட்டல் எல்லாம் full னு சொல்றாங்க, எங்க போறது தெரியல"]
+power_cut_home = ["நேத்து நைட்ல இருந்து கரண்ட் இல்ல, வீடு ரொம்ப குளிருது", "கரண்ட் போச்சு நேத்து ராத்திரி, இன்னும் வரல, வீடு ஜில்லுனு இருக்கு"]
+frozen_pipes = ["பைப்ல தண்ணி உறைஞ்சு போச்சு, ரெண்டு நாளா தண்ணி இல்ல", "பைப் எல்லாம் ஐஸ் ஆயிடுச்சு, ரெண்டு நாளா தண்ணி வரல"]
+home_cut_off = ["ஊருக்கு போற ரோடு க்ளோஸ், ரேஷன் தீர போகுது", "எங்க ஊர் ரோடு மூடிட்டாங்க, மளிகை சாமான் தீர போகுது"]
+warm_room = ["ஹோட்டல்ல இருக்கோம், ரூம் சூடா இருக்கு", "ஹோட்டல்ல தான் இருக்கோம், ரூம்ல ஹீட்டர் ஓடுது"]
+asking_for_other = ["என் தம்பி அங்க மாட்டிக்கிட்டான், போன் ஸ்விட்ச் ஆஃப்", "என் அண்ணன் அங்க மாட்டிக்கிட்டு இருக்கார், போன் ஆஃப்னு வருது"]
+
+[native.vulnerability]
+newborn = ["இப்போ தான் பொறந்த குழந்தை இருக்கு", "பொறந்து கொஞ்ச நாள் தான் ஆன பேபி கூட இருக்கு"]
+infant = ["கைக்குழந்தை இருக்கு", "சின்ன பேபி கூட இருக்கு, இன்னும் நடக்காது"]
+child = ["சின்ன பசங்க கூட இருக்காங்க", "பசங்க இருக்காங்க எங்களோட"]
+elderly = ["வயசானவங்க இருக்காங்க", "தாத்தா பாட்டி கூட இருக்காங்க"]
+pregnant = ["ஒரு பொண்ணு pregnant ஆ இருக்காங்க",
+  "ஒருத்தங்க மாசமா இருக்காங்க",  # unsure
+]
+wheelchair = ["ஒருத்தர் வீல்சேர்ல இருக்கார்", "ஒருத்தர் வீல்சேர்ல தான் போவார்"]
+cannot_walk_far = ["அம்மாவால ரொம்ப தூரம் நடக்க முடியாது", "அம்மாக்கு கொஞ்ச தூரம் தான் நடக்க முடியும்"]
+deaf = ["எங்கள்ல ஒருத்தருக்கு காது கேக்காது", "ஒருத்தருக்கு காது சுத்தமா கேக்காது"]
+diabetic = ["அப்பாக்கு சுகர், இன்சுலின் தீர போகுது", "அப்பா சுகர் பேஷன்ட், இன்சுலின் கொஞ்சம் தான் இருக்கு"]
+heart_patient = ["ஒரு ஹார்ட் பேஷன்ட் இருக்கார், மருந்து தீந்து போச்சு", "ஹார்ட் பேஷன்ட் சார், மாத்திரை தீந்துடுச்சு"]
+fever = ["ஒருத்தருக்கு ஜுரம்", "ஒருத்தருக்கு காய்ச்சல், உடம்பு கொதிக்குது"]
+altitude_sick = ["மேல வந்ததுல இருந்து தலைவலி, வாந்தி", "மேல வந்த அப்புறம் ரொம்ப தலைவலி, வாந்தி எடுக்குது"]
+needs_oxygen = ["ஆக்சிஜன் சிலிண்டர் நைட்டுக்குள்ள தீந்துடும்", "ஆக்சிஜன் இன்னைக்கு ராத்திரி வரைக்கும் தான் வரும், சிலிண்டர் தீர போகுது"]
+in_labour = [
+  "பிரசவ வலி வந்துடுச்சு",  # unsure
+  "டெலிவரி pain ஸ்டார்ட் ஆயிடுச்சு"]
+severe_cold = ["அவர் உளறிட்டு இருக்கார், நடுக்கம் நின்னு போச்சு", "என்ன பேசுறார்னு அவருக்கே தெரியல, உடம்பு நடுங்கறது நின்னுடுச்சு"]
+injured = ["ஒருத்தருக்கு ரொம்ப அடி பட்டுடுச்சு, சீரியஸ்", "ஒருத்தருக்கு பலமான காயம்"]
+child_alone = ["இங்க ஒரு குழந்தை தனியா இருக்கு, அம்மா அப்பாவ காணோம்", "ஒரு சின்ன பையன் இங்க இருக்கான், அவன் அம்மா அப்பாவ கண்டுபிடிக்க முடியல"]
+woman_alone = ["நான் தனியா வந்த பொண்ணு, safe ஆன இடம் வேணும்", "தனியா இருக்கற லேடி சார், பாதுகாப்பான இடம் வேணும்"]
+
+[native.item]
+meals = ["சாப்பாடு இல்ல", "காலைல இருந்து ஒண்ணும் சாப்பிடல", "ரொம்ப பசிக்குது, சாப்பிட எதுவும் இல்ல"]
+water = ["குடிக்க தண்ணி இல்ல", "தண்ணி வேணும்"]
+blankets = ["பிளாங்கெட் வேணும்", "போர்த்திக்க ஒண்ணும் இல்ல", "போர்வை கிடைக்குமா சார்"]
+heated_shelter = ["தங்க இடம் வேணும்", "நைட் தூங்க இடம் இல்ல", "இன்னைக்கு ராத்திரி எங்க தங்கறது, இடம் குடுங்க"]
+hot_drinks = ["சூடா டீ கிடைக்குமா", "குடிக்க ஏதாவது சூடா குடுங்க"]
+dry_rations = ["அரிசி மாவு தீர போகுது", "வீட்ல அரிசி, கோதுமை மாவு கொஞ்சம் தான் இருக்கு"]
+baby_food = ["குழந்தைக்கு பால் தீந்து போச்சு", "பேபி milk தீந்துடுச்சு சார்"]
+nappies = ["டயப்பர் வேணும்", "பேபிக்கு டயப்பர் தீந்து போச்சு, வேணும்"]
+sanitary_pads = ["பேட்ஸ் வேணும்", "சானிட்டரி நாப்கின் வேணும் ப்ளீஸ்"]
+sleeping_bags = ["ஸ்லீப்பிங் பேக் வேணும்", "sleeping bag கிடைக்குமா"]
+winter_clothing = ["டிரஸ் எல்லாம் நனைஞ்சு போச்சு, ஜாக்கெட் சாக்ஸ் வேணும்", "துணி எல்லாம் ஈரம், ஜாக்கெட்டும் சாக்ஸும் குடுங்க"]
+firewood = ["விறகு, நிலக்கரி எல்லாம் தீந்து போச்சு", "எரிக்க விறகு இல்ல, கரியும் இல்ல"]
+diesel = ["டீசல் வேணும்", "கொஞ்சம் டீசல் கிடைக்குமா"]
+medicine = ["மருந்து வேணும்", "மாத்திரை வேணும் சார் ப்ளீஸ்"]
+oxygen = ["ஆக்சிஜன் சிலிண்டர் வேணும்", "ஆக்சிஜன் சிலிண்டர் உடனே வேணும் சார்"]
+medical_check = ["டாக்டர் கிட்ட காட்டணும்", "டாக்டர் வந்து பாக்கணும்"]
+ambulance = ["ஆம்புலன்ஸ் வேணும்", "உடனே ஆம்புலன்ஸ் அனுப்புங்க"]
+rescue = ["ரெஸ்க்யூ டீம் அனுப்புங்க", "எங்கள வந்து காப்பாத்துங்க, ரெஸ்க்யூ வேணும்"]
+transport_4x4 = ["கீழ போக 4x4 வேணும்", "4x4 வண்டி அனுப்புங்க, கீழ போகணும்"]
+tow_or_mechanic = ["காரை வெளிய இழுக்க யாராவது வேணும்", "வண்டி சிக்கிடுச்சு, இழுத்து எடுக்க ஆள் வேணும்"]
+snow_chains = ["டயருக்கு செயின் வேணும்", "ஸ்னோ செயின் வேணும் டயருக்கு"]
+power = ["போன் சார்ஜ் பண்ணணும்", "மொபைல் சார்ஜ் பண்ண இடம் இருக்கா"]
+toilet = ["இங்க டாய்லெட் இல்ல", "பாத்ரூம் போக வசதி இல்ல இங்க"]
+fodder = ["ஆடு மாடுக்கு தீனி இல்ல", "கால்நடைக்கு தீவனம் தீந்து போச்சு"]
+coordinator_visit = ["யாராவது அனுப்புங்க ப்ளீஸ்", "தயவு செஞ்சு யாரையாவது அனுப்புங்க"]
+
+[native.spelling]
+"வேணும்" = ["வேனும்", "வேண்டும்"]
+"இல்ல" = ["இல்லை", "இல்லே"]
+"ரொம்ப" = ["ரெம்ப", "ரொம்ம்ப"]
+"தண்ணி" = ["தன்னி"]
+"இருக்கோம்" = ["இருக்கோ", "இருகோம்"]
+
+[native.place_names]
+kangan = "கங்கன்"
+cherwan = "சேர்வான்"  # unsure
+mamar = "மமர்"  # unsure
+hariganiwan = "ஹரிகனிவான்"  # unsure
+gund = "குண்ட்"  # unsure
+kullan = "குல்லன்"  # unsure
+gagangir = "ககன்கிர்"  # unsure
+sonamarg_tunnel = "சோனமார்க் டனல்"
+hung = "ஹங்"  # unsure
+sonamarg = "சோனமார்க்"
+nilgrar = "நீல்கிரார்"  # unsure
+baltal = "பால்டால்"
+zojila = "சோஜிலா"
+gund_gagangir_road = "குண்ட்-ககன்கிர் ரோடு"  # unsure
+kangan_gund_road = "கங்கன்-குண்ட் ரோடு"  # unsure
+sonamarg_meadow = "சோனமார்க் மேல"

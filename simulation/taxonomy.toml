@@ -1,0 +1,231 @@
+# Raahat taxonomy, draft 2. Shared names for the simulator, intake, engine and discovery.
+#   places.toml  = the real corridor        scenes.toml = specific situations built from these names
+#
+# weight   = how common, relative to others in the same list. Guesses unless src says otherwise.
+# src      = news | paper | measured        (nothing written = our assumption)
+# en/hg/hi = how people say it in English, Hinglish, Hindi. Please correct anything unnatural.
+
+# ------------------------------------------------------------------ 1. incidents
+[incident]
+heavy_snow       = { weight = 30, src = "news", on = ["wild", "road", "village", "town", "pass"] }
+blizzard         = { weight = 8,  src = "news", on = ["pass", "road"] }
+black_ice        = { weight = 10, src = "news", on = ["road", "pass"] }
+avalanche_road   = { weight = 7,  src = "news", on = ["road", "pass"] }
+avalanche_camp   = { weight = 2,  src = "news", on = ["village", "pass"] }
+landslide        = { weight = 4,  src = "news", on = ["road"] }
+traffic_jam      = { weight = 12, src = "news", on = ["road", "tunnel", "pass"] }
+tunnel_shut      = { weight = 4,  on = ["tunnel"] }
+one_way_hold     = { weight = 6,  src = "news", on = ["road", "town"] }
+vehicle_crash    = { weight = 3,  src = "news", on = ["road", "pass"] }
+village_cut_off  = { weight = 6,  src = "news", on = ["village"] }
+cold_wave        = { src = "news", weight = 8,  on = ["road", "village", "town"] }
+power_cut        = { src = "news", weight = 8,  on = ["village", "town"] }
+water_frozen     = { src = "news", weight = 4,  on = ["village", "town"] }
+roof_collapse    = { src = "news", weight = 1,  on = ["village"] }
+event_crowd      = { src = "news", weight = 3,  on = ["town"] }          # festival or New Year, hotels full
+
+# ------------------------------------------------------------------ 2. vulnerability
+# share = chance one person has it, where it can occur. emergency = 112/108 now, never queued.
+[vulnerability]
+newborn          = { share = 0.002, src = "news", needs = ["baby_food", "nappies"], en = ["a newborn baby is with us"], hg = ["navjaat bachha hai"], hi = ["नवजात बच्चा साथ है"] }
+infant           = { share = 0.02, needs = ["baby_food", "nappies"], en = ["there is a baby with us"], hg = ["chhota bachha hai saath mein"], hi = ["साथ में छोटा बच्चा है"] }
+child            = { share = 0.18, src = "news", needs = [], en = ["children are with us"], hg = ["bachhe bhi hain"], hi = ["बच्चे भी साथ हैं"] }
+elderly          = { src = "news", share = 0.08, needs = [], en = ["elderly people with us"], hg = ["buzurg bhi hain"], hi = ["बुज़ुर्ग भी साथ हैं"] }
+pregnant         = { src = "news", share = 0.01, needs = [], en = ["one woman is pregnant"], hg = ["ek aurat pregnant hai"], hi = ["एक महिला गर्भवती है"] }
+wheelchair       = { share = 0.005, needs = ["transport_4x4"], en = ["one person uses a wheelchair"], hg = ["ek aadmi wheelchair pe hai"], hi = ["एक व्यक्ति व्हीलचेयर पर है"] }
+cannot_walk_far  = { src = "news", share = 0.03, needs = ["transport_4x4"], en = ["my mother cannot walk far"], hg = ["mummy zyada chal nahi sakti"], hi = ["माँ ज़्यादा चल नहीं सकतीं"] }
+deaf    = { share = 0.005, needs = [], en = ["one of us cannot hear"], hg = ["ek bande ko sunai nahi deta"], hi = ["एक व्यक्ति को सुनाई नहीं देता"] }
+diabetic         = { share = 0.04, needs = ["medicine"], en = ["father is diabetic, insulin is finishing"], hg = ["papa ko sugar hai, insulin khatam ho raha"], hi = ["पिताजी को शुगर है, इंसुलिन खत्म हो रही है"] }
+heart_patient    = { src = "news", share = 0.02, needs = ["medicine"], en = ["one heart patient, medicine is over"], hg = ["ek heart patient hai, dawai khatam"], hi = ["एक दिल के मरीज़ हैं, दवाई खत्म है"] }
+fever            = { share = 0.03, src = "news", needs = ["medicine"], en = ["one person has fever"], hg = ["ek ko bukhar hai"], hi = ["एक को बुखार है"] }
+altitude_sick    = { src = "news", share = 0.02, needs = ["medical_check"], en = ["bad headache and vomiting since we came up"], hg = ["upar aane ke baad se sar dard aur ulti"], hi = ["ऊपर आने के बाद से सिर दर्द और उल्टी है"] }
+needs_oxygen     = { share = 0.002, src = "news", emergency = true, needs = ["oxygen"], en = ["oxygen cylinder will run out tonight"], hg = ["oxygen cylinder raat tak khatam ho jayega"], hi = ["ऑक्सीजन सिलेंडर रात तक खत्म हो जाएगा"] }
+in_labour        = { src = "news", share = 0.0005, emergency = true, needs = ["ambulance"], en = ["labour pain has started"], hg = ["delivery ka dard shuru ho gaya"], hi = ["प्रसव पीड़ा शुरू हो गई है"] }
+severe_cold      = { src = "news", share = 0.005, emergency = true, needs = ["ambulance"], en = ["he is confused and has stopped shivering"], hg = ["wo behki baatein kar raha hai, kaanpna band ho gaya"], hi = ["वो बहकी बातें कर रहा है, काँपना बंद हो गया"] }
+injured          = { share = 0.005, src = "news", emergency = true, needs = ["ambulance"], en = ["one person is badly hurt"], hg = ["ek bande ko bahut chot lagi hai"], hi = ["एक व्यक्ति को गंभीर चोट लगी है"] }
+child_alone      = { share = 0.001, needs = ["coordinator_visit"], en = ["a child here cannot find the parents"], hg = ["ek bachha akela hai, maa baap nahi mil rahe"], hi = ["एक बच्चा अकेला है, माता-पिता नहीं मिल रहे"] }
+woman_alone      = { share = 0.02, needs = ["coordinator_visit"], en = ["I am a woman travelling alone, need a safe place"], hg = ["main akeli ladki hoon, safe jagah chahiye"], hi = ["मैं अकेली महिला हूँ, सुरक्षित जगह चाहिए"] }
+
+# which of these can occur in which groups
+[who]
+family = ["newborn", "infant", "child", "elderly", "pregnant", "wheelchair", "cannot_walk_far", "deaf", "diabetic", "heart_patient", "fever", "altitude_sick", "needs_oxygen", "in_labour", "severe_cold", "injured", "child_alone", "unconscious", "breathless", "frostbite", "dialysis", "blind", "minor_injury", "wet_clothes", "member_missing"]
+adults = ["diabetic", "heart_patient", "fever", "altitude_sick", "severe_cold", "injured", "deaf", "unconscious", "breathless", "frostbite", "blind", "minor_injury", "wet_clothes", "member_missing"]
+school = ["child", "fever", "altitude_sick", "severe_cold", "injured", "child_alone", "unconscious", "breathless", "frostbite", "minor_injury", "wet_clothes", "member_missing"]
+mixed  = ["infant", "child", "elderly", "pregnant", "cannot_walk_far", "diabetic", "heart_patient", "fever", "severe_cold", "injured", "woman_alone", "unconscious", "breathless", "frostbite", "dialysis", "blind", "minor_injury", "wet_clothes", "member_missing"]
+
+# ------------------------------------------------------------------ 3. people
+# size = [smallest, typical, largest]. stays = chance they refuse to leave (vehicle, home, animals).
+[people]
+truck_crew       = { weight = 14, src = "news", size = [1, 2, 3], who = "adults", stays = 0.4, on = ["road", "pass", "town", "tunnel"] }
+truck_convoy     = { weight = 6, src = "news", size = [6, 16, 80], who = "adults", stays = 0.4, on = ["road", "pass", "town"] }
+fuel_tanker_crew = { weight = 2, src = "news", size = [1, 2, 3], who = "adults", stays = 0.7, on = ["road", "pass"] }
+fruit_truck_crew = { src = "news", weight = 3, size = [1, 2, 3], who = "adults", stays = 0.6, on = ["road"] }
+taxi_driver      = { src = "news", weight = 3, size = [1, 1, 2], who = "adults", stays = 0.4, on = ["road", "town", "pass"] }
+shared_taxi      = { src = "news", weight = 9, size = [4, 8, 15], who = "mixed", stays = 0.05, on = ["village", "road", "pass", "tunnel"] }
+public_bus       = { weight = 4, src = "news", size = [15, 35, 55], who = "mixed", stays = 0.05, on = ["road", "tunnel", "pass"] }
+tour_bus         = { weight = 4, src = "news", size = [12, 28, 45], who = "family", stays = 0.05, on = ["village", "road", "town", "tunnel"] }
+tourist_family   = { weight = 16, src = "news", size = [2, 5, 12], who = "family", stays = 0.05, on = ["road", "town", "pass", "tunnel"] }
+tourist_couple   = { src = "news", weight = 6, size = [2, 2, 2], who = "adults", stays = 0.05, on = ["road", "town", "pass", "tunnel"] }
+tourist_friends  = { src = "news", weight = 8, size = [3, 5, 12], who = "adults", stays = 0.05, on = ["road", "town", "pass", "tunnel"] }
+solo_traveller   = { weight = 2, size = [1, 1, 1], who = "mixed", stays = 0.05, on = ["road", "town"] }
+foreign_tourists = { src = "news", weight = 1, size = [1, 2, 10], who = "adults", stays = 0.05, on = ["village", "road", "town"] }
+bikers           = { src = "news", weight = 1, size = [1, 4, 12], who = "adults", stays = 0.1, on = ["road", "pass"] }
+skiers_trekkers  = { src = "news", weight = 2, size = [2, 5, 14], who = "adults", stays = 0.0, on = ["wild", "town"] }
+school_group     = { weight = 1, src = "news", size = [20, 60, 120], who = "school", stays = 0.0, on = ["road", "town", "village"] }
+sports_team      = { weight = 1, src = "news", size = [10, 32, 60], who = "school", stays = 0.0, on = ["road", "town"] }
+wedding_party    = { src = "news", weight = 1, size = [10, 40, 120], who = "family", stays = 0.0, on = ["road", "village"] }
+patient_travel   = { weight = 2, src = "news", size = [2, 3, 6], who = "family", stays = 0.0, on = ["road", "village"] }
+commuters        = { weight = 4, src = "news", size = [1, 3, 8], who = "mixed", stays = 0.05, on = ["road", "tunnel"] }
+local_household  = { weight = 10, src = "news", size = [2, 7, 16], who = "family", stays = 0.6, on = ["village", "town"] }
+elderly_couple   = { weight = 2, size = [1, 2, 3], who = "family", stays = 0.7, on = ["village"] }
+road_workers     = { weight = 2, src = "news", size = [5, 20, 60], who = "adults", stays = 0.1, on = ["pass", "road", "village"] }
+tunnel_workers   = { src = "news", weight = 1, size = [10, 40, 200], who = "adults", stays = 0.1, on = ["tunnel", "village"] }
+migrant_labour   = { src = "news", weight = 2, size = [3, 10, 40], who = "adults", stays = 0.1, on = ["village", "town"] }
+hotel_staff      = { weight = 1, size = [2, 6, 20], who = "adults", stays = 0.6, on = ["town"] }
+pony_handlers    = { weight = 1, size = [1, 4, 15], who = "adults", stays = 0.6, on = ["town"] }
+herders          = { src = "news", weight = 1, size = [2, 7, 30], who = "family", stays = 0.8, on = ["village", "wild"] }
+walkers          = { weight = 1, src = "news", size = [1, 4, 10], who = "adults", stays = 0.0, on = ["road", "pass", "wild"] }
+
+# ------------------------------------------------------------------ 4. situations
+# exposure = the name the engine uses. becomes = what it turns into, and after how many hours.
+[situation]
+walking_in_snow  = { weight = 2, src = "news", on = ["road", "pass", "wild"], exposure = "outdoors", needs = ["transport_4x4", "heated_shelter", "winter_clothing", "hot_drinks"], en = ["we left the car and are walking in the snow"], hg = ["gaadi chhod ke baraf mein chal rahe hain"], hi = ["गाड़ी छोड़कर बर्फ में पैदल चल रहे हैं"] }
+outside_vehicle  = { src = "news", weight = 4, on = ["village", "road", "pass"], exposure = "outdoors", needs = ["heated_shelter", "blankets", "hot_drinks", "meals"], en = ["standing outside in the snow, car is locked in"], hg = ["bahar baraf mein khade hain"], hi = ["बाहर बर्फ में खड़े हैं"] }
+in_tent          = { src = "similar", weight = 1, on = ["wild", "village"], exposure = "outdoors", needs = ["blankets", "sleeping_bags", "meals", "heated_shelter"], en = ["we are in a tent and it is sagging with snow"], hg = ["tent mein hain, baraf se dab raha hai"], hi = ["टेंट में हैं, बर्फ से दब रहा है"] }
+cold_vehicle     = { weight = 22, src = "news", on = ["road", "pass", "town", "tunnel"], exposure = "vehicle_no_heat", needs = ["blankets", "hot_drinks", "meals", "water", "heated_shelter"], en = ["sitting in the car, heater not working", "our vehicle has died and it is freezing"], hg = ["gaadi mein baithe hain, heater band hai", "gaadi band pad gayi, bahut thand hai"], hi = ["गाड़ी में बैठे हैं, हीटर बंद है", "गाड़ी बंद हो गई है, बहुत ठंड है"] }
+out_of_fuel      = { src = "news", weight = 8, on = ["road", "pass", "town"], exposure = "vehicle_no_heat", needs = ["diesel", "blankets", "meals", "water"], en = ["diesel is finished so no heater now"], hg = ["diesel khatam, heater bhi band"], hi = ["डीज़ल खत्म, हीटर भी बंद"] }
+warm_vehicle     = { weight = 12, src = "news", on = ["road", "pass", "town", "tunnel"], exposure = "vehicle_heated", becomes = { to = "out_of_fuel", hours = [4, 10, 20] }, needs = ["meals", "water", "diesel"], en = ["we are in the car, heater still on", "in the vehicle, a little fuel left"], hg = ["gaadi mein hain, heater chal raha hai abhi", "gaadi mein hain, thoda diesel bacha hai"], hi = ["गाड़ी में हैं, हीटर अभी चल रहा है", "गाड़ी में हैं, थोड़ा डीज़ल बचा है"] }
+snowed_in_vehicle = { src = "news", weight = 3, on = ["road", "pass"], exposure = "vehicle_no_heat", emergency = true, needs = ["rescue"], en = ["snow is up to the windows, engine running, we feel sleepy"], hg = ["baraf sheeshe tak aa gayi, engine on hai, neend aa rahi hai"], hi = ["बर्फ शीशे तक आ गई, इंजन चालू है, नींद आ रही है"] }
+stuck_in_tunnel  = { weight = 4, src = "news", on = ["tunnel"], exposure = "vehicle_heated", needs = ["water", "meals", "toilet"], en = ["stuck inside the tunnel, lot of smoke, no toilet"], hg = ["tunnel ke andar fase hain, dhuaan bahut hai, toilet nahi"], hi = ["सुरंग के अंदर फंसे हैं, धुआँ बहुत है, शौचालय नहीं है"] }
+sliding_vehicle  = { weight = 2, src = "news", on = ["road", "pass"], exposure = "outdoors", emergency = true, needs = ["rescue"], en = ["our car slid off the road and is hanging"], hg = ["gaadi phisal ke khai ki taraf latki hai"], hi = ["गाड़ी फिसलकर खाई की तरफ लटकी है"] }
+under_avalanche  = { weight = 1, src = "news", on = ["road", "pass", "village", "wild"], exposure = "outdoors", emergency = true, needs = ["rescue"], en = ["avalanche has come, people are buried"], hg = ["avalanche aa gaya, log dab gaye hain"], hi = ["हिमस्खलन आ गया, लोग दब गए हैं"] }
+cold_room        = { src = "news", weight = 10, on = ["village", "town"], exposure = "unheated_room", needs = ["blankets", "meals", "firewood", "water"], en = ["got a room but there is no heating", "the room is freezing"], hg = ["kamra mila hai par heater nahi hai", "kamre mein bahut thand hai"], hi = ["कमरा मिला है पर हीटर नहीं है", "कमरे में बहुत ठंड है"] }
+crowded_hall     = { weight = 5, src = "news", on = ["village", "town"], exposure = "unheated_room", needs = ["blankets", "meals", "water", "toilet"], en = ["many people in one hall, sleeping on the floor"], hg = ["ek hall mein bahut log hain, zameen pe so rahe"], hi = ["एक हॉल में बहुत लोग हैं, ज़मीन पर सो रहे हैं"] }
+turned_away      = { weight = 4, src = "news", on = ["town", "road", "village"], exposure = "outdoors", needs = ["heated_shelter", "hot_drinks"], en = ["every hotel is full, nowhere to go"], hg = ["saare hotel full hain, kahan jayein"], hi = ["सारे होटल भरे हैं, कहाँ जाएँ"] }
+power_cut_home   = { src = "news", weight = 5, on = ["village", "town"], exposure = "unheated_room", needs = ["firewood", "blankets", "power"], en = ["no electricity since last night, house is cold"], hg = ["kal raat se light nahi hai, ghar thanda pad gaya"], hi = ["कल रात से बिजली नहीं है, घर ठंडा पड़ गया"] }
+frozen_pipes     = { src = "news", weight = 3, on = ["village", "town"], exposure = "heated_indoor", needs = ["water"], en = ["pipes are frozen, no water for two days"], hg = ["nal jam gaye, do din se paani nahi"], hi = ["नल जम गए हैं, दो दिन से पानी नहीं है"] }
+home_cut_off     = { weight = 4, src = "news", on = ["village"], exposure = "heated_indoor", needs = ["dry_rations", "medicine", "firewood"], en = ["road to our village is closed, rations are finishing"], hg = ["gaon ka rasta band hai, rashan khatam ho raha"], hi = ["गाँव का रास्ता बंद है, राशन खत्म हो रहा है"] }
+warm_room        = { weight = 8, on = ["village", "town"], exposure = "heated_indoor", needs = ["meals", "water"], en = ["we are in a hotel, the room is warm"], hg = ["hotel mein hain, kamra garam hai"], hi = ["होटल में हैं, कमरा गर्म है"] }
+asking_for_other = { weight = 3, src = "news", on = ["road", "pass", "village", "town"], exposure = "vehicle_no_heat", needs = ["coordinator_visit"], en = ["my brother is stuck there, his phone is off"], hg = ["mera bhai wahan fasa hai, phone band aa raha hai"], hi = ["मेरा भाई वहाँ फंसा है, फ़ोन बंद आ रहा है"] }
+
+# ------------------------------------------------------------------ 5. items
+# engine = true: matched by the engine. Otherwise the coordinator handles it.
+# kind: used_up | kept | place | trip.  hours = stays usable (0 = no limit)
+# discovery = the name in Ashmit's provider search, where there is one
+[item]
+meals            = { src = "news", engine = true, kind = "used_up", unit = "meal", per_person = 1, hours = 4, discovery = "meals", en = ["no food", "have not eaten since morning"], hg = ["khana nahi hai", "subah se kuch nahi khaya"], hi = ["खाना नहीं है", "सुबह से कुछ नहीं खाया"] }
+water            = { src = "news", engine = true, kind = "used_up", unit = "litre", per_person = 3, hours = 0, discovery = "water", en = ["drinking water is finished", "need water"], hg = ["peene ka paani khatam", "paani chahiye"], hi = ["पीने का पानी खत्म हो गया", "पानी चाहिए"] }
+blankets         = { src = "news", engine = true, kind = "kept", unit = "piece", per_person = 1, hours = 0, discovery = "blankets", en = ["need blankets", "nothing to cover ourselves with"], hg = ["kambal chahiye", "odhne ko kuch nahi hai"], hi = ["कंबल चाहिए", "ओढ़ने को कुछ नहीं है"] }
+heated_shelter   = { src = "news", engine = true, kind = "place", unit = "person", per_person = 1, hours = 0, whole_group = true, discovery = "heated_shelter", en = ["need a place to stay", "nowhere to sleep tonight"], hg = ["rukne ki jagah chahiye", "raat kahan rukein"], hi = ["रुकने की जगह चाहिए", "रात को रुकने की जगह नहीं मिल रही"] }
+hot_drinks       = { src = "news", engine = false, kind = "used_up", unit = "cup", per_person = 2, hours = 2, en = ["something hot to drink please"], hg = ["kuch garam peene ko mil jaye, chai"], hi = ["कुछ गर्म पीने को मिल जाए, चाय"] }
+dry_rations      = { src = "news", engine = false, kind = "used_up", unit = "person-day", per_person = 1, hours = 0, en = ["rice and flour are finishing"], hg = ["chawal aata khatam ho raha"], hi = ["चावल आटा खत्म हो रहा है"] }
+baby_food        = { engine = false, kind = "used_up", unit = "feed", per_person = 6, hours = 0, en = ["baby milk is finished"], hg = ["bachhe ka doodh khatam"], hi = ["बच्चे का दूध खत्म हो गया"] }
+nappies          = { engine = false, kind = "used_up", unit = "piece", per_person = 6, hours = 0, en = ["need diapers"], hg = ["diaper chahiye"], hi = ["डायपर चाहिए"] }
+sanitary_pads    = { engine = false, kind = "used_up", unit = "pack", per_person = 1, hours = 0, en = ["need sanitary pads"], hg = ["pads chahiye"], hi = ["सैनिटरी पैड चाहिए"] }
+sleeping_bags    = { src = "news", engine = false, kind = "kept", unit = "piece", per_person = 1, hours = 0, en = ["need sleeping bags"], hg = ["sleeping bag chahiye"], hi = ["स्लीपिंग बैग चाहिए"] }
+winter_clothing  = { src = "news", engine = false, kind = "kept", unit = "set", per_person = 1, hours = 0, discovery = "winter_clothing", en = ["clothes are wet, need jackets and socks"], hg = ["kapde geele hain, jacket aur mauze chahiye"], hi = ["कपड़े गीले हैं, जैकेट और मोज़े चाहिए"] }
+firewood         = { src = "news", engine = false, kind = "used_up", unit = "bundle", per_person = 1, hours = 0, en = ["wood and coal are finished"], hg = ["lakdi koyla khatam"], hi = ["लकड़ी कोयला खत्म"] }
+diesel           = { src = "news", engine = false, kind = "used_up", unit = "litre", per_person = 3, hours = 0, en = ["need diesel"], hg = ["diesel chahiye"], hi = ["डीज़ल चाहिए"] }
+medicine         = { src = "news", engine = false, kind = "used_up", unit = "request", per_person = 1, hours = 0, discovery = "medical_supplies", en = ["need medicine"], hg = ["dawai chahiye"], hi = ["दवाई चाहिए"] }
+oxygen           = { src = "news", engine = false, kind = "trip", unit = "cylinder", per_person = 1, hours = 0, emergency = true, en = ["need an oxygen cylinder"], hg = ["oxygen cylinder chahiye"], hi = ["ऑक्सीजन सिलेंडर चाहिए"] }
+medical_check    = { src = "similar", engine = false, kind = "trip", unit = "visit", per_person = 1, hours = 0, en = ["need a doctor to look at someone"], hg = ["doctor ko dikhana hai"], hi = ["डॉक्टर को दिखाना है"] }
+ambulance        = { src = "news", engine = false, kind = "trip", unit = "trip", per_person = 1, hours = 0, emergency = true, discovery = "ambulances", en = ["need an ambulance"], hg = ["ambulance chahiye"], hi = ["एम्बुलेंस चाहिए"] }
+rescue           = { src = "news", engine = false, kind = "trip", unit = "team", per_person = 1, hours = 0, emergency = true, en = ["please send rescue"], hg = ["rescue team bhejo"], hi = ["बचाव दल भेजिए"] }
+transport_4x4    = { src = "news", engine = false, kind = "trip", unit = "seat", per_person = 1, hours = 0, en = ["need a 4x4 to take us down"], hg = ["neeche jaane ke liye 4x4 chahiye"], hi = ["नीचे जाने के लिए 4x4 चाहिए"] }
+tow_or_mechanic  = { src = "news", engine = false, kind = "trip", unit = "visit", per_person = 1, hours = 0, en = ["need someone to pull the car out"], hg = ["gaadi nikalne ke liye koi chahiye"], hi = ["गाड़ी निकालने के लिए कोई चाहिए"] }
+snow_chains      = { src = "news", engine = false, kind = "kept", unit = "pair", per_person = 1, hours = 0, en = ["need snow chains"], hg = ["tyre ki chain chahiye"], hi = ["टायर की चेन चाहिए"] }
+power            = { src = "news", engine = false, kind = "place", unit = "person", per_person = 1, hours = 0, en = ["need to charge phones"], hg = ["phone charge karna hai"], hi = ["फ़ोन चार्ज करना है"] }
+toilet           = { engine = false, kind = "place", unit = "person", per_person = 1, hours = 0, src = "news", en = ["no toilet here"], hg = ["yahan toilet nahi hai"], hi = ["यहाँ शौचालय नहीं है"] }
+fodder           = { src = "news", engine = false, kind = "used_up", unit = "animal-day", per_person = 4, hours = 0, en = ["no feed left for the animals"], hg = ["jaanwaron ka chaara khatam"], hi = ["जानवरों का चारा खत्म"] }
+coordinator_visit = { engine = false, kind = "trip", unit = "visit", per_person = 1, hours = 0, en = ["please send someone"], hg = ["kisi ko bhejo please"], hi = ["किसी को भेजिए"] }
+
+# ------------------------------------------------------------------ 6. givers
+# gives.<item> = [smallest, typical, largest]. fails = chance the offer falls through (low, base, high)
+[giver]
+roadside_dhaba   = { weight = 14, src = "news", on = ["road", "village", "town"], fails = [0.02, 0.10, 0.40], gives = { meals = [5, 20, 60], hot_drinks = [10, 50, 150], water = [5, 20, 60], heated_shelter = [2, 6, 50] } }
+budget_hotel     = { weight = 12, src = "news", on = ["village", "town"], fails = [0.02, 0.10, 0.40], gives = { water = [10, 40, 120], heated_shelter = [2, 10, 40], meals = [10, 25, 60], blankets = [2, 8, 20] } }
+large_hotel      = { weight = 4, src = "news", on = ["town"], fails = [0.01, 0.05, 0.20], gives = { water = [30, 100, 400], heated_shelter = [6, 30, 120], meals = [30, 80, 250], blankets = [5, 20, 60], power = [10, 40, 100], toilet = [10, 40, 100] } }
+homestay         = { src = "news", weight = 6, on = ["village", "town"], fails = [0.02, 0.08, 0.30], gives = { water = [5, 20, 50], heated_shelter = [2, 5, 12], meals = [4, 10, 25] } }
+household        = { weight = 20, src = "news", on = ["village", "town"], fails = [0.02, 0.08, 0.40], gives = { water = [5, 15, 40], heated_shelter = [1, 4, 10], meals = [2, 8, 20], hot_drinks = [4, 12, 30], blankets = [1, 3, 10], firewood = [1, 2, 6] } }
+grocery_shop     = { src = "news", weight = 8, on = ["village", "town"], fails = [0.02, 0.08, 0.30], gives = { water = [10, 40, 200], dry_rations = [5, 20, 100], baby_food = [2, 8, 30], nappies = [5, 20, 60], sanitary_pads = [3, 10, 30] } }
+clothes_shop     = { weight = 4, on = ["village", "town"], fails = [0.02, 0.08, 0.30], gives = { blankets = [2, 10, 40], winter_clothing = [2, 10, 40] } }
+tour_gear_shop   = { weight = 2, on = ["town"], fails = [0.02, 0.10, 0.30], gives = { winter_clothing = [5, 20, 80], sleeping_bags = [2, 8, 30], snow_chains = [1, 4, 15] } }
+chemist          = { weight = 3, on = ["village", "town"], fails = [0.02, 0.08, 0.30], gives = { medicine = [1, 10, 40], sanitary_pads = [3, 10, 30], baby_food = [2, 6, 20] } }
+fuel_pump        = { src = "news", weight = 1, on = ["village", "town"], fails = [0.02, 0.15, 0.40], gives = { diesel = [20, 100, 500], petrol = [20, 100, 500] } }
+mosque_committee = { weight = 6, src = "news", on = ["village", "town"], fails = [0.01, 0.05, 0.20], gives = { water = [30, 100, 300], heated_shelter = [10, 40, 150], meals = [20, 60, 250], hot_drinks = [30, 100, 300], blankets = [5, 20, 60], toilet = [20, 60, 200] } }
+gurdwara         = { weight = 1, src = "news", on = ["town"], fails = [0.01, 0.05, 0.20], gives = { water = [50, 150, 500], special_meals = [20, 60, 200], meals = [50, 150, 500], heated_shelter = [10, 40, 150], blankets = [5, 20, 60] } }
+school           = { weight = 3, on = ["village", "town"], fails = [0.05, 0.15, 0.40], gives = { heated_shelter = [15, 40, 120] } }
+community_hall   = { weight = 3, src = "news", on = ["village", "town"], fails = [0.02, 0.10, 0.30], gives = { water = [20, 60, 200], heated_shelter = [20, 60, 200], blankets = [5, 20, 60] } }
+government_lodge = { weight = 2, src = "news", on = ["village", "town"], fails = [0.02, 0.10, 0.30], gives = { heated_shelter = [4, 12, 30] } }
+local_ngo        = { src = "news", weight = 4, on = ["town"], fails = [0.02, 0.08, 0.30], gives = { water = [50, 200, 800], blankets = [20, 60, 300], meals = [30, 100, 500], winter_clothing = [10, 50, 200], dry_rations = [20, 80, 400] } }
+volunteer_group  = { weight = 4, src = "news", on = ["village", "town"], fails = [0.05, 0.16, 0.41], gives = { meals = [20, 60, 200], water = [20, 60, 200], transport_4x4 = [3, 8, 25], hot_drinks = [20, 60, 200], coordinator_visit = [1, 3, 10] } }
+driver_4x4       = { src = "news", weight = 3, on = ["road", "village", "town"], fails = [0.05, 0.16, 0.41], gives = { transport_4x4 = [2, 5, 8], tow_or_mechanic = [1, 1, 3] } }
+mechanic         = { weight = 2, on = ["village", "town"], fails = [0.05, 0.15, 0.40], gives = { tow_or_mechanic = [1, 2, 6], snow_chains = [1, 3, 10] } }
+health_centre    = { weight = 2, src = "measured", on = ["village", "town"], fails = [0.01, 0.05, 0.20], gives = { medicine = [5, 20, 60], medical_check = [2, 10, 30], ambulance = [1, 1, 3], oxygen = [1, 3, 10] } }
+army_camp        = { weight = 2, src = "news", on = ["road", "village", "town", "pass"], fails = [0.00, 0.02, 0.10], gives = { water = [50, 200, 1000], heated_shelter = [20, 100, 500], meals = [50, 200, 1000], blankets = [20, 80, 400], sleeping_bags = [10, 40, 200], winter_clothing = [10, 40, 200], medical_check = [2, 10, 40], transport_4x4 = [6, 30, 150], rescue = [1, 2, 5] } }
+police_sdrf      = { weight = 2, src = "news", on = ["road", "village", "town", "pass"], fails = [0.00, 0.03, 0.10], gives = { rescue = [1, 2, 6], transport_4x4 = [4, 15, 60], coordinator_visit = [2, 6, 20] } }
+road_agency      = { weight = 1, src = "news", on = ["road", "pass"], fails = [0.01, 0.05, 0.20], gives = { tow_or_mechanic = [1, 4, 12], diesel = [20, 60, 200] } }
+fellow_traveller = { src = "similar", weight = 5, on = ["road", "pass", "tunnel"], fails = [0.05, 0.10, 0.40], gives = { water = [1, 3, 8], meals = [1, 3, 8], blankets = [1, 1, 3] } }
+fodder_seller    = { weight = 1, on = ["village", "town"], fails = [0.02, 0.10, 0.30], gives = { fodder = [10, 40, 150] } }
+
+# ------------------------------------------------------------------ 7. things going wrong
+# rate = [low, base, high]; tests sweep the whole range. No rate = it follows from the simulation.
+[trouble]
+giver_changes_mind   = { hits = "offer", src = "paper", rate = [0.01, 0.08, 0.41] }    # base: food rescue. High: blood donors
+gave_it_elsewhere    = { hits = "offer", rate = [0.01, 0.05, 0.20] }
+offer_expires        = { hits = "offer" }
+offer_smaller        = { hits = "offer", rate = [0.02, 0.10, 0.30] }
+offer_unsuitable     = { hits = "offer", src = "paper", rate = [0.05, 0.15, 0.40] }    # old clothes when meals are needed
+offer_has_condition  = { hits = "offer", rate = [0.02, 0.10, 0.25] }                   # families only, women only, until morning
+offered_twice        = { hits = "offer", rate = [0.02, 0.08, 0.20] }                   # same 20 meals on app and WhatsApp
+short_delivery       = { hits = "delivery", rate = [0.02, 0.10, 0.30] }
+late_delivery        = { src = "similar", hits = "delivery", rate = [0.05, 0.25, 0.60] }
+wrong_drop_point     = { hits = "delivery", rate = [0.01, 0.05, 0.15] }
+no_one_to_carry      = { hits = "delivery", src = "paper", rate = [0.05, 0.16, 0.22] }
+group_already_left   = { hits = "delivery", rate = [0.02, 0.08, 0.20] }
+duplicate_report     = { hits = "request", src = "paper", rate = [0.05, 0.20, 0.50] }  # loose proxy: tweets
+false_report         = { hits = "request", src = "news", rate = [0.002, 0.03, 0.10] }  # two earthquakes in Japan
+count_inflated       = { src = "news", hits = "request", rate = [0.05, 0.15, 0.40] }
+count_too_low        = { hits = "request", src = "news", rate = [0.05, 0.15, 0.40] }   # 800 became over 1,000
+need_cancelled       = { hits = "request", rate = [0.02, 0.10, 0.25] }
+need_changes         = { hits = "request", rate = [0.02, 0.10, 0.25] }                 # meals sorted, now a child has fever
+group_grows          = { hits = "request", rate = [0.02, 0.08, 0.20] }
+group_splits         = { hits = "request", src = "news", rate = [0.02, 0.06, 0.20] }   # women and children moved first
+refuses_help         = { hits = "request", src = "news" }                              # from people.stays
+place_is_vague       = { hits = "request", rate = [0.10, 0.25, 0.50] }                 # "tunnel ke paas"
+signal_lost          = { hits = "area", src = "news", rate = [0.10, 0.30, 0.70] }      # silence, then a backlog
+phone_dies           = { src = "news", hits = "request", rate = [0.05, 0.15, 0.40] }
+road_closes          = { hits = "road", src = "news", rate = [0.10, 0.30, 0.60] }
+road_partly_open     = { hits = "road", src = "news", rate = [0.10, 0.30, 0.60] }      # one-way, 4x4 or chains only
+road_reopens_shuts   = { hits = "road", src = "news", rate = [0.02, 0.10, 0.30] }
+shelter_fills_up     = { hits = "hub", src = "news" }
+shelter_loses_heat   = { hits = "hub", rate = [0.01, 0.05, 0.20] }
+temperature_drops    = { hits = "area", src = "measured" }
+second_avalanche     = { hits = "road", src = "news", rate = [0.00, 0.02, 0.10] }
+coordinator_busy     = { hits = "system", rate = [0.05, 0.20, 0.50] }                  # approvals wait
+event_arrives_twice  = { hits = "system", rate = [0.01, 0.05, 0.20] }
+
+# ------------------------------------------------------------------ 8. messages
+[message]
+language = { hg = 50, en = 25, hi = 25 }
+# how often each flaw appears; tests sweep these too
+flaw = { no_headcount = 0.4, no_place = 0.2, no_item = 0.3, shouting = 0.15 }
+
+[message.words.en]
+open = ["Need help", "Hello, please help us", "Is anyone there?", "Hi"]
+alone = ["I am alone", "just me here"]
+count = ["we are {n} people", "{n} of us are stuck here", "total {n} persons"]
+place = ["near {place}", "a little past {place}", "at {place}"]
+shout = ["URGENT!!!", "PLEASE HURRY!!", "EMERGENCY!!"]
+[message.words.hg]
+open = ["bhai help chahiye", "koi sun raha hai?", "please madad karo", "hello ji"]
+alone = ["main akela hoon", "akele hain yahan"]
+count = ["hum {n} log hain", "{n} log phase hue hain", "total {n} bande hain"]
+place = ["{place} ke paas", "{place} se thoda aage", "{place} mein"]
+shout = ["URGENT!!!", "jaldi karo please!!", "EMERGENCY!!"]
+[message.words.hi]
+open = ["मदद चाहिए", "कृपया मदद कीजिए", "कोई सुन रहा है?", "नमस्ते"]
+alone = ["मैं अकेला हूँ", "यहाँ अकेले हैं"]
+count = ["हम {n} लोग हैं", "{n} लोग फंसे हुए हैं", "कुल {n} लोग हैं"]
+place = ["{place} के पास", "{place} से थोड़ा आगे", "{place} में"]
+shout = ["बहुत ज़रूरी!!!", "जल्दी कीजिए!!", "इमरजेंसी!!"]
