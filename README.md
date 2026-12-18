@@ -11,6 +11,12 @@ Open [Raahat](http://127.0.0.1:4188/#home) in one browser profile and [the coord
 
 The startup script builds the PWA and runs Vite Preview on loopback port 4188, FastAPI on loopback port 8765 and DynamoDB Local on port 8766. Keep Windows Firewall enabled and decline inbound network permissions. DynamoDB Local has no authentication and may listen on all interfaces. Use a trusted, isolated laptop with no sensitive information. Do not expose these ports to the internet.
 
+### Live supplier search
+
+The default launcher uses the public directory only. For optional live searches, sign in with `aws login --profile raahat --remote`, then run `node start.mjs --live`. The backend uses the raahat profile in Mumbai. An expired session or unavailable API leaves directory results available with a warning. Run `python setup.py` once if upgrading a machine without the Boto3 CRT extra.
+
+Only an authenticated coordinator pressing **Find suppliers** triggers a lookup in the app. Each resource search can issue up to three billable SearchNearby requests and one route matrix with up to ten destinations. No automatic retries. Verify commitments independently before recording pledges.
+
 ### Rehearsal
 
 1. Submit a routine request in the public browser. The request stays in IndexedDB until the service acknowledges it. Reopen the app to resume retries.
@@ -36,7 +42,7 @@ python infra/prepare.py
 
 FastAPI serializes a versioned session into one conditional DynamoDB item. This keeps writes atomic for small sessions. The API refuses writes above 390 KB. Before field use, partition the data, introduce retention and abuse controls, review access and audit requirements, and test independent network failures.
 
-The local directory contains links to public listings. Distances are straight-line estimates from the hub area. Amazon Location Places and Routes are enabled only in the cloud configuration. The AWS package uses a private S3 origin, CloudFront, API Gateway JWT authorisation, Cognito, Lambda, DynamoDB, CloudWatch and IAM. The template does not upload the frontend or create accounts. No cloud services are needed to run locally.
+The local directory contains links to public listings. Distances are straight-line estimates from the hub area. Amazon Location Places and Routes are enabled in the cloud configuration and in optional local live mode. The AWS package uses a private S3 origin, CloudFront, API Gateway JWT authorisation, Cognito, Lambda, DynamoDB, CloudWatch and IAM. The template does not upload the frontend or create accounts. No cloud services are needed to run locally.
 
 Before any authorised deployment, verify the account and available services, choose Mumbai, configure an actual-cost budget excluding credits, and review the template and IAM policy. Use an AWS CLI temporary profile, never frontend credentials. Set a unique domainPrefix and the HTTPS appUrl with trailing slash for Cognito. After provisioning, build with VITE_SHARED=1 and the Cognito outputs described in [infra](infra/README.md). Upload only web/dist to the private bucket. Keep the local session file off AWS.
 

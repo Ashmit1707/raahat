@@ -22,6 +22,8 @@ function launch(program,args,cwd,extra={}) {
   child.on('exit',code=>stop(code??1))
 }
 const py = resolve('discovery/.venv/Scripts/python.exe')
+const live = process.argv.includes('--live')
+if (live) console.log('Amazon Location enabled. Each supplier search may incur AWS charges.')
 const java = execFileSync(py,['-c','import jdk4py; print(jdk4py.JAVA)'],{encoding:'utf8'}).trim()+'.exe'
 const dir = join(process.env.LOCALAPPDATA,'Raahat','db')
 const jar = join(dir,'DynamoDBLocal.jar')
@@ -33,7 +35,8 @@ const vite = resolve('web/node_modules/vite/bin/vite.js')
 if (!process.argv.includes('--skip-build')) execFileSync(process.execPath,[vite,'build'],{cwd:'web',env:{...process.env,...env},stdio:'inherit'})
 launch(java,['-Djava.library.path='+join(dir,'DynamoDBLocal_lib'),'-jar',jar,'-sharedDb','-disableTelemetry','-port','8766','-dbPath',dir,'-cors','http://127.0.0.1:8765'],dir)
 launch(py,['-m','uvicorn','service:app','--host','127.0.0.1','--port','8765'],'discovery',{
-  RELIEF_SECRET, RAAHAT_MODE:'directory', RAAHAT_DIRECTORY:resolve('discovery/providers.json'),AWS_LAMBDA_FUNCTION_NAME:'',
+  RELIEF_SECRET, RAAHAT_MODE:live?'live':'directory', RAAHAT_DIRECTORY:resolve('discovery/providers.json'),AWS_LAMBDA_FUNCTION_NAME:'',
+  ...(live ? {RAAHAT_LOCATION_PROFILE:'raahat', AWS_REGION:'ap-south-1'} : {}),
 })
 for(let i=0;i<45;i++){
   await new Promise(r=>setTimeout(r,1000))

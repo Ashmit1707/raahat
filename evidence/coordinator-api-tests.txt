@@ -1,0 +1,17 @@
+============================= test session starts =============================
+collecting ... collected 12 items
+
+discovery/test_discovery.py::test_corridor PASSED                        [  8%]
+discovery/test_discovery.py::test_invalid[invalid0] PASSED               [ 16%]
+discovery/test_discovery.py::test_invalid[invalid1] PASSED               [ 25%]
+discovery/test_discovery.py::test_invalid[invalid2] PASSED               [ 33%]
+discovery/test_discovery.py::test_remote_area PASSED                     [ 41%]
+discovery/test_discovery.py::test_aws PASSED                             [ 50%]
+discovery/test_service.py::test_private_routes PASSED                    [ 58%]
+discovery/test_service.py::test_status_privacy_and_retry PASSED          [ 66%]
+discovery/test_service.py::test_unsafe_or_invalid_request PASSED         [ 75%]
+discovery/test_service.py::test_pledge_and_plan PASSED                   [ 83%]
+discovery/test_service.py::test_directory PASSED                         [ 91%]
+discovery/test_service.py::test_coordinator_live_lookup_and_fallback PASSED [100%]
+
+======================= 12 passed, 2 warnings in 1.65s ========================

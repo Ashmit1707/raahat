@@ -97,3 +97,39 @@ def test_directory(monkeypatch):
         assert group["providers"]
         assert all(row["availability"]=="unconfirmed" and row["url"] for row in group["providers"])
 
+
+def test_coordinator_live_lookup_and_fallback(monkeypatch):
+    from botocore.exceptions import ProfileNotFound
+    monkeypatch.setenv("RAAHAT_MODE","live")
+    monkeypatch.setenv("RAAHAT_DIRECTORY",str(service.root/"providers.json"))
+    query = dict(disaster_id="snow", location=dict(latitude=34.30,longitude=75.29), resources=["meals"])
+    calls = []
+
+    class Location:
+        def search_nearby(self, **params):
+            calls.append(params["QueryRadius"])
+            return {"ResultItems":[dict(PlaceId=str(i), Title=f"Kitchen {i}", Position=[75.29,34.305+i/1000],
+                Categories=[{"Id":"restaurant"}]) for i in range(14)]}
+
+        def calculate_route_matrix(self, **params):
+            calls.append(len(params["Destinations"]))
+            return {"RouteMatrix":[[{"Duration":60} for _ in params["Destinations"]]]}
+
+    monkeypatch.setattr(service.main,"aws_client",lambda name:Location())
+    assert client.post("/providers/discover",json=query).status_code == 403
+    assert not calls
+    response = client.post("/providers/discover",headers=auth,json=query)
+    result = response.json()
+    assert result["live"] and response.headers["cache-control"] == "no-store"
+    assert calls == [10000,10]
+    providers = result["groups"]["meals"]["providers"]
+    assert any(p["source"]=="amazon" and p["travel_seconds"]==60 for p in providers)
+    assert all(p["availability"]=="unconfirmed" for p in providers)
+
+    def unavailable(name):
+        raise ProfileNotFound(profile="raahat")
+    monkeypatch.setattr(service.main,"aws_client",unavailable)
+    result = client.post("/providers/discover",headers=auth,json=query).json()
+    assert result["warnings"] == ["places_unavailable"]
+    assert {p["source"] for p in result["groups"]["meals"]["providers"]} == {"directory"}
+

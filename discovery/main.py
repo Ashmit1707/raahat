@@ -89,8 +89,10 @@ def directory(simulation):
 
 
 def aws_client(service):
-    return boto3.client(service, region_name=os.getenv("AWS_REGION", "ap-south-1"),
-                        config=Config(connect_timeout=2, read_timeout=3, retries={"total_max_attempts": 2}))
+    profile = os.getenv("RAAHAT_LOCATION_PROFILE")
+    client = boto3.Session(profile_name=profile).client if profile else boto3.client
+    return client(service, region_name=os.getenv("AWS_REGION", "ap-south-1"),
+                  config=Config(connect_timeout=2, read_timeout=3, retries={"total_max_attempts": 1}))
 
 
 def nearby(client, location, resource, radius):
@@ -183,7 +185,7 @@ def discover(query: Search, response: Response):
 
         candidates = sorted(candidates, key=rank)[:20]
         times = {}
-        routable = [p for p in candidates if not p.area]
+        routable = [p for p in candidates if not p.area][:10]
         if routable and live:
             try:
                 times = durations(query.location, routable)
@@ -203,5 +205,5 @@ def discover(query: Search, response: Response):
                 for p in candidates[:10]
             ]
         }
-    return {"disaster_id": query.disaster_id, "simulation": simulation, "groups": groups,
+    return {"disaster_id": query.disaster_id, "simulation": simulation, "live": live, "groups": groups,
             "retrieved_at": datetime.now(timezone.utc), "warnings": sorted(set(warnings))}

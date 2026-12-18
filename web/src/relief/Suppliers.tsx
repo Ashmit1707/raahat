@@ -4,7 +4,7 @@ import type { Resource } from './engine'
 import { api } from './shared'
 
 interface Lead {
-  id:string; name:string; area?:string; url?:string; contact?:string
+  id:string; name:string; area?:string; url?:string; contact?:string; source:string
   distance_km:number; travel_seconds:number|null
 }
 
@@ -13,7 +13,8 @@ export default function Suppliers({incident,resource,qty,lang}:{incident:Inciden
   const [rows,setRows] = useState<Lead[]>()
   const [busy,setBusy] = useState(false)
   const [error,setError] = useState(false)
-  const [warning,warn] = useState(false)
+  const [warnings,warn] = useState<string[]>([])
+  const [scope,setScope] = useState({live:false,radius:0})
   const [saved,setSaved] = useState(false)
   const [id] = useState(()=>crypto.randomUUID())
   const [receipt] = useState(()=>crypto.randomUUID())
@@ -21,12 +22,13 @@ export default function Suppliers({incident,resource,qty,lang}:{incident:Inciden
   const key = resource==='shelter'?'heated_shelter':resource
 
   async function search() {
-    setBusy(true); setError(false)
+    setBusy(true); setError(false); setRows(undefined)
     try {
       const data = await api('providers/discover',{disaster_id:incident.id,resources:[key],
         location:{latitude:hub.lat,longitude:hub.lon}})
       setRows(data.groups[key].providers)
-      warn(data.warnings.length>0)
+      setScope({live:data.live,radius:data.groups[key].radius_km})
+      warn(data.warnings)
     } catch { setError(true) } finally { setBusy(false) }
   }
 
@@ -47,12 +49,14 @@ export default function Suppliers({incident,resource,qty,lang}:{incident:Inciden
     {error && <p role="alert">{t('Could not connect. Retry.','कनेक्शन विफल। फिर कोशिश करें।')}</p>}
     {rows && <div className="rl-panel" style={{gridColumn:'1 / -1'}}>
       <strong>{hub.hub.name[lang]}</strong>
-      {warning && <p>{t('Search incomplete','खोज अधूरी है')}</p>}
+      <p role="status">{scope.live ? 'Amazon Location' : t('Local directory','स्थानीय सूची')} · {scope.radius} {t('km','किमी')}</p>
+      {warnings.includes('places_unavailable') && <p role="alert">{t('Amazon search incomplete. Available listings are shown.','अमेज़न खोज अधूरी है। उपलब्ध परिणाम दिखाए गए हैं।')}</p>}
+      {warnings.includes('routes_incomplete') && <p>{t('Some driving times are unavailable.','कुछ यात्रा समय उपलब्ध नहीं हैं।')}</p>}
       <p>{t('Unconfirmed leads. Approximate straight-line distances to areas. Check stock, heating and road access.',
         'अपुष्ट जानकारी। क्षेत्र तक अनुमानित सीधी दूरी। स्टॉक, हीटिंग और सड़क की स्थिति जाँचें।')}</p>
-      {!rows.length && <p>{t('No matches within 60 km.','60 किमी में कोई परिणाम नहीं।')}</p>}
+      {!rows.length && <p>{t('No listings returned.','कोई परिणाम नहीं मिला।')}</p>}
       {rows.map(p=><div key={p.id}>
-        <strong>{p.name}</strong> · {p.area} · ≈ {Math.round(p.distance_km)} {t('km','किमी')}
+        <strong>{p.name}</strong> · {p.source==='amazon' ? 'Amazon Location' : p.area} · ≈ {p.distance_km.toFixed(1)} {t('km','किमी')}
         {p.travel_seconds!=null && <span> · {Math.ceil(p.travel_seconds/60)} {t('min','मिनट')}</span>}
         {p.contact && <p>{p.contact}</p>}
         {p.url && <a className="rl-text-link" href={p.url} target="_blank" rel="noreferrer">{t('Listing and contact ↗','सूची और संपर्क ↗')}</a>}

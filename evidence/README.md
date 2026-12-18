@@ -29,3 +29,7 @@ The [timestamped results](location-20261218T152512Z.json) preserve request param
 Earlier browser rehearsal on two independent Chrome profiles used DynamoDB Local. An offline request survived reload, synced after reconnecting, and was published by a coordinator. A pledge cancellation, redistribution and confirmed replacement reduced the blanket shortage from 12 to 6 to 0. This was an exercise with synthetic quantities. It used the local directory. The live AWS checks above were separate.
 
 No physical phone test, hosted deployment, supplier outreach or real delivery was performed.
+
+## Coordinator integration follow-up
+
+The shared production build passed with 50 precached assets. All 27 web tests and [12 API tests](coordinator-api-tests.txt) passed. The new in-process test uses stubbed Location responses to check coordinator access, source labels, unconfirmed status, the ten-destination limit and the directory fallback. No additional paid queries were made. A live browser-to-AWS run remains unverified.
