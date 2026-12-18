@@ -1,0 +1,72 @@
+[
+  {
+    "id": "listing-0",
+    "name": "Al Karam Collection",
+    "category": "Textiles",
+    "capabilities": [
+      "blankets"
+    ],
+    "url": "https://www.grotal.com/Srinagar-Kashmir/Al-Karam-Collection-C130/",
+    "area": "Lal Chowk, Srinagar",
+    "location": {
+      "latitude": 34.07,
+      "longitude": 74.81
+    }
+  },
+  {
+    "id": "listing-1",
+    "name": "The Waves",
+    "category": "Textiles",
+    "capabilities": [
+      "blankets"
+    ],
+    "url": "https://www.grotal.com/Srinagar-Kashmir/The-Waves-C130/",
+    "area": "Lal Chowk, Srinagar",
+    "location": {
+      "latitude": 34.07,
+      "longitude": 74.81
+    }
+  },
+  {
+    "id": "listing-2",
+    "name": "JKTDC Sonamarg Resort",
+    "category": "Accommodation",
+    "capabilities": [
+      "heated_shelter"
+    ],
+    "url": "https://www.jktdc.co.in/displayhotel.aspx?m=19",
+    "area": "Sonamarg",
+    "location": {
+      "latitude": 34.3,
+      "longitude": 75.29
+    }
+  },
+  {
+    "id": "listing-3",
+    "name": "Riwayat",
+    "category": "Restaurant",
+    "capabilities": [
+      "meals"
+    ],
+    "url": "https://www.radissonhotels.com/en-us/hotels/radisson-sonamarg/restaurants-and-bars/riwayat",
+    "area": "Sonamarg",
+    "location": {
+      "latitude": 34.3,
+      "longitude": 75.29
+    }
+  },
+  {
+    "id": "listing-4",
+    "name": "Mosaic",
+    "category": "Restaurant",
+    "capabilities": [
+      "meals"
+    ],
+    "url": "https://www.radissonhotels.com/en-us/hotels/country-inn-sonamarg/dining/mosaic",
+    "area": "Sonamarg",
+    "location": {
+      "latitude": 34.3,
+      "longitude": 75.29
+    }
+  }
+]

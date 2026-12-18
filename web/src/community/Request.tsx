@@ -1,3 +1,4 @@
+import { enqueue, shared } from '../relief/shared'
 import { useEffect, useState } from 'react'
 import { ArrowLeft, ShieldAlert } from 'lucide-react'
 import { newDraft, places, readDraft, saveDraft, type Draft } from './drafts'
@@ -48,7 +49,9 @@ export default function Request({ lang }: { lang: Lang }) {
       if (!submit) { mark(true); return }
       if (!d.place || !d.kind || !d.exposure || !d.requestId || !quantities) return
       const {lat,lon} = INCIDENTS[places.indexOf(d.place)]
-      submitReport({ id:d.requestId, subject:d.requestId, at:new Date().toISOString(), lat,lon,
+      if (shared) await enqueue('reports',d.requestId,{village:d.place,kind:d.kind,exposure:d.exposure,
+        people:Number(d.people),vulnerable:Number(d.vulnerable),needs,lang,at:new Date().toISOString()})
+      else submitReport({ id:d.requestId, subject:d.requestId, at:new Date().toISOString(), lat,lon,
         village:d.place, kind:d.kind, exposure:d.exposure, people:Number(d.people), vulnerable:Number(d.vulnerable),
         needs, language: hi ? {en:'Hindi',hi:'हिंदी'} : {en:'English',hi:'अंग्रेज़ी'},
         summary:{ en: d.place + ' · ' + kinds[d.kind].en + ' · ' + exposure[d.exposure][0],
@@ -70,7 +73,7 @@ export default function Request({ lang }: { lang: Lang }) {
       </>}
       {step === 'danger' && <>
         <h2>{t('Call 112 for emergencies or 108 for an ambulance.','आपात स्थिति में 112 या एम्बुलेंस के लिए 108 पर कॉल करें।')}</h2>
-        <p>{t('This drill cannot contact responders.','यह अभ्यास बचाव दल से संपर्क नहीं कर सकता।')}</p>
+        <p>{t('This app cannot contact responders.','यह ऐप बचाव दल से संपर्क नहीं कर सकता।')}</p>
         <button className="rl-btn" onClick={() => stage('safe')}>{t('Back','वापस')}</button>
       </>}
       {step === 'form' && <form onSubmit={e => {e.preventDefault(); if (quantities) {stage('review'); window.scrollTo(0,0)}}}>
@@ -104,11 +107,11 @@ export default function Request({ lang }: { lang: Lang }) {
         <p>{villageName(d.place,lang)} · {d.kind && kinds[d.kind][lang]} · {d.exposure && exposure[d.exposure][hi?1:0]}</p>
         <p>{label('people')} · {d.people}<br/>{label('vulnerable')} · {d.vulnerable}</p>
         <strong>{quantities}</strong>
-        <p>{t('Only coordinators on this browser can review your request.','केवल इसी ब्राउज़र के समन्वयक अनुरोध देख सकते हैं।')}</p>
-        <button disabled={busy} className="rl-btn" onClick={() => persist(true)}>{t('Submit to local drill','स्थानीय अभ्यास में दर्ज करें')}</button>
+        <p>{shared ? t('Check the receipt above before leaving.','जाने से पहले ऊपर स्थिति जाँचें।') : t('Only coordinators on this browser can review your request.','केवल इसी ब्राउज़र के समन्वयक अनुरोध देख सकते हैं।')}</p>
+        <button disabled={busy} className="rl-btn" onClick={() => persist(true)}>{shared ? t('Send request','अनुरोध भेजें') : t('Submit to local drill','स्थानीय अभ्यास में दर्ज करें')}</button>
         <button disabled={busy} className="rl-btn rl-btn--light" onClick={() => stage('form')}>{t('Edit details','जानकारी बदलें')}</button>
       </>}
-      {step === 'done' && <h2 role="status">{t('Recorded on this device for coordinator review. Nothing was sent.','समन्वयक की समीक्षा के लिए इस डिवाइस पर दर्ज हुआ। कुछ भेजा नहीं गया।')}</h2>}
+      {step === 'done' && <h2 role="status">{shared ? t('Request saved. Check delivery status above.','अनुरोध सहेजा गया। ऊपर स्थिति जाँचें।') : t('Recorded on this device for coordinator review. Nothing was sent.','समन्वयक की समीक्षा के लिए इस डिवाइस पर दर्ज हुआ। कुछ भेजा नहीं गया।')}</h2>}
       {error && <p role="alert">{t('Device storage error. Check your draft.','डिवाइस में त्रुटि। ड्राफ़्ट जाँचें।')}</p>}
     </div>
   </section>

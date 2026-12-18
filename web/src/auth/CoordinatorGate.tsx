@@ -1,3 +1,4 @@
+import { setAccessToken } from '../relief/shared'
 import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { UserManager, WebStorageStateStore } from 'oidc-client-ts'
@@ -96,11 +97,11 @@ const copy = {
     signOut: 'Sign out',
     switchAccount: 'Sign out and switch account',
     back: 'Return to home',
-    note: 'Fictional relief drill. Public help and supply pages remain available.',
+    note: 'Public help and supply pages remain available.',
     localCode: 'One-time local coordinator code',
     localDetail: 'Enter the one-time code from the local preview log.',
     localFailure: 'That code is invalid or already used.',
-    localSession: 'Local drill session',
+    localSession: 'Local coordinator session',
   },
   hi: {
     place: 'सोनमर्ग राहत केंद्र',
@@ -117,11 +118,11 @@ const copy = {
     signOut: 'साइन आउट',
     switchAccount: 'साइन आउट करें और खाता बदलें',
     back: 'होम पर लौटें',
-    note: 'काल्पनिक राहत अभ्यास। मदद माँगने और सामान देने के पेज खुले हैं।',
+    note: 'मदद माँगने और सामान देने के पेज खुले हैं।',
     localCode: 'स्थानीय समन्वयक का एक बार का कोड',
     localDetail: 'लोकल प्रीव्यू लॉग में दिया गया एक बार का कोड दर्ज करें।',
     localFailure: 'कोड गलत है या पहले ही उपयोग हो चुका है।',
-    localSession: 'स्थानीय अभ्यास सत्र',
+    localSession: 'स्थानीय समन्वयक सत्र',
   },
 } as const
 
@@ -236,6 +237,11 @@ export default function CoordinatorGate({ lang, children }: { lang: Lang; childr
     (session.localUntil !== undefined && session.localUntil > Date.now()) ||
     (session.user && isCoordinator(session.user.profile) && !session.user.expired)
   )
+  useEffect(() => {
+    setAccessToken(authorized ? session.user?.access_token ?? '' : '')
+    if (authorized && session.user) window.dispatchEvent(new Event('relief-refresh'))
+    return () => setAccessToken('')
+  },[authorized,session.user])
   if (authorized) {
     return <>
       <div className="coordinator-session">

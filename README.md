@@ -1,3 +1,47 @@
+## Run the integrated Raahat app on Windows
+
+Use Node 24+, Python 3.12 and uv. From the repository root run the setup once, then start the app.
+
+```powershell
+python setup.py
+node start.mjs
+```
+
+Open [Raahat](http://127.0.0.1:4188/#home) in one browser profile and [the coordinator board](http://127.0.0.1:4188/#coordinator) in a separate profile. Use the one-time password printed in the startup terminal. Keep the terminal open. Ctrl+C stops the services.
+
+The startup script builds the PWA and runs Vite Preview on loopback port 4188, FastAPI on loopback port 8765 and DynamoDB Local on port 8766. Keep Windows Firewall enabled and decline inbound network permissions. DynamoDB Local has no authentication and may listen on all interfaces. Use a trusted, isolated laptop with no sensitive information. Do not expose these ports to the internet.
+
+### Rehearsal
+
+1. Submit a routine request in the public browser. The request stays in IndexedDB until the service acknowledges it. Reopen the app to resume retries.
+2. Open Incoming calls in the coordinator browser, choose the hub and publish. Refreshes run every five seconds when the page is visible.
+3. Pledge supplies to the new incident. Check contributions on the board.
+4. Select Sonamarg, run and approve distribution, then cancel Shop-3. The shortage is 12 blankets. Re-run to bring it to six.
+5. Find suppliers. Listings use area centres and provide no evidence of available stock. Use a separate reference for a confirmed contribution. Add six blankets, re-run, approve and mark delivered.
+6. Reset session clears shared changes. Browser drafts, receipts and queued items remain on each device. Clear site data between independent sessions.
+
+This is a private evaluation build. It does not dispatch emergency services. Use 112 for emergencies or 108 for an ambulance. No external communication is triggered by an offer or request.
+
+### Verification and AWS preparation
+
+```powershell
+$env:VITE_SHARED='1'
+npm.cmd --prefix web run build
+node --test web/tests/*.test.mjs
+discovery/.venv/Scripts/python.exe -m pytest -q discovery
+npm.cmd --prefix infra ci
+npm.cmd --prefix infra run typecheck
+python infra/prepare.py
+```
+
+FastAPI serializes a versioned session into one conditional DynamoDB item. This keeps writes atomic for small sessions. The API refuses writes above 390 KB. Before field use, partition the data, introduce retention and abuse controls, review access and audit requirements, and test independent network failures.
+
+The local directory contains links to public listings. Distances are straight-line estimates from the hub area. Amazon Location Places and Routes are enabled only in the cloud configuration. The AWS package uses a private S3 origin, CloudFront, API Gateway JWT authorisation, Cognito, Lambda, DynamoDB, CloudWatch and IAM. The template does not upload the frontend or create accounts. No cloud services are needed to run locally.
+
+Before any authorised deployment, verify the account and available services, choose Mumbai, configure an actual-cost budget excluding credits, and review the template and IAM policy. Use an AWS CLI temporary profile, never frontend credentials. Set a unique domainPrefix and the HTTPS appUrl with trailing slash for Cognito. After provisioning, build with VITE_SHARED=1 and the Cognito outputs described in [infra](infra/README.md). Upload only web/dist to the private bucket. Keep the local session file off AWS.
+
+---
+
 # Raahat
 
 **Raahat is a mobile-first progressive web app for coordinating community relief during winter disasters in India.** People affected by heavy snowfall, cold waves, or winter road closures can ask for essentials. Nearby residents, shops, hotels, community centres, and NGOs can offer supplies or indoor capacity. An AWS-powered allocation engine combines partial offers and recommends how to cover outstanding needs. A live coordinator dashboard lets a local relief lead review the plan, confirm handoffs, and see what still needs attention.

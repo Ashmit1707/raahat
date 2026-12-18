@@ -1,3 +1,4 @@
+import { shared, flush } from './relief/shared'
 ﻿import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import type { ComponentType } from 'react'
 import i18n from 'i18next'
@@ -65,6 +66,28 @@ export default function App() {
   const mainRef = useRef<HTMLElement>(null)
   const previousRoute = useRef(route)
   const t = COPY[lang]
+  const [counts,setCounts] = useState<number[]>([])
+  const [offline,setOffline] = useState(false)
+  useEffect(() => {
+    if (!shared) return
+    const processQueue = () => { if (!document.hidden) void flush().catch(()=>setOffline(true)) }
+    const receipt = (e:Event) => setCounts((e as CustomEvent).detail)
+    const unavailable = () => setOffline(true)
+    const connected = () => setOffline(false)
+    window.addEventListener('relief-status',receipt)
+    window.addEventListener('relief-unavailable',unavailable)
+    window.addEventListener('raahat-relief-change',connected)
+    window.addEventListener('online',processQueue)
+    processQueue()
+    const timer = setInterval(processQueue,5000)
+    return () => {
+      clearInterval(timer)
+      window.removeEventListener('relief-status',receipt)
+      window.removeEventListener('relief-unavailable',unavailable)
+      window.removeEventListener('raahat-relief-change',connected)
+      window.removeEventListener('online',processQueue)
+    }
+  }, [])
 
   // Hash routing. The browser pushes a history entry per hash change, so Back works for free.
   useEffect(() => {
@@ -127,7 +150,10 @@ export default function App() {
         </div>
       </header>
 
-      {route === 'request' && <p className="rh-drill">{t.drill}</p>}
+      {offline && <p role="alert" className="rh-drill">{lang==='hi'?'संपर्क नहीं है। पुरानी जानकारी हो सकती है।':'Connection unavailable. Information may be outdated.'}</p>}
+      {!staffRoute && counts.some(Boolean) && <p className="rh-drill" role="status">{counts.map((n,i)=>n ?
+        n+' '+(lang==='hi'?['भेजना बाकी','सेवा को मिला','समीक्षित','स्थिति जाँचें']:['waiting to send','received by service','reviewed','check submission'])[i]:'').filter(Boolean).join(' · ')}</p>}
+      {!shared && route === 'request' && <p className="rh-drill">{t.drill}</p>}
 
       <main id="rh-main" className="rh-main" ref={mainRef} tabIndex={-1}>
         <Suspense fallback={<p className="rh-loading" role="status">{t.loading}</p>}>

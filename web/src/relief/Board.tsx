@@ -1,7 +1,9 @@
+import { ready, shared } from './shared'
+import Suppliers from './Suppliers'
 import Inbox from './Inbox'
 import { useEffect, useState } from 'react'
 import { ArrowRight, Check, Pencil, PhoneIncoming, Play, RotateCcw, Trash2, TriangleAlert, X } from 'lucide-react'
-import { villageName, callsFor, cancelOffer, groupLabel, groupsFor, allIncidents, loadPlan, offersFor, resetDrill, RESOURCE_NAMES, savePlan, type Lang } from './data'
+import { INCIDENTS, villageName, callsFor, cancelOffer, groupLabel, groupsFor, allIncidents, loadPlan, offersFor, resetDrill, RESOURCE_NAMES, savePlan, type Lang } from './data'
 import { planDistribution, validatePlan, type Allocation } from './engine'
 import { useOffers, timeAgo } from './useRelief'
 import './relief.css'
@@ -49,8 +51,8 @@ const copy = {
 
 export default function Board({ lang }: { lang: Lang }) {
   const t = copy[lang]
-  const offers = useOffers()
-  const incidents = allIncidents()
+  const offers = useOffers(true)
+  const incidents = !shared || ready() ? allIncidents() : INCIDENTS
   const [selected, setId] = useState(incidents[0].id)
   const inc = incidents.find(i => i.id === selected) ?? incidents[0]
   const id = inc.id
@@ -66,6 +68,7 @@ export default function Board({ lang }: { lang: Lang }) {
     if (tabs && current) tabs.scrollLeft = current.offsetLeft - tabs.offsetLeft
   }, [id])
 
+  if (shared && !ready()) return <p role="status">{lang==='hi'?'बोर्ड से जुड़ रहे हैं…':'Connecting to the board…'}</p>
   const groups = groupsFor(id)
   const mine = offersFor(id, offers)
   const calls = callsFor(id)
@@ -91,7 +94,7 @@ export default function Board({ lang }: { lang: Lang }) {
   const spare = (r: string) => active.filter((o) => o.resource === r).reduce((s, o) => s + o.qty, 0) - live.filter((a) => a.resource === r && offerOf(a.offerId)?.status === 'active').reduce((s, a) => s + a.qty, 0)
   const canCover = shortages.some((s) => spare(s.r) > 0)
 
-  const save = (next: Allocation[] | null) => { try { savePlan(id, next); setFailed(false) } catch { setFailed(true) } }
+  const save = async (next: Allocation[] | null) => { try { await savePlan(id, next); setFailed(false) } catch { setFailed(true) } }
   const run = () => save(planDistribution(groups, mine, plan ?? []).allocations)
   const approveAll = () => save(live.map((a) => (a.status === 'proposed' ? { ...a, status: 'approved' } : a)))
   const deliver = (aid: string) => save(live.map((a) => (a.id === aid ? { ...a, status: 'delivered' } : a)))
@@ -108,7 +111,7 @@ export default function Board({ lang }: { lang: Lang }) {
     <div className="rl-page rl-board" lang={lang}>
       <header className="rl-board-head">
         <h1>{t.title}</h1>
-        <p className="rl-note">{t.sim}</p>
+        {!shared && <p className="rl-note">{t.sim}</p>}
       </header>
 
       <Inbox lang={lang} select={setId} />
@@ -151,7 +154,7 @@ export default function Board({ lang }: { lang: Lang }) {
                 <div><strong>{o.qty} {RESOURCE_NAMES[o.resource][lang]}</strong><span>{o.from} · {villageName(o.place,lang)}</span></div>
                 {o.source === 'public' && o.status === 'active' && <em className="rl-tag">{t.fromPublic}</em>}
                 {o.status === 'cancelled' ? <em className="rl-tag rl-tag--off">{t.cancelled}</em> : (
-                  <button type="button" className="rl-btn rl-btn--small rl-btn--quiet" onClick={() => { try { cancelOffer(o.id); setFailed(false) } catch { setFailed(true) } }}><X size={16} aria-hidden="true" />{t.cancel}</button>
+                  <button type="button" className="rl-btn rl-btn--small rl-btn--quiet" onClick={async () => { try { await cancelOffer(o.id); setFailed(false) } catch { setFailed(true) } }}><X size={16} aria-hidden="true" />{t.cancel}</button>
                 )}
               </li>
             ))}
@@ -204,7 +207,8 @@ export default function Board({ lang }: { lang: Lang }) {
               {live.some((a) => a.status === 'proposed') && <button type="button" className="rl-btn rl-btn--wide" onClick={approveAll} disabled={problems.length > 0}><Check size={20} aria-hidden="true" />{t.approve}</button>}
               <h3>{t.shortTitle}</h3>
               {shortages.length ? (
-                <ul className="rl-short">{shortages.map((s) => <li key={s.g.id + s.r}><strong>{s.qty} {RESOURCE_NAMES[s.r as keyof typeof RESOURCE_NAMES][lang]}</strong> · {groupLabel(s.g.id, lang)}</li>)}</ul>
+                <ul className="rl-short">{shortages.map((s) => <li key={s.g.id + s.r}><strong>{s.qty} {RESOURCE_NAMES[s.r as keyof typeof RESOURCE_NAMES][lang]}</strong> · {groupLabel(s.g.id, lang)}
+                  {shared && <Suppliers key={id+s.g.id+s.r+s.qty} lang={lang} incident={inc} resource={s.r as keyof typeof RESOURCE_NAMES} qty={s.qty}/>}</li>)}</ul>
               ) : <p className="rl-ok"><Check size={18} aria-hidden="true" />{t.shortNone}</p>}
               {!problems.length && <p className="rl-note">{t.valid}</p>}
             </>
@@ -213,8 +217,8 @@ export default function Board({ lang }: { lang: Lang }) {
       </div>
 
       <div className="rl-actions rl-board-foot">
-        <a className="rl-btn rl-btn--quiet" href="#handover">{t.handover}</a>
-        <button type="button" className="rl-btn rl-btn--quiet" onClick={() => { try { resetDrill(); setId(incidents[0].id); setEditing(''); setFailed(false) } catch { setFailed(true) } }}><RotateCcw size={18} aria-hidden="true" />{t.reset}</button>
+        {!shared && <a className="rl-btn rl-btn--quiet" href="#handover">{t.handover}</a>}
+        <button type="button" className="rl-btn rl-btn--quiet" onClick={async () => { if (shared && !window.confirm(lang==='hi'?'सभी अनुरोध और योजनाएँ हटाएँ?':'Clear all shared requests, offers and plans?')) return; try { await resetDrill(); setId(incidents[0].id); setEditing(''); setFailed(false) } catch { setFailed(true) } }}><RotateCcw size={18} aria-hidden="true" />{shared ? (lang==='hi'?'सत्र रीसेट करें':'Reset session') : t.reset}</button>
       </div>
     </div>
   )

@@ -74,6 +74,8 @@ class Provider(BaseModel):
     contact: str | None = None
     source: Literal["directory", "simulation", "amazon"] = "directory"
     updated_at: datetime | None = None
+    area: str | None = None
+    url: str | None = None
 
 
 def directory(simulation):
@@ -150,12 +152,13 @@ def index():
 def discover(query: Search, response: Response):
     response.headers["Cache-Control"] = "no-store"
     simulation = os.getenv("RAAHAT_MODE", "simulation") == "simulation"
-    if not simulation and os.getenv("RAAHAT_MODE") != "live":
+    if not simulation and os.getenv("RAAHAT_MODE") not in ("live","directory"):
         raise HTTPException(503, "Unknown discovery mode")
     records = directory(simulation)
     warnings = []
     places = None
-    if not simulation:
+    live = os.getenv("RAAHAT_MODE") == "live"
+    if live:
         try:
             places = aws_client("geo-places")
         except AWS_ERRORS:
@@ -180,12 +183,13 @@ def discover(query: Search, response: Response):
 
         candidates = sorted(candidates, key=rank)[:20]
         times = {}
-        if candidates and not simulation:
+        routable = [p for p in candidates if not p.area]
+        if routable and live:
             try:
-                times = durations(query.location, candidates)
+                times = durations(query.location, routable)
             except AWS_ERRORS:
                 pass
-            if len(times) < len(candidates):
+            if len(times) < len(routable):
                 warnings.append("routes_incomplete")
         candidates.sort(key=lambda p: (p.source == "amazon", times.get(p.id, math.inf),
                                         query.location.distance(p.location), p.id))
@@ -195,7 +199,7 @@ def discover(query: Search, response: Response):
                 {**p.model_dump(), "distance_km": round(query.location.distance(p.location), 2),
                  "travel_seconds": times.get(p.id), "accessibility": "unknown",
                  "availability": "unconfirmed",
-                 "reason": "category_match" if p.source == "amazon" else "listed_capability"}
+                 "reason": "category_match" if p.source == "amazon" or p.area else "listed_capability"}
                 for p in candidates[:10]
             ]
         }

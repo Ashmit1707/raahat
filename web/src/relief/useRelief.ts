@@ -1,19 +1,22 @@
 import { useEffect, useState } from 'react'
+import { sync } from './shared'
 import { loadOffers, STORE_EVENT } from './data'
 import type { Offer } from './engine'
 
 /** Offers as stored on this device, refreshed when this tab or another tab changes them. */
-export function useOffers(): Offer[] {
+export function useOffers(staff=false): Offer[] {
   const [offers, setOffers] = useState<Offer[]>(loadOffers)
   useEffect(() => {
     const refresh = () => setOffers(loadOffers())
     window.addEventListener(STORE_EVENT, refresh)
     window.addEventListener('storage', refresh)
+    const stop = sync(staff)
     return () => {
+      stop?.()
       window.removeEventListener(STORE_EVENT, refresh)
       window.removeEventListener('storage', refresh)
     }
-  }, [])
+  }, [staff])
   return offers
 }
 

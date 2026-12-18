@@ -22,7 +22,8 @@ export function localAuth() {
     }
     issuePassword()
     server.middlewares.use(async (req, res, next) => {
-      if (req.url !== path) return next()
+      const api = req.url?.startsWith('/api/')
+      if (req.url !== path && !api) return next()
       const send = (status, value) => {
         res.statusCode = status
         res.setHeader('Cache-Control', 'no-store')
@@ -39,6 +40,28 @@ export function localAuth() {
       if (!password && sessions.size === 0) issuePassword()
       const session = (req.headers.cookie ?? '').split(';').map(value => value.trim())
         .find(value => value.startsWith(cookie + '='))?.slice(cookie.length + 1)
+      if (api) {
+        const route = req.url.slice(4)
+        if (!/^\/(reports|offers|incidents|coordinator|providers)(\/[a-zA-Z0-9_-]+)*$/.test(route)) return send(404,{})
+        if (req.method !== 'GET' && req.headers.origin !== 'http://' + req.headers.host) return send(403,{})
+        const privateRoute = /^\/(coordinator|providers)/.test(route)
+        if (privateRoute && !sessions.has(session)) return send(403,{})
+        if (!process.env.RELIEF_SECRET) return send(503,{})
+        try {
+          let body = ''
+          req.setEncoding('utf8')
+          for await (const chunk of req) {
+            body += chunk
+            if (body.length > 400000) return send(413,{})
+          }
+          const result = await fetch('http://127.0.0.1:8765' + route, {
+            method:req.method, body:body || undefined, signal:AbortSignal.timeout(18000),
+            headers:{'Content-Type':'application/json','X-Receipt':req.headers['x-receipt'] || '',
+              'X-Relief':privateRoute ? process.env.RELIEF_SECRET : ''},
+          })
+          return send(result.status, await result.json())
+        } catch { return send(503,{}) }
+      }
       if (req.method === 'GET') {
         return send(200, { local: true, expiresAt: sessions.get(session) ?? null })
       }

@@ -1,3 +1,4 @@
+import { relief } from './relief'
 import { CfnOutput, Duration, RemovalPolicy, Stack, type StackProps } from 'aws-cdk-lib'
 import {
   CfnManagedLoginBranding, CfnUserPoolGroup, CfnUserPoolDomain,
@@ -60,6 +61,7 @@ export class CognitoStack extends Stack {
       userPoolId: pool.userPoolId,
       managedLoginVersion: 2,
     })
+    if (this.node.tryGetContext('relief') === 'true') relief(this, pool.userPoolProviderUrl, client.userPoolClientId)
     const branding = new CfnManagedLoginBranding(this, 'ManagedLoginBranding', {
       userPoolId: pool.userPoolId,
       clientId: client.userPoolClientId,

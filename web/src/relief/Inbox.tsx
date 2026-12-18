@@ -8,15 +8,15 @@ export default function Inbox({lang, select}: {lang: Lang; select: (id:string) =
   const [error, setError] = useState(false)
   const [hubs, setHubs] = useState<Record<string,string>>({})
   const hi = lang === 'hi'
-  function attempt(action: () => void) {
-    try { action(); setError(false) } catch { setError(true) }
+  async function attempt(action: () => void | Promise<void>) {
+    try { await action(); setError(false) } catch { setError(true) }
   }
   return <details className="rl-inbox">
     <summary>{hi ? 'आने वाली कॉल' : 'Incoming calls'}
       <small>{drafts.length} {hi ? 'ड्राफ़्ट' : 'drafts'} · {urgent.length} {hi ? 'आपात रेफ़रल' : 'emergency referrals'}</small>
     </summary>
     {urgent.map(r => <div key={r.id} className="rl-referral">
-      <strong>{hi ? 'अभ्यास में 112/108 को सौंपा गया · रैंकिंग से बाहर' : 'Drill · Passed to 112/108, not ranked'}</strong>
+      <strong>{hi ? '112/108 के लिए · रैंकिंग से बाहर' : '112/108 referral · Excluded from distribution'}</strong>
       <p>{r.summary[lang]}</p>
     </div>)}
     {error && <p role="alert">{hi ? 'सहेजा नहीं गया। फिर कोशिश करें।' : 'Could not save. Try again.'}</p>}
@@ -49,7 +49,7 @@ export default function Inbox({lang, select}: {lang: Lang; select: (id:string) =
         </div>
         <button className="rl-btn" onClick={e => {
           const panel = e.currentTarget.closest('details.rl-inbox')
-          attempt(() => { publish(d,hub); select(d.id); panel?.removeAttribute('open') })
+          attempt(async () => { await publish(d,hub); select(d.id); panel?.removeAttribute('open') })
         }}>{hi ? 'घटना प्रकाशित करें' : 'Publish incident'}</button>
       </details>
     })}

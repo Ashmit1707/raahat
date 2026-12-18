@@ -1,3 +1,4 @@
+import { shared, enqueue, offerBody } from './shared'
 ﻿import { createElement, useEffect, useState, type FormEvent } from 'react'
 import { Layers, Soup, Bed, ArrowLeft, Check, MapPin, Minus, Plus } from 'lucide-react'
 import { addOffer, villageName, groupsFor, allIncidents, offersFor, RESOURCE_NAMES, type Lang } from './data'
@@ -51,6 +52,7 @@ export default function IncidentPage({ lang }: { lang: Lang }) {
   const [qty, setQty] = useState(5)
   const [who, setWho] = useState('')
   const [from, setFrom] = useState('Sonamarg')
+  const [sending,setSending] = useState(false)
   const [error, setError] = useState('')
   const [done, setDone] = useState<Offer | null>(null)
 
@@ -65,13 +67,19 @@ export default function IncidentPage({ lang }: { lang: Lang }) {
   const need = stillNeeded(groupsFor(inc.id), offersFor(inc.id, offers))
   const chosen = resource ?? (Object.keys(need)[0] as Resource | undefined) ?? 'blankets'
 
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault()
+    if (sending) return
     if (!who.trim()) { setError(t.error); return }
     setError('')
     try {
-      setDone(addOffer({ incidentId: inc.id, from: who.trim(), place: from, resource: chosen, qty }))
-    } catch { setError(lang === 'hi' ? 'सहेजा नहीं गया' : 'Could not save on this device') }
+      if (shared) {
+        setSending(true)
+        const offer = {id:crypto.randomUUID(),incidentId:inc.id,from:who.trim(),place:from,resource:chosen,qty}
+        await enqueue('offers',offer.id,offerBody(offer))
+        setDone({...offer,status:'active',source:'public'})
+      } else setDone(addOffer({ incidentId: inc.id, from: who.trim(), place: from, resource: chosen, qty }))
+    } catch { setError(lang === 'hi' ? 'सहेजा नहीं गया' : 'Could not save on this device') } finally { setSending(false) }
   }
 
   return (
@@ -104,10 +112,10 @@ export default function IncidentPage({ lang }: { lang: Lang }) {
           {done ? (
             <div className="rl-done" role="status">
               <Check size={28} aria-hidden="true" />
-              <h3>{t.doneTitle}</h3>
-              <p>{t.doneText(done.qty, RESOURCE_NAMES[done.resource][lang])}</p>
+              <h3>{shared ? (lang==='hi'?'वादा सहेजा गया':'Pledge saved') : t.doneTitle}</h3>
+              <p>{shared ? done.qty+' '+RESOURCE_NAMES[done.resource][lang] : t.doneText(done.qty, RESOURCE_NAMES[done.resource][lang])}</p>
               <p><strong>{t.bring}:</strong> {inc.hub.name[lang]}, {inc.hub.address[lang]}. {inc.hub.hours[lang]}.</p>
-              <p className="rl-note">{t.local}</p>
+              <p className="rl-note">{shared ? (lang==='hi'?'ऊपर स्थिति जाँचें।':'Check receipt status above.') : t.local}</p>
               <div className="rl-actions">
                 <button type="button" className="rl-btn" onClick={() => { setDone(null); setResource(null) }}>{t.another}</button>
                 <a className="rl-btn rl-btn--quiet" href="#home">{t.all}</a>
@@ -136,7 +144,7 @@ export default function IncidentPage({ lang }: { lang: Lang }) {
                 </div>
               </div>
               <label className="rl-field">
-                <span>{t.who}</span>
+                <span>{shared ? (lang==='hi'?'दुकान या उपनाम':'Shop or alias') : t.who}</span>
                 <input maxLength={60} value={who} onChange={(e) => setWho(e.target.value)} autoComplete="off" aria-describedby="rl-who-hint" aria-invalid={Boolean(error)} />
                 <small id="rl-who-hint">{t.whoHint}</small>
               </label>
@@ -145,8 +153,8 @@ export default function IncidentPage({ lang }: { lang: Lang }) {
                 <select value={from} onChange={(e) => setFrom(e.target.value)}>{PLACES.map((p) => <option key={p} value={p}>{villageName(p, lang)}</option>)}</select>
               </label>
               {error && <p className="rl-error" role="alert">{error}</p>}
-              <button type="submit" className="rl-btn rl-btn--wide">{t.submit}</button>
-              <p className="rl-note">{t.local}</p>
+              <button disabled={sending} type="submit" className="rl-btn rl-btn--wide">{t.submit}</button>
+              <p className="rl-note">{shared ? (lang==='hi'?'ऊपर स्थिति जाँचें।':'Check receipt status above.') : t.local}</p>
             </form>
           )}
         </section>

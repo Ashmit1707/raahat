@@ -1,3 +1,4 @@
+import { shared } from './shared'
 ﻿import { useState } from 'react'
 import { ArrowRight, LocateFixed, Phone } from 'lucide-react'
 import { distanceKm, groupsFor, allIncidents, offersFor, RESOURCE_NAMES, type Lang } from './data'
@@ -70,7 +71,7 @@ export default function Landing({ lang }: { lang: Lang }) {
       <section className="rl-intro" aria-labelledby="rl-title">
         <img className="rl-hero" src="/valley.jpg" width={1600} height={1067} alt={t.heroAlt} fetchPriority="high" />
         <div className="rl-intro-words">
-        <p className="rl-kicker">{lang === 'hi' ? 'सोनमर्ग  /  काल्पनिक अभ्यास' : 'Sonamarg  /  Fictional drill'}</p>
+        <p className="rl-kicker">{shared ? (lang==='hi'?'सोनमर्ग · गांदरबल':'Sonamarg · Ganderbal') : lang === 'hi' ? 'सोनमर्ग  /  काल्पनिक अभ्यास' : 'Sonamarg  /  Fictional drill'}</p>
         <h1 id="rl-title">{t.title}</h1>
         <p className="rl-lede">{t.lede}</p>
         <div className="rl-actions"><a className="rl-btn" href="#request">{t.ask}</a>
@@ -81,6 +82,7 @@ export default function Landing({ lang }: { lang: Lang }) {
         </div>
       </section>
 
+      {shared && !rows.length && <p role="status">{lang==='hi'?'घटनाओं की सूची उपलब्ध नहीं है।':'Incident list unavailable.'}</p>}
       <ol className="rl-incidents">
         {rows.map(({ inc, need, km, open }) => (
           <li key={inc.id} className="rl-incident" data-severity={inc.severity}>
@@ -110,7 +112,7 @@ export default function Landing({ lang }: { lang: Lang }) {
         <h2 id="rl-ask-title">{t.needHelp}</h2>
         <a className="rl-btn rl-btn--light" href="#request">{t.ask}<ArrowRight size={20} aria-hidden="true" /></a>
         <p className="rl-danger"><Phone size={18} aria-hidden="true" />{t.danger}</p>
-        <p className="rl-drill">{t.drill}</p>
+        {!shared && <p className="rl-drill">{t.drill}</p>}
         <details className="rl-credits">
           <summary>{lang === 'hi' ? 'तस्वीरों का श्रेय' : 'Photo credits'}</summary>
           {credits.map(([title,creator,license,url,licenseUrl]) => <p key={url}>

@@ -1,0 +1,301 @@
+"""Shared relief API. Conditional writes keep the small session consistent."""
+import hashlib
+import json
+import os
+import secrets
+from pathlib import Path
+from typing import Literal
+from uuid import UUID
+
+import boto3
+from fastapi import FastAPI, HTTPException, Request, Response, Depends
+from mangum import Mangum
+from pydantic import BaseModel, Field, ConfigDict
+import main
+
+app = FastAPI()
+handler = Mangum(app, lifespan="off", api_gateway_base_path="/api")
+root = Path(__file__).parent
+cloud = bool(os.getenv("AWS_LAMBDA_FUNCTION_NAME"))
+items = Literal["blankets", "shelter", "meals"]
+table = None
+
+
+def database():
+    global table
+    if table is None:
+        options = {} if cloud else dict(endpoint_url="http://127.0.0.1:8766",
+            region_name="ap-south-1", aws_access_key_id="local", aws_secret_access_key="local")
+        db = boto3.resource("dynamodb", **options)
+        name = os.getenv("RELIEF_TABLE", "Relief")
+        if not cloud:
+            try:
+                db.create_table(TableName=name, KeySchema=[dict(AttributeName="id",KeyType="HASH")],
+                    AttributeDefinitions=[dict(AttributeName="id",AttributeType="S")], BillingMode="PAY_PER_REQUEST")
+            except db.meta.client.exceptions.ResourceInUseException:
+                pass
+        table = db.Table(name)
+    return table
+
+
+def load():
+    row = database().get_item(Key={"id":"session"}, ConsistentRead=True).get("Item")
+    if row:
+        return json.loads(row["body"])
+    return dict(version=0, reports=[], pins={}, published={}, offers=dict(added=[],cancelled=[]), plans={}, receipts={})
+
+
+def save(state):
+    version = state["version"]
+    state["version"] += 1
+    body = json.dumps(state, ensure_ascii=False)
+    if len(body.encode()) > 390000:
+        raise HTTPException(507, "Session full")
+    db = database()
+    try:
+        db.put_item(Item=dict(id="session", revision=version+1, body=body),
+            ConditionExpression="attribute_not_exists(id) OR revision = :v",
+            ExpressionAttributeValues={":v":version})
+    except db.meta.client.exceptions.ConditionalCheckFailedException:
+        raise HTTPException(409, "Refresh and retry")
+
+
+def staff(request: Request):
+    if cloud:
+        claims = request.scope["aws.event"]["requestContext"].get("authorizer",{}).get("jwt",{}).get("claims",{})
+        groups = str(claims.get("cognito:groups","")).strip("[]").replace(",", " ").split()
+        if claims.get("token_use") == "access" and "coordinators" in groups:
+            return
+    else:
+        key = os.getenv("RELIEF_SECRET")
+        if key and secrets.compare_digest(request.headers.get("x-relief",""),key):
+            return
+    raise HTTPException(403)
+
+
+def seed():
+    path = root / "session.json"
+    return json.loads(path.read_text("utf8")) if path.exists() and not cloud else dict(groups=[],offers=[],incidents=[],calls=[],reports=[],labels={})
+
+
+def groups(state, iid):
+    if iid not in state["published"]:
+        return [g for g in seed()["groups"] if g["incidentId"] == iid]
+    needs = {}
+    for report in state["published"][iid]["draft"]["reports"]:
+        group = needs.setdefault(report["subject"], {})
+        for resource, qty in report["needs"].items():
+            group[resource] = max(group.get(resource,0),qty)
+    return [dict(id=f"{iid}:{i+1}",needs=n) for i,n in enumerate(needs.values())]
+
+
+def offers(state, iid):
+    return {o["id"]:o for o in seed()["offers"] + state["offers"]["added"] if o["incidentId"] == iid}
+
+
+@app.get("/incidents")
+def public():
+    state = load()
+    result = {}
+    for iid in seed()["incidents"] + list(state["published"]):
+        stock = offers(state,iid)
+        remaining = {}
+        for g in groups(state,iid):
+            for r,n in g["needs"].items():
+                remaining[r] = remaining.get(r,0)+n
+        for oid,o in stock.items():
+            if oid not in state["offers"]["cancelled"]:
+                r = o["resource"]
+                remaining[r] = max(0,remaining.get(r,0)-o["qty"])
+        result[iid] = {"needs":remaining}
+        if iid in state["published"]:
+            entry = state["published"][iid]
+            d = entry["draft"]
+            result[iid].update(hubId=entry["hubId"],kind=d["kind"], village=d["village"],
+                lat=round(d["lat"],2),lon=round(d["lon"],2),at=d["reports"][0]["at"])
+    return result
+
+
+class Submission(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    id: UUID
+    receipt: str = Field(min_length=32,max_length=80)
+
+
+class Report(Submission):
+    village: Literal["Sonamarg","Gund","Kangan"]
+    kind: Literal["power","roof","avalanche","road","other"]
+    exposure: Literal["outdoors","unheated","heated"]
+    people: int = Field(gt=0,le=999)
+    vulnerable: int = Field(ge=0)
+    needs: dict[items,int] = Field(min_length=1)
+    lang: Literal["en","hi"]
+    at: str
+
+
+def digest(token):
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
+def register(s, data):
+    key = str(data.id)
+    token = digest(data.receipt)
+    if key in s["receipts"]:
+        if token != s["receipts"][key]:
+            raise HTTPException(409)
+        return False
+    s["receipts"][key] = token
+    return True
+
+
+@app.post("/reports")
+def report(data: Report):
+    from datetime import datetime, timezone
+    if data.vulnerable > data.people or any(not 1 <= v <= 999 for v in data.needs.values()):
+        raise HTTPException(422)
+    s = load()
+    if register(s,data):
+        village,lat,lon = {"Sonamarg":("सोनमर्ग",34.30,75.29),"Gund":("गुंड",34.26,75.07),
+            "Kangan":("कंगन",34.26,74.91)}[data.village]
+        lang = dict(en="English",hi="अंग्रेज़ी") if data.lang=="en" else dict(en="Hindi",hi="हिंदी")
+        exposure = {"unheated":"बिना हीटिंग","heated":"हीटिंग के साथ","outdoors":"खुले में"}[data.exposure]
+        row = data.model_dump(mode="json",exclude={"receipt","lang"})
+        row.update(at=datetime.now(timezone.utc).isoformat(),subject=str(data.id),lat=lat,lon=lon,language=lang,
+                   summary=dict(en=f"{data.village} · {data.people} people · {data.exposure}",hi=f"{village} · {data.people} लोग · {exposure}"))
+        s["reports"].append(row)
+        save(s)
+    return {"status":"received"}
+
+
+@app.get("/reports/{rid}/status")
+def status(rid: UUID, request: Request):
+    s = load()
+    if s["receipts"].get(str(rid)) != digest(request.headers.get("x-receipt","")):
+        raise HTTPException(404)
+    reviewed = any(r["id"] == str(rid) for p in s["published"].values() for r in p["draft"]["reports"])
+    return {"status":"reviewed" if reviewed else "received"}
+
+
+class Offer(Submission):
+    incidentId: str
+    resource: items
+    qty: int = Field(gt=0,le=999)
+    place: str = Field(min_length=1,max_length=60)
+    supplier: str = Field(min_length=1,max_length=60)
+
+
+@app.post("/offers")
+def pledge(data: Offer):
+    s = load()
+    if not groups(s,data.incidentId) or not data.supplier.strip():
+        raise HTTPException(422)
+    if register(s,data):
+        row = data.model_dump(mode="json",exclude={"receipt","supplier"})
+        row.update({"from":data.supplier,"status":"active","source":"public"})
+        s["offers"]["added"].append(row)
+        save(s)
+    return {"status":"received"}
+
+
+@app.post("/coordinator/offers/confirm",dependencies=[Depends(staff)])
+def confirm(data: Offer):
+    return pledge(data)
+
+
+def private_view(state):
+    return dict(**{k:v for k,v in state.items() if k!="receipts"},baseline=seed())
+
+
+@app.get("/coordinator/board",dependencies=[Depends(staff)])
+def board():
+    return private_view(load())
+
+
+def validate(s,iid,lines):
+    stock = offers(s,iid)
+    needs = {g["id"]:dict(g["needs"]) for g in groups(s,iid)}
+    used = {}
+    delivered = {a["id"]:a for a in s["plans"].get(iid,[]) if a["status"]=="delivered"}
+    previous = {a['id']:a for a in s["plans"].get(iid,[])}
+    if not needs or not isinstance(lines,list):
+        raise HTTPException(422)
+    seen = set()
+    for a in lines:
+        if not isinstance(a,dict) or not all(isinstance(a.get(k),str) for k in ('id','offerId','groupId','resource','status')) or 'qty' not in a:
+            raise HTTPException(422)
+        if a['id'] in seen or a['status'] not in ('proposed','approved','delivered'):
+            raise HTTPException(422)
+        seen.add(a['id'])
+        if a['status']=='delivered':
+            old = previous.get(a['id'])
+            if not old or old['status']=='proposed' or {**old,'status':'delivered'} != a:
+                raise HTTPException(422)
+        oid,gid,r,n = a["offerId"],a["groupId"],a["resource"],a["qty"]
+        if a["id"] in delivered and delivered.pop(a["id"]) != a:
+            raise HTTPException(422)
+        if oid not in stock or gid not in needs or stock[oid]["resource"]!=r or type(n)!=int or n<1:
+            raise HTTPException(422)
+        if a["status"]!="delivered" and oid in s["offers"]["cancelled"]:
+            raise HTTPException(422)
+        used[oid] = used.get(oid,0)+n
+        needs[gid][r] = needs[gid].get(r,0)-n
+    if delivered or (all(a["status"]!="proposed" for a in lines) and (
+            any(v>stock[k]["qty"] for k,v in used.items()) or any(n<0 for g in needs.values() for n in g.values()))):
+        raise HTTPException(422)
+
+
+@app.put("/coordinator/plans/{iid}",dependencies=[Depends(staff)])
+@app.post("/coordinator/incidents",dependencies=[Depends(staff)])
+def update(body: dict, iid: str=""):
+    s = load()
+    if body.get("version") != s["version"]:
+        raise HTTPException(409)
+    if 'key' not in body or 'value' not in body:
+        raise HTTPException(422)
+    key,value = body["key"],body["value"]
+    if (key=="plans") != bool(iid):
+        raise HTTPException(422)
+    if key=="reset":
+        s.update(reports=[],pins={},published={},offers=dict(added=[],cancelled=[]),plans={},receipts={})
+    elif key=="plans" and iid:
+        validate(s,iid,value)
+        s["plans"][iid] = value
+    elif key=="cancel":
+        s["offers"]["cancelled"].append(value)
+    elif key=="pins":
+        if not isinstance(value,dict) or not all(isinstance(k,str) and isinstance(v,str) for k,v in value.items()):
+            raise HTTPException(422)
+        s["pins"] = value
+    elif key=="published":
+        if not isinstance(value,dict):
+            raise HTTPException(422)
+        available = {r['id']:r for r in seed()['reports']+s['reports'] if not r.get('lifeThreat')}
+        used = {r['id'] for p in s['published'].values() for r in p['draft']['reports']}
+        for did,p in value.items():
+            if did in s["published"]:
+                continue
+            if not isinstance(p,dict) or p.get('hubId') not in ('sonamarg-avalanche','gund-power','kangan-roof'):
+                raise HTTPException(422)
+            draft = p.get('draft',{})
+            if not isinstance(draft,dict) or draft.get('id')!=did or not did.startswith(('d-','split-')) or not draft.get('reports'):
+                raise HTTPException(422)
+            rows = []
+            for r in draft['reports']:
+                if not isinstance(r,dict) or r.get('id') not in available or r['id'] in used:
+                    raise HTTPException(422)
+                used.add(r['id'])
+                rows.append(available[r['id']])
+            from collections import Counter
+            village = Counter(r['village'] for r in rows).most_common(1)[0][0]
+            s['published'][did] = dict(hubId=p['hubId'],draft=dict(id=did,reports=rows,kind=rows[0]['kind'],
+                village=village,lat=sum(r['lat'] for r in rows)/len(rows),lon=sum(r['lon'] for r in rows)/len(rows)))
+    else:
+        raise HTTPException(422)
+    save(s)
+    return private_view(s)
+
+
+@app.post("/providers/discover",dependencies=[Depends(staff)])
+def discover(query: main.Search,response: Response):
+    return main.discover(query,response)
+

@@ -1,7 +1,7 @@
-﻿// Fictional drill data. Places are real; every person, shop, number and call is invented.
-// Everything a visitor or coordinator changes is kept on this device only (localStorage).
+import * as initial from './initial.ts'
+import { shared, staffValue, publicRows, update } from './shared.ts'
 import { groupReports, subjects, type Draft, type Kind, type Report } from './reports.ts'
-import { SEED_REPORTS } from './seedReports.ts'
+import { SEED_REPORTS as sourceReports } from './seedReports.ts'
 import type { Allocation, Group, Offer, Resource } from './engine'
 
 export type Lang = 'en' | 'hi'
@@ -87,39 +87,13 @@ export const INCIDENTS: Incident[] = [
   },
 ]
 
-export const GROUP_LABELS: Record<string, Text> = {
-  'snm-drivers': { en: '12 drivers in vehicles, taxi stand', hi: 'टैक्सी स्टैंड पर गाड़ियों में 12 ड्राइवर' },
-  'snm-family': { en: 'Family of 6 in an unheated room', hi: 'बिना हीटिंग वाले कमरे में 6 लोगों का परिवार' },
-  'snm-pilgrims': { en: '8 travellers sheltering in the mosque hall', hi: 'मस्जिद के हॉल में रुके 8 यात्री' },
-  'gund-homes': { en: '20 people in homes without power', hi: 'बिना बिजली वाले घरों में 20 लोग' },
-  'kgn-house': { en: '5 people whose roof collapsed', hi: 'छत गिरने से बेघर 5 लोग' },
-}
-
-export const GROUPS: Group[] = [
-  { id: 'snm-drivers', incidentId: 'sonamarg-avalanche', people: 12, place: 'Sonamarg', exposure: 'outdoors', vulnerable: 0, needs: { blankets: 12, meals: 12 } },
-  { id: 'snm-family', incidentId: 'sonamarg-avalanche', people: 6, place: 'Sonamarg', exposure: 'unheated', vulnerable: 2, needs: { blankets: 6, shelter: 6 } },
-  { id: 'snm-pilgrims', incidentId: 'sonamarg-avalanche', people: 8, place: 'Sonamarg', exposure: 'heated', vulnerable: 1, needs: { meals: 8 } },
-  { id: 'gund-homes', incidentId: 'gund-power', people: 20, place: 'Gund', exposure: 'unheated', vulnerable: 4, needs: { blankets: 10, meals: 20 } },
-  { id: 'kgn-house', incidentId: 'kangan-roof', people: 5, place: 'Kangan', exposure: 'unheated', vulnerable: 1, needs: { shelter: 5, blankets: 5 } },
-]
-
-export const CALLS: Call[] = [
-  { incidentId: 'sonamarg-avalanche', at: '04:40', people: 12, language: { en: 'Kashmiri', hi: 'कश्मीरी' }, summary: { en: 'Truck driver: about a dozen vehicles stopped at the taxi stand, engines off to save fuel, no blankets.', hi: 'ट्रक ड्राइवर: टैक्सी स्टैंड पर करीब दर्जन गाड़ियाँ रुकी हैं, ईंधन बचाने को इंजन बंद, कंबल नहीं।' } },
-  { incidentId: 'sonamarg-avalanche', at: '05:15', people: 6, language: { en: 'Hindi', hi: 'हिंदी' }, summary: { en: 'Mother of four: heater failed, two small children, room is very cold.', hi: 'चार बच्चों की माँ: हीटर ख़राब, दो छोटे बच्चे, कमरा बहुत ठंडा।' } },
-  { incidentId: 'sonamarg-avalanche', at: '06:02', people: 12, language: { en: 'Urdu', hi: 'उर्दू' }, summary: { en: 'Second driver confirms the same group; nobody has eaten since last evening.', hi: 'दूसरे ड्राइवर ने उसी समूह की पुष्टि की; कल शाम से किसी ने खाना नहीं खाया।' } },
-  { incidentId: 'sonamarg-avalanche', at: '07:30', people: 8, language: { en: 'English', hi: 'अंग्रेज़ी' }, summary: { en: 'Travellers in the mosque hall are warm but need food for 8.', hi: 'मस्जिद के हॉल में यात्री गर्म हैं, पर 8 लोगों के लिए खाना चाहिए।' } },
-  { incidentId: 'gund-power', at: '21:10', people: 20, language: { en: 'Kashmiri', hi: 'कश्मीरी' }, summary: { en: 'Sarpanch: about twenty homes without power, elderly residents, blankets running short.', hi: 'सरपंच: करीब बीस घरों में बिजली नहीं, बुज़ुर्ग हैं, कंबल कम पड़ रहे हैं।' } },
-  { incidentId: 'gund-power', at: '07:05', people: 20, language: { en: 'Hindi', hi: 'हिंदी' }, summary: { en: 'Resident: wood is wet, hard to cook; hot meals would help.', hi: 'निवासी: लकड़ी गीली है, खाना बनाना मुश्किल; गर्म खाना मदद करेगा।' } },
-  { incidentId: 'kangan-roof', at: '02:20', people: 5, language: { en: 'Kashmiri', hi: 'कश्मीरी' }, summary: { en: 'Neighbour: roof fell in, family of five out, staying with us tonight only.', hi: 'पड़ोसी: छत गिर गई, पाँच लोगों का परिवार बाहर, आज रात ही हमारे पास।' } },
-]
-
-export const SEED_OFFERS: Offer[] = [
-  { id: 'shop-3', incidentId: 'sonamarg-avalanche', from: 'Shop-3 (Sonamarg market)', place: 'Sonamarg', resource: 'blankets', qty: 12, status: 'active', source: 'seed' },
-  { id: 'hall-gund', incidentId: 'sonamarg-avalanche', from: 'Gund community hall store', place: 'Gund', resource: 'blankets', qty: 12, status: 'active', source: 'seed' },
-  { id: 'dhaba-1', incidentId: 'sonamarg-avalanche', from: 'Dhaba-1 (highway)', place: 'Sonamarg', resource: 'meals', qty: 20, status: 'active', source: 'seed' },
-  { id: 'hotel-2', incidentId: 'sonamarg-avalanche', from: 'Hotel-2 (heated rooms)', place: 'Sonamarg', resource: 'shelter', qty: 6, status: 'active', source: 'seed' },
-  { id: 'gund-kitchen', incidentId: 'gund-power', from: 'Gund mosque kitchen', place: 'Gund', resource: 'meals', qty: 10, status: 'active', source: 'seed' },
-]
+export const GROUPS: Group[] = import.meta.env?.VITE_SHARED === '1' ? [] : initial.GROUPS
+export const SEED_OFFERS: Offer[] = import.meta.env?.VITE_SHARED === '1' ? [] : initial.SEED_OFFERS
+export const CALLS: Call[] = import.meta.env?.VITE_SHARED === '1' ? [] : initial.CALLS
+export const GROUP_LABELS: Record<string, Text> = import.meta.env?.VITE_SHARED === '1' ? {} : initial.GROUP_LABELS
+const baseline = () => staffValue('baseline') as {
+  groups:Group[]; offers:Offer[]; calls:Call[]; labels:Record<string,Text>; reports:Report[]
+} | undefined
 
 // ---- local store ----
 const OFFERS_KEY = 'raahat.relief.offers'
@@ -128,6 +102,7 @@ export const STORE_EVENT = 'raahat-relief-change'
 
 function read<T>(key: string, fallback: T): T {
   try {
+    if (shared) return (staffValue(key) as T) ?? fallback
     const raw = localStorage.getItem(key)
     return raw ? (JSON.parse(raw) as T) : fallback
   } catch {
@@ -135,14 +110,16 @@ function read<T>(key: string, fallback: T): T {
   }
 }
 function write(key: string, value: unknown) {
+  if (shared) return update(key.split('.').pop()!,value)
   localStorage.setItem(key, JSON.stringify(value))
   try { window.dispatchEvent(new Event(STORE_EVENT)) } catch { /* not in a browser */ }
 }
 
 /** Seed offers with any local changes (cancellations) applied, then offers made on this device. */
 export function loadOffers(): Offer[] {
+  if (shared && publicRows()) return []
   const saved = read<{ added: Offer[]; cancelled: string[] }>(OFFERS_KEY, { added: [], cancelled: [] })
-  return [...SEED_OFFERS, ...saved.added].map((o) => (saved.cancelled.includes(o.id) ? { ...o, status: 'cancelled' as const } : o))
+  return [...(baseline()?.offers ?? SEED_OFFERS), ...saved.added].map((o) => (saved.cancelled.includes(o.id) ? { ...o, status: 'cancelled' as const } : o))
 }
 
 export function addOffer(offer: Omit<Offer, 'id' | 'status' | 'source'>): Offer {
@@ -153,6 +130,7 @@ export function addOffer(offer: Omit<Offer, 'id' | 'status' | 'source'>): Offer 
 }
 
 export function cancelOffer(id: string) {
+  if (shared) return update('cancel',id)
   const saved = read<{ added: Offer[]; cancelled: string[] }>(OFFERS_KEY, { added: [], cancelled: [] })
   if (!saved.cancelled.includes(id)) write(OFFERS_KEY, { ...saved, cancelled: [...saved.cancelled, id] })
 }
@@ -162,6 +140,7 @@ export function loadPlan(incidentId: string): Allocation[] | null {
 }
 
 export function savePlan(incidentId: string, allocations: Allocation[] | null) {
+  if (shared) return update('plans',allocations,incidentId)
   const all = read<Record<string, Allocation[]>>(PLAN_KEY, {})
   if (allocations) all[incidentId] = allocations
   else delete all[incidentId]
@@ -169,6 +148,7 @@ export function savePlan(incidentId: string, allocations: Allocation[] | null) {
 }
 
 export function resetDrill() {
+  if (shared) return update('reset',null)
   for (const key of [OFFERS_KEY, PLAN_KEY, REPORTS, PINS, PUBLISHED]) localStorage.removeItem(key)
   try { window.dispatchEvent(new Event(STORE_EVENT)) } catch { /* ignore */ }
 }
@@ -213,7 +193,8 @@ export function submitReport(report: Report) {
 
 export function inbox() {
   const used = new Set(Object.values(publications()).flatMap(p => p.draft.reports.map(r => r.id)))
-  const reports = [...SEED_REPORTS, ...read<Report[]>(REPORTS, [])]
+  const local = import.meta.env?.VITE_SHARED === '1' ? [] : sourceReports
+  const reports = [...(baseline()?.reports ?? local), ...read<Report[]>(REPORTS, [])]
   return groupReports(reports.filter(r => !used.has(r.id)), pins())
 }
 
@@ -235,7 +216,7 @@ export function moveReport(id: string, destination: string) {
     for (const r of remaining) next[r.id] = source.id
   }
   next[id] = target
-  write(PINS, next)
+  return write(PINS, next)
 }
 
 export function preview(d: Draft, hubId: string): Incident {
@@ -256,24 +237,30 @@ export function publish(draft: Draft, hubId: string) {
   const current = inbox().drafts.find(d => d.id === draft.id)
   if (!current || current.reports.map(r => r.id).join() !== draft.reports.map(r => r.id).join()
     || !INCIDENTS.some(i => i.id === hubId) || publications()[draft.id]) throw new Error('Invalid draft')
-  write(PUBLISHED, { ...publications(), [draft.id]: { draft: current, hubId } })
+  return write(PUBLISHED, { ...publications(), [draft.id]: { draft: current, hubId } })
 }
 
 export function allIncidents() {
+  const rows = shared && publicRows()
+  if (rows) return [...INCIDENTS.filter(i => rows[i.id]), ...Object.entries(rows).flatMap(([id,r]) =>
+    r.hubId ? [preview({id,kind:r.kind,village:r.village,lat:r.lat,lon:r.lon,people:0,needs:r.needs,
+      reports:[{at:r.at} as Report]}, r.hubId)] : [])]
   return [...INCIDENTS, ...Object.values(publications()).map(p => preview(p.draft, p.hubId))]
 }
 export function callsFor(id: string): Call[] {
   const entry = publications()[id]
   return entry ? entry.draft.reports.map(({at, language, summary, people}) => ({ incidentId:id, at, language, summary, people }))
-    : CALLS.filter(c => c.incidentId === id)
+    : (baseline()?.calls ?? CALLS).filter(c => c.incidentId === id)
 }
 export function groupsFor(id: string): Group[] {
+  const row = shared && publicRows()?.[id]
+  if (row) return [{id,incidentId:id,needs:row.needs,vulnerable:0,people:0,place:'',exposure:'heated'}]
   const entry = publications()[id]
   return entry ? subjects(entry.draft.reports).map((r,i) => ({
     id: id + ':' + (i+1), incidentId:id, place:r.village, needs:r.needs,
     people:r.people, vulnerable:r.vulnerable, exposure:r.exposure,
-  })) : GROUPS.filter(g => g.incidentId === id)
+  })) : (baseline()?.groups ?? GROUPS).filter(g => g.incidentId === id)
 }
 export function groupLabel(id: string, lang: Lang) {
-  return GROUP_LABELS[id]?.[lang] ?? (lang === 'hi' ? 'समूह ' : 'Group ') + id.split(':')[1]
+  return (baseline()?.labels ?? GROUP_LABELS)[id]?.[lang] ?? (lang === 'hi' ? 'समूह ' : 'Group ') + id.split(':')[1]
 }
