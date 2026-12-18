@@ -30,6 +30,19 @@ node --test tests/pwa.test.mjs
 
 The PWA checks require a completed production build. They verify the manifest, PNG dimensions and generated precache list.
 
+## Coordinator access
+
+For real Cognito authentication, see `../infra/README.md`. Missing Cognito configuration locks the coordinator routes by default.
+
+For the fictional local drill only, opt in to the loopback-only Vite server authentication with:
+
+```powershell
+$env:RAAHAT_LOCAL_AUTH = '1'
+npm.cmd run dev -- --host 127.0.0.1
+```
+
+Open the control room and enter the one-time code printed to the terminal. The server keeps an expiring session in memory and sets an HttpOnly, SameSite=Strict cookie. Signing out generates a new code. Restarting Vite clears all sessions. The same environment variable works with `npm run preview -- --host 127.0.0.1`. Static hosting has no local session endpoint. Leave the variable unset for normal Cognito use.
+
 On Windows PowerShell systems that block npm scripts, use `npm.cmd` in place of `npm`. When working in a restricted workspace, Vite's config loader and Workbox may also need a project-local temporary directory:
 
 ```powershell

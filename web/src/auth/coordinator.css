@@ -1,0 +1,85 @@
+.coordinator-gate {
+  min-height: min(620px, 75dvh);
+  display: grid;
+  align-items: center;
+  padding: clamp(24px, 6vw, 80px) var(--gutter, 24px);
+  color: var(--ink);
+  background: var(--frost, var(--paper));
+  font-family: var(--body);
+  gap: 32px;
+}
+.coordinator-scene {
+  min-height: 140px;
+  aspect-ratio: 16 / 6;
+  width: 100%;
+  background: var(--line) url('/valley.jpg') center 48% / cover no-repeat;
+  border-radius: 4px;
+}
+.coordinator-panel {
+  width: min(100%, 500px);
+  margin-inline: auto;
+  border-block-start: 5px solid var(--accent);
+  padding-block: 24px;
+}
+.coordinator-place { font-size: .875rem; color: var(--muted); margin-bottom: 8px; }
+.coordinator-panel h1 {
+  font: 400 clamp(2rem, 6vw, 3.5rem)/1.12 var(--display, var(--body));
+  margin-bottom: 18px;
+}
+.coordinator-panel:lang(hi) h1 { font-family: var(--body); line-height: 1.4; }
+.coordinator-detail { max-width: 43ch; }
+.coordinator-access {
+  margin-top: 32px;
+  padding-block: 24px;
+  border-block: 1px solid var(--line);
+  display: grid;
+  gap: 16px;
+  font-size: .95rem;
+}
+.coordinator-primary {
+  min-height: 52px;
+  width: 100%;
+  padding: 12px 20px;
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 700;
+  border: 1px solid var(--ink);
+  border-radius: 4px;
+}
+.coordinator-primary:disabled { opacity: .6; cursor: wait; }
+.coordinator-code { display: grid; gap: 8px; margin-bottom: 16px; font-weight: 600; }
+.coordinator-code input {
+  min-height: 50px;
+  padding: 10px 12px;
+  border: 1px solid var(--muted);
+  background: var(--paper);
+  border-radius: 4px;
+}
+.coordinator-access a { display: inline-flex; align-items: center; min-height: 44px; width: fit-content; text-decoration: underline; }
+.coordinator-note { padding-top: 20px; font-size: .875rem; color: var(--muted); }
+.coordinator-session {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px var(--gutter, 24px);
+  color: var(--ink);
+  border-bottom: 1px solid var(--line);
+  font: 500 .875rem/1.4 var(--body);
+}
+.coordinator-session button {
+  min-height: 44px;
+  text-decoration: underline;
+  padding-inline: 12px;
+}
+@media (min-width: 820px) {
+  .coordinator-gate {
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+    gap: clamp(32px, 7vw, 100px);
+  }
+  .coordinator-scene {
+    min-height: 440px;
+    height: 100%;
+    aspect-ratio: auto;
+  }
+}

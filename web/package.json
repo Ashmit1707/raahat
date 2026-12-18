@@ -10,14 +10,17 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource/barlow-condensed": "^5.2.0",
+    "@fontsource/instrument-sans": "^5.3.1",
+    "@fontsource/instrument-serif": "^5.3.1",
+    "@fontsource/noto-sans": "^5.2.0",
+    "@fontsource/noto-sans-devanagari": "^5.2.0",
     "i18next": "^25.2.1",
     "lucide-react": "^0.511.0",
+    "oidc-client-ts": "^3.5.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
-    "react-i18next": "^15.5.2",
-    "@fontsource/barlow-condensed": "^5.2.0",
-    "@fontsource/noto-sans": "^5.2.0",
-    "@fontsource/noto-sans-devanagari": "^5.2.0"
+    "react-i18next": "^15.5.2"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.1.8",
