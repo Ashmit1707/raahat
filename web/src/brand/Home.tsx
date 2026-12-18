@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Check, ChevronDown, Copy, LifeBuoy, MapPin, PackagePlus, Snowflake, TriangleAlert, Undo2, Wind } from 'lucide-react'
+import { Check, ChevronDown, Copy, LifeBuoy, MapPin, PackagePlus, Snowflake, Thermometer, TriangleAlert, Undo2, Wind } from 'lucide-react'
 
 
 import { loadStep, publicNeeds, STEP_KEY, type Step } from '../operations/planDemo'
@@ -163,7 +163,7 @@ export default function Home({ lang }: { lang: Lang }) {
           <p className="rh-reading-place"><MapPin aria-hidden="true" size={18} />{t.place}</p>
           <p className="rh-temp">−6°C</p>
           <ul className="rh-reading-list">
-            <li>{t.feels}</li>
+            <li><Thermometer aria-hidden="true" size={16} />{t.feels}</li>
             <li><Snowflake aria-hidden="true" size={16} />{t.snowing}</li>
             <li><Wind aria-hidden="true" size={16} />{t.wind}</li>
           </ul>

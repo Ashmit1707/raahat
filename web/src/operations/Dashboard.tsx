@@ -49,9 +49,9 @@ function RouteMap({ step, t }: { step: Step; t: OpsCopy }) {
         <path className="ops-map__road" d="M18 156C66 152 104 128 160 124S250 98 292 78" />
         <path className="ops-map__closed" d="M292 78C314 68 332 56 352 44" />
         <path className="ops-map__x" d="M317 57L327 67M327 57L317 67" />
-        <text className="ops-map__place" x="10" y="178">{t.places.kangan}</text>
+        <text className="ops-map__place" x="16" y="178">{t.places.kangan}</text>
         <text className="ops-map__place" x="146" y="148">{t.places.gund}</text>
-        <text className="ops-map__place" x="252" y="104">{t.places.sonamarg}</text>
+        <text className="ops-map__place" x="208" y="84">{t.places.sonamarg}</text>
         <text className="ops-map__place ops-map__place--closed" x="300" y="34">{t.places.zojila}</text>
         {hubOrder.map((h) => {
           const s = hubState(h, step);

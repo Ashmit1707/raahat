@@ -113,7 +113,7 @@ export default function App() {
         <a className="rh-brand" href="#home" aria-label={t.home}>
           <Wordmark lang={lang} />
         </a>
-        {!staffRoute && <a className="rh-staff-link" href="#coordinator"><LockKeyhole size={15} aria-hidden="true" />{t.coordinator}</a>}
+        {!staffRoute && <a className="rh-staff-link" href="#coordinator" title={t.coordinator}><LockKeyhole size={15} aria-hidden="true" /><span className="rh-staff-text">{t.coordinator}</span></a>}
         <div className="rh-lang" role="group" aria-label={t.language}>
           <button type="button" lang="en" aria-pressed={lang === 'en'} onClick={() => setLang('en')}>
             EN

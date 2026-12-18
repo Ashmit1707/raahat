@@ -80,7 +80,12 @@
 .ops-gap svg { flex: none; margin-top: 2px; }
 .ops-gap small { display: block; font-size: 0.875rem; font-weight: 400; color: var(--o-muted); }
 .ops-gap--short { border-color: var(--o-danger); color: var(--o-danger); }
-.ops-line { grid-template-columns: minmax(6.5rem, auto) minmax(0, 1fr); }
+/* A fixed quantity column keeps every route starting at the same edge. */
+.ops-line { grid-template-columns: 10.5rem minmax(0, 1fr); }
+@media (max-width: 520px) {
+  .ops-line { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .ops-line .ops-line__qty { grid-row: auto; }
+}
 .ops-line__qty { grid-row: span 2; font-family: var(--o-display); font-weight: 400; font-size: 1.375rem; line-height: 1.1; }
 .ops-line__route { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
 .ops-status { display: inline-flex; align-items: center; gap: 4px; font-size: 0.8125rem; font-weight: 600; color: var(--o-muted); }
