@@ -106,6 +106,37 @@ export function driverBlanketShortage(step: Step): number {
   return Math.max(0, 12 - blanketsFor(step, 'drivers'));
 }
 
+/**
+ * What the public "Needed" list shows at each step: only the uncovered
+ * shortage, by hub, resource and quantity. Covered needs are not listed,
+ * so nobody brings supplies that are already arranged.
+ */
+export function publicNeeds(step: Step): { id: 'blankets'; qty: number }[] {
+  const qty = driverBlanketShortage(step);
+  return qty > 0 ? [{ id: 'blankets', qty }] : [];
+}
+
+// The drill step is kept on this device so the home page and the coordinator
+// board tell the same story, and leaving the board does not restart the drill.
+export const STEP_KEY = 'raahat.drill.step';
+
+export function loadStep(): Step {
+  try {
+    const value = localStorage.getItem(STEP_KEY);
+    return value && (stepOrder as string[]).includes(value) ? (value as Step) : 'draft';
+  } catch {
+    return 'draft';
+  }
+}
+
+export function saveStep(step: Step): void {
+  try {
+    localStorage.setItem(STEP_KEY, step);
+  } catch {
+    /* private mode: the drill still runs, it just restarts on reload */
+  }
+}
+
 /** Blankets promised to the Gund family. Stays 6 at every step. */
 export function familyBlankets(step: Step): number {
   return blanketsFor(step, 'family');

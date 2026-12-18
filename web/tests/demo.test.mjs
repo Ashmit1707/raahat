@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { actionFor, checkHandover, driverBlanketShortage, familyBlankets, reduce, stepOrder } from '../src/operations/planDemo.ts'
+import { actionFor, checkHandover, driverBlanketShortage, familyBlankets, loadStep, publicNeeds, reduce, saveStep, stepOrder } from '../src/operations/planDemo.ts'
 import { newDraft } from '../src/community/drafts.ts'
 
 test('scripted relief plan preserves the family allocation and resolves the driver shortage', () => {
@@ -15,6 +15,28 @@ test('scripted relief plan preserves the family allocation and resolves the driv
   assert.deepEqual(shortages, [0, 0, 0, 12, 6, 6, 0])
   assert.equal(reduce(step, 'RESET'), 'draft')
   assert.equal(reduce('draft', 'LOG_SHOP7'), 'draft')
+})
+
+test('public needs list shows only the uncovered drill shortage, by resource and quantity', () => {
+  const shown = stepOrder.map((step) => publicNeeds(step))
+  assert.deepEqual(shown.map((list) => list.reduce((sum, n) => sum + n.qty, 0)), [0, 0, 0, 12, 6, 6, 0])
+  for (const list of shown) {
+    for (const need of list) assert.deepEqual(Object.keys(need).sort(), ['id', 'qty'])
+  }
+})
+
+test('saved drill step falls back to the start when storage is missing or invalid', () => {
+  assert.equal(loadStep(), 'draft')
+  const store = new Map()
+  globalThis.localStorage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)) }
+  try {
+    saveStep('rerouted')
+    assert.equal(loadStep(), 'rerouted')
+    store.set('raahat.drill.step', 'unknown')
+    assert.equal(loadStep(), 'draft')
+  } finally {
+    delete globalThis.localStorage
+  }
 })
 
 test('handover requires the demo code and reports partial delivery', () => {

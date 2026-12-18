@@ -41,6 +41,8 @@
 .rh-need-note { font-size: 13px; color: var(--muted); margin-top: 4px; }
 .rh-pledge, .rh-ghost { border: 1px solid #c5d1d9; background: white; border-radius: 999px; padding: 8px 14px; min-height: 44px; font-size: 13px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; font-weight: 500; }
 .rh-pledge.is-on { background: #dcebe8; border-color: #a9c8c0; }
+.rh-needs-none { display: flex; align-items: flex-start; gap: 8px; margin-top: 16px; font-size: 15px; color: var(--muted); }
+.rh-needs-none svg { flex: none; margin-top: 2px; }
 .rh-more { display: inline-flex; align-items: center; gap: 7px; margin-top: 14px; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; min-height: 44px; }
 .rh-info { display: contents; }
 .rh-hub { grid-column: span 5; align-self: start; background: var(--frost); padding: 22px; border-radius: 22px; }

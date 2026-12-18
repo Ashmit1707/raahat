@@ -1,4 +1,4 @@
-import { useReducer } from 'react';
+import { useEffect, useReducer, useState } from 'react';
 import { ArrowRight, Check, RotateCcw, Snowflake, TriangleAlert } from 'lucide-react';
 import {
   actionFor,
@@ -6,7 +6,9 @@ import {
   familyBlankets,
   groups,
   hubState,
+  loadStep,
   planLines,
+  saveStep,
   reduce,
   stepOrder,
   type HubId,
@@ -73,8 +75,27 @@ function RouteMap({ step, t }: { step: Step; t: OpsCopy }) {
 
 export default function Dashboard({ lang }: { lang: Lang }) {
   const t = opsCopy[lang];
-  const [step, dispatch] = useReducer(reduce, 'draft');
+  const [step, dispatch] = useReducer(reduce, undefined, loadStep);
+  // The next action appears under the same finger, so pause briefly after each
+  // step: a double-click must not approve and then confirm a delivery.
+  const [settling, setSettling] = useState(false);
   const action = actionFor[step];
+
+  useEffect(() => {
+    saveStep(step);
+  }, [step]);
+
+  useEffect(() => {
+    if (!settling) return;
+    const id = window.setTimeout(() => setSettling(false), 800);
+    return () => window.clearTimeout(id);
+  }, [settling]);
+
+  const advance = (event: NonNullable<typeof action>) => {
+    if (settling) return;
+    setSettling(true);
+    dispatch(event);
+  };
   const lines = planLines(step);
   const shortage = driverBlanketShortage(step);
   const done = stepOrder.slice(1, stepOrder.indexOf(step) + 1) as Exclude<Step, 'draft'>[];
@@ -153,7 +174,7 @@ export default function Dashboard({ lang }: { lang: Lang }) {
           <p className="ops-note" aria-live="polite">{t.stepNote[step]}</p>
           <div className="ops-actions">
             {action && (
-              <button type="button" className="ops-btn ops-btn--primary" onClick={() => dispatch(action)}>
+              <button type="button" className="ops-btn ops-btn--primary" aria-disabled={settling} onClick={() => advance(action)}>
                 {t.actions[action]}
               </button>
             )}

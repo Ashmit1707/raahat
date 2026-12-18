@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Check, ChevronDown, Copy, LifeBuoy, MapPin, PackagePlus, Snowflake, TriangleAlert, Undo2, Wind } from 'lucide-react'
 
 
+import { loadStep, publicNeeds, STEP_KEY, type Step } from '../operations/planDemo'
 import './home.css'
 
 type Lang = 'en' | 'hi'
@@ -16,7 +17,8 @@ const copy = {
     snowing: 'Snowing since 4 am',
     wind: 'Wind 18 km/h from the north-west',
     needsTitle: 'Needed in Sonamarg today',
-    needsMeta: (n: number) => `${n} open requests`,
+    needsMeta: (n: number) => (n === 1 ? '1 item still needed' : `${n} items still needed`),
+    needsNone: 'Nothing is needed right now. Every request has supplies arranged.',
     pledge: 'I can bring this',
     pledged: 'Demo pledge saved. The simulated drop-off deadline is 6 pm.',
     undo: 'Undo',
@@ -43,7 +45,8 @@ const copy = {
     snowing: 'सुबह 4 बजे से बर्फ़बारी',
     wind: 'उत्तर-पश्चिम से 18 किमी/घंटा हवा',
     needsTitle: 'आज सोनमर्ग में ज़रूरत',
-    needsMeta: (n: number) => `${n} खुली माँगें`,
+    needsMeta: (n: number) => (n === 1 ? '1 चीज़ अभी चाहिए' : `${n} चीज़ें अभी चाहिए`),
+    needsNone: 'अभी किसी चीज़ की ज़रूरत नहीं है। हर माँग के लिए सामान का इंतज़ाम हो चुका है।',
     pledge: 'देने का वादा करें',
     pledged: 'अभ्यास का वादा दर्ज है। काल्पनिक समय सीमा शाम 6 बजे है।',
     undo: 'वापस लें',
@@ -63,11 +66,9 @@ const copy = {
   },
 }
 
-const needs = [
-  { id: 'blankets', qty: 6, en: 'blankets', hi: 'कंबल' },
-  { id: 'meals', qty: 14, en: 'hot meals', hi: 'गर्म खाना' },
-  { id: 'heated_shelter', qty: 6, en: 'heated shelter spaces', hi: 'गर्म आश्रय में जगह' },
-]
+const resourceNames = {
+  blankets: { en: 'blankets', hi: 'कंबल' },
+} as const
 
 const roads = [
   { tone: 'amber', en: { road: 'Srinagar to Sonamarg (NH1)', status: 'Open, one lane', note: 'Carry chains after Kangan' }, hi: { road: 'श्रीनगर से सोनमर्ग (NH1)', status: 'खुली, एक लेन', note: 'कंगन के बाद चेन साथ रखें' } },
@@ -114,10 +115,21 @@ export default function Home({ lang }: { lang: Lang }) {
   const [live, setLive] = useState('')
   const [showSteps, setShowSteps] = useState(false)
   const [copied, setCopied] = useState(false)
+  const [step, setStep] = useState<Step>(loadStep)
+  const needs = publicNeeds(step)
 
   useEffect(() => {
     try { localStorage.setItem(STORE, JSON.stringify(pledges)) } catch { /* private mode */ }
   }, [pledges])
+
+  // Follow the coordinator drill when it runs in another tab.
+  useEffect(() => {
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === STEP_KEY || event.key === null) setStep(loadStep())
+    }
+    window.addEventListener('storage', onStorage)
+    return () => window.removeEventListener('storage', onStorage)
+  }, [])
 
   useEffect(() => {
     if (!copied) return
@@ -163,11 +175,12 @@ export default function Home({ lang }: { lang: Lang }) {
       <section className="rh-band" aria-labelledby="rh-needs-title">
         <header className="rh-band-head">
           <h2 id="rh-needs-title">{t.needsTitle}</h2>
-          <p>{t.needsMeta(needs.length)}</p>
+          {needs.length > 0 && <p>{t.needsMeta(needs.length)}</p>}
         </header>
+        {needs.length === 0 && <p className="rh-needs-none"><Check aria-hidden="true" size={18} />{t.needsNone}</p>}
         <ul className="rh-needs">
           {needs.map((n) => {
-            const c = n[lang]
+            const c = resourceNames[n.id][lang]
             const on = pledges.includes(n.id)
             const label = `${n.qty} ${c}`
             return (
