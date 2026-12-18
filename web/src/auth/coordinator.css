@@ -1,4 +1,4 @@
-.coordinator-gate {
+﻿.coordinator-gate {
   min-height: min(620px, 75dvh);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -40,11 +40,12 @@
   min-height: 52px;
   width: 100%;
   padding: 12px 20px;
-  background: var(--ink);
-  color: var(--paper);
-  font-weight: 700;
-  border: 1px solid var(--ink);
-  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 500;
+  border: 0;
+  border-radius: 0;
+  clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%, 0 8px);
 }
 .coordinator-primary:disabled { opacity: .6; cursor: wait; }
 .coordinator-code { display: grid; gap: 8px; margin-bottom: 16px; font-weight: 600; }
@@ -66,7 +67,7 @@
   justify-content: space-between;
   padding: 8px var(--gutter, 24px);
   color: var(--ink);
-  border-bottom: 1px solid var(--line);
+  background: var(--surface);
   font: 500 .875rem/1.4 var(--body);
 }
 .coordinator-session button {

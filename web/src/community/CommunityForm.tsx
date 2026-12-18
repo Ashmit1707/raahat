@@ -140,9 +140,9 @@ export default function CommunityForm({ lang, mode }: { lang: 'en' | 'hi'; mode:
     <section className="community-flow" lang={lang}>
       <a className="community-back" href="#home"><ArrowLeft size={18} aria-hidden="true" /> {t.home}</a>
       <header className="community-header">
-        <p>{t.scenario}</p>
         <h1>{t[mode]}</h1>
-        <p>{mode === 'request' ? t.requestIntro : t.offerIntro}</p>
+        <p className="community-intro">{mode === 'request' ? t.requestIntro : t.offerIntro}</p>
+        <p className="community-scenario">{t.scenario}</p>
       </header>
       {busy && stage === 'form' && !draft.supply ? <p role="status">{t.loading}</p> : stage === 'form' ? (
         <form onSubmit={review} noValidate>

@@ -1,137 +1,87 @@
+/* Request and offer forms: the same stationery as the home page. Phone first.
+   Filled bars instead of outlined boxes; one button shape with the folder tab's cut corners. */
 .community-flow {
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   width: 100%;
-  max-width: 42rem;
+  max-width: 40rem;
   margin-inline: auto;
-  padding: 1rem 0 3rem;
-  color: var(--ink, #142432);
-  font-family: var(--body, 'Instrument Sans', sans-serif);
+  padding: 8px 0 56px;
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+  line-height: 1.45;
 }
 .community-flow * { box-sizing: border-box; }
 .community-back {
-  display: inline-flex;
-  align-items: center;
-  gap: .5rem;
-  min-height: 48px;
-  font-weight: 600;
-  color: inherit;
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  display: inline-flex; align-items: center; gap: 8px; min-height: 48px;
+  font-weight: 500; color: inherit; text-decoration: none;
 }
-.community-header { margin: 1rem 0 2rem; }
-.community-header p:first-child {
-  font-size: .875rem;
-  font-weight: 600;
-  color: var(--muted, #526574);
-}
+.community-back:hover { text-decoration: underline; text-underline-offset: 4px; }
+.community-header { margin: 16px 0 32px; }
 .community-header h1 {
-  font: 400 clamp(2rem, 8vw, 3rem)/1.15 var(--display, 'Instrument Serif', serif);
-  margin: .5rem 0;
-}
-.community-header p:last-child { line-height: 1.6; color: var(--muted, #526574); }
-.community-flow[lang="hi"] h1 { font-family: var(--body, 'Noto Sans Devanagari', sans-serif); }
-.community-fieldset {
-  border: 0;
-  min-width: 0;
-  padding: 0;
-  margin: 0 0 1.5rem;
-}
-.community-fieldset legend, .community-details label {
-  font-weight: 600;
-  margin-bottom: .6rem;
-}
-.community-choices {
-  border: 1px solid var(--line, #eff4f7);
-  background: var(--surface, #fff);
-  border-radius: 22px;
-  overflow: hidden;
-}
-.community-choices label {
-  display: flex;
-  align-items: center;
-  gap: .75rem;
-  min-height: 56px;
-  padding: .75rem;
-  cursor: pointer;
-}
-.community-choices label + label { border-top: 1px solid var(--line, #eff4f7); }
-.community-choices label.community-selected {
-  background: #eff4f7;
-  font-weight: 600;
-}
-.community-choices input[type="radio"] {
-  flex: 0 0 20px;
-  width: 20px;
-  height: 20px;
   margin: 0;
-  accent-color: #142432;
+  font: 500 clamp(2.5rem, 1.6rem + 4vw, 4rem)/0.95 var(--display);
+  letter-spacing: -0.05em;
 }
-.community-details { display: grid; gap: 1rem; }
-.community-details label { display: grid; gap: .5rem; margin: 0; }
-.community-details select, .community-details input {
-  width: 100%;
-  min-height: 48px;
-  border: 1px solid #c5d1d9;
-  border-radius: 22px;
-  appearance: auto;
-  background: var(--surface, white);
-  color: inherit;
-  font: inherit;
-  font-weight: 400;
-  padding: .75rem;
-}
-.community-actions { display: flex; flex-direction: column; gap: .75rem; }
-.community-flow button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: .5rem;
-  width: 100%;
-  min-height: 48px;
-  padding: .65rem 1rem;
-  border-radius: 22px;
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-}
-.community-primary { background: #000; color: #fff; border: 1px solid #000; }
-.community-secondary { background: transparent; color: inherit; border: 1px solid #c5d1d9; }
-.community-flow button:disabled { opacity: .55; cursor: wait; }
-.community-flow :is(button, a, input, select):focus-visible { outline: 3px solid #9f3026; outline-offset: 3px; }
-.community-danger, .community-review {
-  padding: 1.25rem;
-  background: var(--surface, white);
-  border: 1px solid var(--line, #eff4f7);
-}
-.community-danger { border: 1px solid #e7c6c2; color: #9f3026; }
-.community-flow h2 { margin: .5rem 0; font-size: 1.25rem; font-weight: 600; }
-.community-danger p, .community-review p { line-height: 1.6; margin: .5rem 0 1rem; }
-.community-review dl { margin: 1rem 0 1.5rem; border-top: 1px solid var(--line, #eff4f7); }
-.community-review dl > div {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 1rem;
-  padding: .9rem 0;
-  border-bottom: 1px solid var(--line, #eff4f7);
-}
-.community-review dt { color: var(--muted, #526574); }
-.community-review dd { margin: 0; font-weight: 600; text-align: right; overflow-wrap: anywhere; }
-.community-error { color: #9f3026; font-weight: 600; }
-.community-status {
-  padding: .75rem 0;
-  border-top: 1px solid var(--line, #eff4f7);
-  margin-top: 1.25rem;
-  color: var(--muted, #526574);
-  font-size: .875rem;
-  font-weight: 600;
-}
+.community-flow[lang="hi"] h1 { line-height: 1.15; letter-spacing: -0.01em; }
+.community-intro { margin-top: 16px; font-size: clamp(1.25rem, 1.1rem + 0.7vw, 1.625rem); line-height: 1.3; }
+.community-scenario { margin-top: 12px; color: var(--muted); font-size: 0.875rem; }
 
-.community-flow button { border-radius: 999px; }
-.community-choices { border-color: var(--line); }
-.community-review, .community-danger { border-radius: 22px; background: var(--frost); }
-.community-danger { background: var(--danger-wash); }
-.community-back { text-decoration: none; font-size: 14px; }
-.community-back:hover { text-decoration: underline; }
-.community-choices label.community-selected { background: var(--frost); }
-.community-header p:first-child { font-weight: 400; }
-.community-details select, .community-details input { border-radius: 14px; }
+.community-fieldset { border: 0; min-width: 0; padding: 0; margin: 0 0 28px; }
+.community-fieldset legend, .community-details label { font-weight: 500; margin-bottom: 12px; }
+.community-choices { display: grid; gap: 6px; }
+.community-choices label {
+  display: flex; align-items: center; gap: 14px; min-height: 56px; padding: 12px 18px;
+  background: var(--surface); border-radius: 6px; cursor: pointer;
+  transition: background-color 160ms var(--ease), transform 160ms var(--ease);
+}
+.community-choices label:hover { background: var(--sage); }
+.community-choices label:active { transform: scale(0.99); }
+.community-choices label.community-selected { background: var(--blush); font-weight: 500; }
+.community-choices input[type="radio"] { flex: 0 0 20px; width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
+
+.community-details { display: grid; gap: 18px; }
+.community-details label { display: grid; gap: 8px; margin: 0; }
+.community-details select, .community-details input {
+  width: 100%; min-height: 56px; padding: 12px 16px;
+  border: 2px solid transparent; border-radius: 6px; background: var(--accent-ink);
+  appearance: auto; color: inherit; font: inherit; font-weight: 400;
+}
+.community-details select:focus, .community-details input:focus { border-color: var(--accent); }
+
+.community-actions { display: flex; flex-direction: column; gap: 8px; }
+.community-flow button {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  width: 100%; min-height: 56px; padding: 14px 22px;
+  border: 0; border-radius: 0;
+  clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%, 0 8px);
+  font: inherit; font-weight: 500; cursor: pointer;
+  transition: transform 160ms var(--ease), background-color 160ms var(--ease);
+}
+.community-flow button:active { transform: scale(0.98); }
+.community-primary { background: var(--accent); color: var(--accent-ink); }
+.community-primary:hover { background: #3b4830; }
+.community-secondary { background: var(--surface); color: var(--ink); }
+.community-secondary:hover { background: var(--sage); }
+.community-flow button:disabled { opacity: 0.55; cursor: wait; }
+.community-flow :is(button, a, input, select):focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+.community-danger, .community-review { padding: 24px 20px; border-radius: 6px; background: var(--accent-ink); }
+.community-danger { background: var(--blush); color: var(--danger); }
+.community-flow h2 { margin: 0 0 8px; font-size: clamp(1.25rem, 1.1rem + 0.7vw, 1.625rem); font-weight: 500; letter-spacing: -0.02em; line-height: 1.15; }
+.community-danger p, .community-review p { margin: 8px 0 16px; }
+.community-review dl { display: grid; gap: 4px; margin: 16px 0 24px; }
+.community-review dl > div {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 16px;
+  padding: 12px 14px; background: var(--paper); border-radius: 4px;
+}
+.community-review dt { color: var(--muted); }
+.community-review dd { margin: 0; font-weight: 500; text-align: right; overflow-wrap: anywhere; }
+.community-error { color: var(--danger); font-weight: 500; }
+.community-status {
+  margin-top: 24px; padding: 12px 16px; border-radius: 6px;
+  background: var(--surface); color: var(--muted); font-size: 0.875rem; font-weight: 500;
+}
+@media (prefers-reduced-motion: reduce) {
+  .community-choices label, .community-flow button { transition: none; }
+}
