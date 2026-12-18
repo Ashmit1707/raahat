@@ -1,0 +1,147 @@
+[
+  {
+    "id": "demo-0",
+    "name": "Pine Valley Relief",
+    "category": "NGO",
+    "location": {
+      "latitude": 34.266,
+      "longitude": 74.91
+    },
+    "capabilities": [
+      "blankets",
+      "meals",
+      "water",
+      "winter_clothing"
+    ],
+    "contact": "desk0@example.invalid"
+  },
+  {
+    "id": "demo-1",
+    "name": "Sindh Kitchen",
+    "category": "Restaurant",
+    "location": {
+      "latitude": 34.275,
+      "longitude": 74.923
+    },
+    "capabilities": [
+      "meals",
+      "water"
+    ],
+    "contact": null
+  },
+  {
+    "id": "demo-2",
+    "name": "Riverbend Lodge",
+    "category": "Hotel",
+    "location": {
+      "latitude": 34.27,
+      "longitude": 74.94
+    },
+    "capabilities": [
+      "blankets",
+      "heated_shelter",
+      "meals"
+    ],
+    "contact": null
+  },
+  {
+    "id": "demo-3",
+    "name": "Kangan Neighbours",
+    "category": "Resident group",
+    "location": {
+      "latitude": 34.259,
+      "longitude": 74.897
+    },
+    "capabilities": [
+      "winter_clothing",
+      "blankets"
+    ],
+    "contact": "desk3@example.invalid"
+  },
+  {
+    "id": "demo-4",
+    "name": "Willow Hall",
+    "category": "Community centre",
+    "location": {
+      "latitude": 34.29,
+      "longitude": 74.98
+    },
+    "capabilities": [
+      "meals",
+      "heated_shelter",
+      "blankets"
+    ],
+    "contact": null
+  },
+  {
+    "id": "demo-5",
+    "name": "Mountain Care",
+    "category": "Hospital",
+    "location": {
+      "latitude": 34.261,
+      "longitude": 74.9
+    },
+    "capabilities": [
+      "medical_supplies",
+      "ambulances"
+    ],
+    "contact": null
+  },
+  {
+    "id": "demo-6",
+    "name": "Gund Collective",
+    "category": "NGO",
+    "location": {
+      "latitude": 34.28,
+      "longitude": 75.09
+    },
+    "capabilities": [
+      "blankets",
+      "meals",
+      "winter_clothing",
+      "water"
+    ],
+    "contact": "desk6@example.invalid"
+  },
+  {
+    "id": "demo-7",
+    "name": "Glacier Inn",
+    "category": "Hotel",
+    "location": {
+      "latitude": 34.303,
+      "longitude": 75.29
+    },
+    "capabilities": [
+      "heated_shelter",
+      "meals",
+      "blankets"
+    ],
+    "contact": null
+  },
+  {
+    "id": "demo-8",
+    "name": "Snowline Transit",
+    "category": "Ambulance service",
+    "location": {
+      "latitude": 34.3,
+      "longitude": 75.26
+    },
+    "capabilities": [
+      "ambulances"
+    ],
+    "contact": null
+  },
+  {
+    "id": "demo-9",
+    "name": "High Pass Pharmacy",
+    "category": "Pharmacy",
+    "location": {
+      "latitude": 34.3,
+      "longitude": 75.28
+    },
+    "capabilities": [
+      "medical_supplies"
+    ],
+    "contact": "desk9@example.invalid"
+  }
+]
