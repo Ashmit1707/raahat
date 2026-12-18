@@ -1,0 +1,70 @@
+{
+  "started_utc": "2026-12-18T15:25:12.719144+00:00",
+  "region": "ap-south-1",
+  "sdk": "1.45.3",
+  "revision": "9aeebcc8ddd88ee7077aec8482b58df77e802f39",
+  "origin": "Sonamarg",
+  "retry_limit": 0,
+  "checks": [
+    {
+      "check": "SearchNearby",
+      "resource": "blankets",
+      "radius_km": 60,
+      "categories": [
+        "home_specialty_store",
+        "department_store",
+        "social_service"
+      ],
+      "max_results": 30,
+      "http": 200,
+      "returned": 30,
+      "matches": 30,
+      "with_contact": 6,
+      "elapsed_ms": 721
+    },
+    {
+      "check": "SearchNearby",
+      "resource": "meals",
+      "radius_km": 10,
+      "categories": [
+        "restaurant",
+        "catering_and_other_food_services",
+        "gurdwara"
+      ],
+      "max_results": 30,
+      "http": 200,
+      "returned": 28,
+      "matches": 28,
+      "with_contact": 9,
+      "elapsed_ms": 176
+    },
+    {
+      "check": "SearchNearby",
+      "resource": "heated_shelter",
+      "radius_km": 10,
+      "categories": [
+        "hotel",
+        "guest_house",
+        "civic-community_center",
+        "hostel"
+      ],
+      "max_results": 30,
+      "http": 200,
+      "returned": 30,
+      "matches": 30,
+      "with_contact": 22,
+      "elapsed_ms": 175
+    },
+    {
+      "check": "CalculateRouteMatrix",
+      "origins": 1,
+      "destinations": 3,
+      "target": "nearest distinct leads",
+      "http": 200,
+      "durations_returned": 3,
+      "cell_errors": [],
+      "elapsed_ms": 1681
+    }
+  ],
+  "finished_utc": "2026-12-18T15:25:15.537336+00:00"
+}
