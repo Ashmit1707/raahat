@@ -1,8 +1,9 @@
-﻿import { useEffect, useState } from 'react'
+import Inbox from './Inbox'
+import { useEffect, useState } from 'react'
 import { ArrowRight, Check, Pencil, PhoneIncoming, Play, RotateCcw, Trash2, TriangleAlert, X } from 'lucide-react'
-import { callsFor, cancelOffer, GROUP_LABELS, groupsFor, INCIDENTS, loadPlan, offersFor, resetDrill, RESOURCE_NAMES, savePlan, STORE_EVENT, type Lang } from './data'
+import { villageName, callsFor, cancelOffer, groupLabel, groupsFor, allIncidents, loadPlan, offersFor, resetDrill, RESOURCE_NAMES, savePlan, type Lang } from './data'
 import { planDistribution, validatePlan, type Allocation } from './engine'
-import { useOffers } from './useRelief'
+import { useOffers, timeAgo } from './useRelief'
 import './relief.css'
 
 const copy = {
@@ -21,7 +22,7 @@ const copy = {
     valid: 'Plan checked: no supplier over-promised, no group over-supplied.',
     reset: 'Reset drill', handover: 'Open handover check',
     edit: 'Edit', doneEdit: 'Done', edited: 'edited', amount: 'Amount', supplier: 'From', recipient: 'To', remove: 'Remove line',
-    problems: 'Fix these before approving:',
+    problems: 'Fix the highlighted amounts before approving.',
     over: (from: string, used: number, qty: number) => `${from} would give ${used}, but pledged only ${qty}.`,
     extra: (who: string, got: number, need: number, r: string) => `${who} would get ${got} ${r}, but needs ${need}.`,
   },
@@ -49,18 +50,22 @@ const copy = {
 export default function Board({ lang }: { lang: Lang }) {
   const t = copy[lang]
   const offers = useOffers()
-  const [id, setId] = useState(INCIDENTS[0].id)
-  const [plan, setPlan] = useState<Allocation[] | null>(() => loadPlan(INCIDENTS[0].id))
+  const incidents = allIncidents()
+  const [selected, setId] = useState(incidents[0].id)
+  const inc = incidents.find(i => i.id === selected) ?? incidents[0]
+  const id = inc.id
+  const [failed, setFailed] = useState(false)
+  // useOffers refreshes the board on local writes and cross-tab storage events.
+  const plan = loadPlan(id)
   const [editing, setEditing] = useState('')
 
   useEffect(() => {
-    const refresh = () => setPlan(loadPlan(id))
-    refresh()
-    window.addEventListener(STORE_EVENT, refresh)
-    return () => window.removeEventListener(STORE_EVENT, refresh)
+    setEditing('')
+    const tabs = document.querySelector<HTMLElement>('.rl-tabs')
+    const current = tabs?.querySelector<HTMLElement>('[aria-pressed="true"]')
+    if (tabs && current) tabs.scrollLeft = current.offsetLeft - tabs.offsetLeft
   }, [id])
 
-  const inc = INCIDENTS.find((i) => i.id === id)!
   const groups = groupsFor(id)
   const mine = offersFor(id, offers)
   const calls = callsFor(id)
@@ -73,14 +78,20 @@ export default function Board({ lang }: { lang: Lang }) {
     return { g, r, qty: n - got }
   })).filter((s) => s.qty > 0) : []
   const problems = plan ? validatePlan(groups, mine, live) : []
-  const issues = plan ? [
-    ...mine.map((o) => ({ o, used: live.filter((a) => a.offerId === o.id).reduce((s, a) => s + a.qty, 0) })).filter(({ o, used }) => used > o.qty).map(({ o, used }) => t.over(o.from, used, o.qty)),
-    ...groups.flatMap((g) => (Object.keys(RESOURCE_NAMES) as (keyof typeof RESOURCE_NAMES)[]).map((r) => ({ g, r, got: live.filter((a) => a.groupId === g.id && a.resource === r).reduce((s, a) => s + a.qty, 0) })).filter(({ g, r, got }) => got > (g.needs[r] ?? 0)).map(({ g, r, got }) => t.extra(GROUP_LABELS[g.id][lang], got, g.needs[r] ?? 0, RESOURCE_NAMES[r][lang])))
-  ] : []
+  function issuesFor(line: Allocation) {
+    const messages: string[] = []
+    const offer = offerOf(line.offerId)
+    const used = live.filter(a => a.offerId === line.offerId).reduce((n,a) => n+a.qty,0)
+    if (offer && used > offer.qty) messages.push(t.over(offer.from, used, offer.qty))
+    const need = groups.find(g => g.id === line.groupId)?.needs[line.resource] ?? 0
+    const got = live.filter(a => a.groupId === line.groupId && a.resource === line.resource).reduce((n,a) => n+a.qty,0)
+    if (got > need) messages.push(t.extra(groupLabel(line.groupId, lang), got, need, RESOURCE_NAMES[line.resource][lang]))
+    return messages
+  }
   const spare = (r: string) => active.filter((o) => o.resource === r).reduce((s, o) => s + o.qty, 0) - live.filter((a) => a.resource === r && offerOf(a.offerId)?.status === 'active').reduce((s, a) => s + a.qty, 0)
   const canCover = shortages.some((s) => spare(s.r) > 0)
 
-  const save = (next: Allocation[] | null) => { setPlan(next); savePlan(id, next) }
+  const save = (next: Allocation[] | null) => { try { savePlan(id, next); setFailed(false) } catch { setFailed(true) } }
   const run = () => save(planDistribution(groups, mine, plan ?? []).allocations)
   const approveAll = () => save(live.map((a) => (a.status === 'proposed' ? { ...a, status: 'approved' } : a)))
   const deliver = (aid: string) => save(live.map((a) => (a.id === aid ? { ...a, status: 'delivered' } : a)))
@@ -90,7 +101,7 @@ export default function Board({ lang }: { lang: Lang }) {
   const status = { proposed: t.proposed, approved: t.approved, delivered: t.delivered }
   const openNeed = (iid: string) => {
     const p = loadPlan(iid)
-    return p === null ? null : groupsFor(iid).reduce((s, g) => s + Object.entries(g.needs).reduce((x, [r, n]) => x + Math.max(0, (n ?? 0) - p.filter((a) => a.groupId === g.id && a.resource === r).reduce((y, a) => y + a.qty, 0)), 0), 0)
+    return p === null ? null : groupsFor(iid).reduce((s, g) => s + Object.entries(g.needs).reduce((x, [r, n]) => x + Math.max(0, (n ?? 0) - p.filter((a) => (a.status === 'delivered' || offers.some(o => o.id === a.offerId && o.status === 'active')) && a.groupId === g.id && a.resource === r).reduce((y, a) => y + a.qty, 0)), 0), 0)
   }
 
   return (
@@ -100,8 +111,10 @@ export default function Board({ lang }: { lang: Lang }) {
         <p className="rl-note">{t.sim}</p>
       </header>
 
+      <Inbox lang={lang} select={setId} />
+      {failed && <p role="alert">{lang === 'hi' ? 'सहेजा नहीं गया' : 'Could not save changes'}</p>}
       <nav className="rl-tabs" aria-label={t.incidents}>
-        {INCIDENTS.map((i) => {
+        {incidents.map((i) => {
           const n = openNeed(i.id)
           return (
             <button key={i.id} type="button" aria-pressed={i.id === id} onClick={() => setId(i.id)}>
@@ -112,17 +125,18 @@ export default function Board({ lang }: { lang: Lang }) {
         })}
       </nav>
 
+      <h2 className="rl-current" role="status">{inc.title[lang]}</h2>
       <div className="rl-board-grid">
         <section className="rl-panel" aria-labelledby="rl-calls">
           <h2 id="rl-calls"><PhoneIncoming size={22} aria-hidden="true" />{t.calls}</h2>
           <p className="rl-panel-sum">{t.callsSum(calls.length, groups.reduce((s, g) => s + g.people, 0))}</p>
           <ol className="rl-calls">
-            {calls.map((c) => <li key={c.at + c.summary.en}><span className="rl-time">{c.at} · {c.language[lang]}</span><p>{c.summary[lang]}</p></li>)}
+            {calls.map((c) => <li key={c.at + c.summary.en}><span className="rl-time">{c.at.includes('T') ? timeAgo(c.at, lang) : c.at} · {c.language[lang]}</span><p>{c.summary[lang]}</p></li>)}
           </ol>
           <h3>{t.groups}</h3>
           <ul className="rl-groups">
             {groups.map((g) => (
-              <li key={g.id}><span>{GROUP_LABELS[g.id][lang]}</span>
+              <li key={g.id}><span>{groupLabel(g.id, lang)}</span>
                 <span className="rl-chips">{Object.entries(g.needs).map(([r, n]) => <em key={r}>{n} {RESOURCE_NAMES[r as keyof typeof RESOURCE_NAMES][lang]}</em>)}</span></li>
             ))}
           </ul>
@@ -134,10 +148,10 @@ export default function Board({ lang }: { lang: Lang }) {
           <ul className="rl-offers">
             {mine.map((o) => (
               <li key={o.id} className={o.status === 'cancelled' ? 'is-off' : ''}>
-                <div><strong>{o.qty} {RESOURCE_NAMES[o.resource][lang]}</strong><span>{o.from} · {o.place}</span></div>
+                <div><strong>{o.qty} {RESOURCE_NAMES[o.resource][lang]}</strong><span>{o.from} · {villageName(o.place,lang)}</span></div>
                 {o.source === 'public' && o.status === 'active' && <em className="rl-tag">{t.fromPublic}</em>}
                 {o.status === 'cancelled' ? <em className="rl-tag rl-tag--off">{t.cancelled}</em> : (
-                  <button type="button" className="rl-btn rl-btn--small rl-btn--quiet" onClick={() => cancelOffer(o.id)}><X size={16} aria-hidden="true" />{t.cancel}</button>
+                  <button type="button" className="rl-btn rl-btn--small rl-btn--quiet" onClick={() => { try { cancelOffer(o.id); setFailed(false) } catch { setFailed(true) } }}><X size={16} aria-hidden="true" />{t.cancel}</button>
                 )}
               </li>
             ))}
@@ -156,25 +170,28 @@ export default function Board({ lang }: { lang: Lang }) {
                 {live.map((a) => (
                   <li key={a.id} className={`is-${a.status}`}>
                     <strong>{a.qty} {RESOURCE_NAMES[a.resource][lang]}</strong>
-                    <span>{offerOf(a.offerId)?.from} → {GROUP_LABELS[a.groupId][lang]}</span>
+                    <span>{offerOf(a.offerId)?.from} → {groupLabel(a.groupId, lang)}</span>
                     <span className="rl-line-end">
                       <em className="rl-tag">{status[a.status]}{a.manual ? ` · ${t.edited}` : ''}</em>
                       {a.status === 'approved' && <button type="button" className="rl-btn rl-btn--small rl-btn--quiet" onClick={() => deliver(a.id)}><Check size={16} aria-hidden="true" />{t.deliver}</button>}
                       {a.status !== 'delivered' && <button type="button" className="rl-btn rl-btn--small rl-btn--quiet" aria-expanded={editing === a.id} onClick={() => setEditing(editing === a.id ? '' : a.id)}><Pencil size={16} aria-hidden="true" />{editing === a.id ? t.doneEdit : t.edit}</button>}
                     </span>
+                    {problems.length > 0 && <div className="rl-line-errors">
+                      {issuesFor(a).map(message => <p className="rl-error" key={message}>{message}</p>)}
+                    </div>}
                     {editing === a.id && (
                       <div className="rl-edit">
                         <label className="rl-field"><span>{t.amount}</span>
-                          <input type="number" inputMode="numeric" min={1} value={a.qty} onChange={(e) => change(a.id, { qty: Math.max(1, Number(e.target.value) || 1) })} />
+                          <input type="number" inputMode="numeric" min={1} value={a.qty} onChange={(e) => change(a.id, { qty: Math.max(1, Math.floor(Number(e.target.value) || 1)) })} />
                         </label>
                         <label className="rl-field"><span>{t.supplier}</span>
                           <select value={a.offerId} onChange={(e) => change(a.id, { offerId: e.target.value })}>
-                            {active.filter((o) => o.resource === a.resource).map((o) => <option key={o.id} value={o.id}>{o.from} · {o.place} ({o.qty})</option>)}
+                            {active.filter((o) => o.resource === a.resource).map((o) => <option key={o.id} value={o.id}>{o.from} · {villageName(o.place,lang)} ({o.qty})</option>)}
                           </select>
                         </label>
                         <label className="rl-field"><span>{t.recipient}</span>
                           <select value={a.groupId} onChange={(e) => change(a.id, { groupId: e.target.value })}>
-                            {groups.filter((g) => (g.needs[a.resource] ?? 0) > 0).map((g) => <option key={g.id} value={g.id}>{GROUP_LABELS[g.id][lang]}</option>)}
+                            {groups.filter((g) => (g.needs[a.resource] ?? 0) > 0).map((g) => <option key={g.id} value={g.id}>{groupLabel(g.id, lang)}</option>)}
                           </select>
                         </label>
                         <button type="button" className="rl-btn rl-btn--small rl-btn--quiet" onClick={() => remove(a.id)}><Trash2 size={16} aria-hidden="true" />{t.remove}</button>
@@ -183,11 +200,11 @@ export default function Board({ lang }: { lang: Lang }) {
                   </li>
                 ))}
               </ul>
-              {problems.length > 0 && <div className="rl-alert" role="alert"><TriangleAlert size={20} aria-hidden="true" /><div><p>{t.problems}</p><ul>{issues.map((p) => <li key={p}>{p}</li>)}</ul></div></div>}
+              {problems.length > 0 && <div className="rl-alert" role="alert"><TriangleAlert size={20} aria-hidden="true" /><div><p>{t.problems}</p></div></div>}
               {live.some((a) => a.status === 'proposed') && <button type="button" className="rl-btn rl-btn--wide" onClick={approveAll} disabled={problems.length > 0}><Check size={20} aria-hidden="true" />{t.approve}</button>}
               <h3>{t.shortTitle}</h3>
               {shortages.length ? (
-                <ul className="rl-short">{shortages.map((s) => <li key={s.g.id + s.r}><strong>{s.qty} {RESOURCE_NAMES[s.r as keyof typeof RESOURCE_NAMES][lang]}</strong> · {GROUP_LABELS[s.g.id][lang]}</li>)}</ul>
+                <ul className="rl-short">{shortages.map((s) => <li key={s.g.id + s.r}><strong>{s.qty} {RESOURCE_NAMES[s.r as keyof typeof RESOURCE_NAMES][lang]}</strong> · {groupLabel(s.g.id, lang)}</li>)}</ul>
               ) : <p className="rl-ok"><Check size={18} aria-hidden="true" />{t.shortNone}</p>}
               {!problems.length && <p className="rl-note">{t.valid}</p>}
             </>
@@ -197,7 +214,7 @@ export default function Board({ lang }: { lang: Lang }) {
 
       <div className="rl-actions rl-board-foot">
         <a className="rl-btn rl-btn--quiet" href="#handover">{t.handover}</a>
-        <button type="button" className="rl-btn rl-btn--quiet" onClick={resetDrill}><RotateCcw size={18} aria-hidden="true" />{t.reset}</button>
+        <button type="button" className="rl-btn rl-btn--quiet" onClick={() => { try { resetDrill(); setId(incidents[0].id); setEditing(''); setFailed(false) } catch { setFailed(true) } }}><RotateCcw size={18} aria-hidden="true" />{t.reset}</button>
       </div>
     </div>
   )

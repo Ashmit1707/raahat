@@ -31,7 +31,7 @@ export default function Handover({ lang }: { lang: Lang }) {
   return (
     <div className="ops" lang={lang}>
       <header className="ops-head">
-        <p className="ops-tag">{t.sim}</p>
+        <p className="ops-tag">{lang === 'hi' ? 'अलग अभ्यास · वितरण योजना से जुड़ा नहीं है' : 'Standalone drill · Independent of the distribution plan'}</p>
         <h1>{t.title}</h1>
         <p className="ops-cond"><strong>{t.route}</strong><br />{t.expect(HANDOVER_EXPECTED)}</p>
         <a className="ops-link" href="#dashboard">{t.back}</a>

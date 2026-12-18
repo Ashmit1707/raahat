@@ -53,3 +53,15 @@
   .rh-staff-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .rh-lang { order: 2; }
 }
+
+.rh-lang, .rh-lang button { border-radius: 0; }
+.rh-lang button, .rh-staff-link { min-height: 48px; }
+.rh-main:has(.rl-landing) { padding-bottom: 0; }
+.rh-shell :is(.rl-btn,.ops-btn,.coordinator-primary,.rh-lang button):focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: -6px;
+}
+@media (max-width: 360px) {
+  .rh-top { gap: 2px; }
+  .rh-lang button { padding-inline: 7px; }
+}

@@ -1,11 +1,12 @@
-﻿import { useEffect, useState, type FormEvent } from 'react'
-import { ArrowLeft, Check, MapPin, Minus, Plus } from 'lucide-react'
-import { addOffer, groupsFor, INCIDENTS, offersFor, RESOURCE_NAMES, type Lang } from './data'
+﻿import { createElement, useEffect, useState, type FormEvent } from 'react'
+import { Layers, Soup, Bed, ArrowLeft, Check, MapPin, Minus, Plus } from 'lucide-react'
+import { addOffer, villageName, groupsFor, allIncidents, offersFor, RESOURCE_NAMES, type Lang } from './data'
 import { stillNeeded, type Offer, type Resource } from './engine'
 import { incidentIdFromHash, timeAgo, useOffers } from './useRelief'
 import './relief.css'
 
 const PLACES = ['Sonamarg', 'Gund', 'Kangan', 'Srinagar', 'Ganderbal']
+const icons = { blankets: Layers, meals: Soup, shelter: Bed }
 const RESOURCES: Resource[] = ['blankets', 'meals', 'shelter']
 
 const copy = {
@@ -15,7 +16,7 @@ const copy = {
     pledgeTitle: 'Pledge supplies', what: 'What can you give?', open: (n: number) => `${n} still needed`, enough: 'Covered',
     howMany: 'How many?', fewer: 'One fewer', more: 'One more',
     unit: { blankets: 'blankets', meals: 'meals', shelter: 'beds' } as Record<Resource, string>,
-    who: 'Your name, shop or organisation', whoHint: 'Shown to the coordinator only.',
+    who: 'Fictional name or shop', whoHint: 'Shown to the coordinator only.',
     from: 'Where are the supplies now?',
     submit: 'Pledge to this incident',
     error: 'Add your name or shop so the hub knows who is coming.',
@@ -30,7 +31,7 @@ const copy = {
     pledgeTitle: 'सामान देने का वादा', what: 'आप क्या दे सकते हैं?', open: (n: number) => `${n} और चाहिए`, enough: 'पूरा',
     howMany: 'कितने?', fewer: 'एक कम', more: 'एक ज़्यादा',
     unit: { blankets: 'कंबल', meals: 'खाने', shelter: 'बिस्तर' } as Record<Resource, string>,
-    who: 'आपका नाम, दुकान या संस्था', whoHint: 'सिर्फ़ समन्वयक को दिखेगा।',
+    who: 'काल्पनिक नाम या दुकान', whoHint: 'सिर्फ़ समन्वयक को दिखेगा।',
     from: 'सामान अभी कहाँ है?',
     submit: 'इस घटना के लिए वादा करें',
     error: 'अपना नाम या दुकान लिखें ताकि केंद्र जाने कि कौन आ रहा है।',
@@ -45,7 +46,7 @@ export default function IncidentPage({ lang }: { lang: Lang }) {
   const t = copy[lang]
   const [id, setId] = useState(incidentIdFromHash)
   const offers = useOffers()
-  const inc = INCIDENTS.find((i) => i.id === id)
+  const inc = allIncidents().find((i) => i.id === id)
   const [resource, setResource] = useState<Resource | null>(null)
   const [qty, setQty] = useState(5)
   const [who, setWho] = useState('')
@@ -54,7 +55,7 @@ export default function IncidentPage({ lang }: { lang: Lang }) {
   const [done, setDone] = useState<Offer | null>(null)
 
   useEffect(() => {
-    const onHash = () => { setId(incidentIdFromHash()); setDone(null); window.scrollTo(0, 0) }
+    const onHash = () => { setId(incidentIdFromHash()); setDone(null); setResource(null); setQty(5); setWho(''); setFrom('Sonamarg'); setError(''); window.scrollTo(0, 0) }
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
@@ -68,7 +69,9 @@ export default function IncidentPage({ lang }: { lang: Lang }) {
     e.preventDefault()
     if (!who.trim()) { setError(t.error); return }
     setError('')
-    setDone(addOffer({ incidentId: inc.id, from: who.trim(), place: from, resource: chosen, qty }))
+    try {
+      setDone(addOffer({ incidentId: inc.id, from: who.trim(), place: from, resource: chosen, qty }))
+    } catch { setError(lang === 'hi' ? 'सहेजा नहीं गया' : 'Could not save on this device') }
   }
 
   return (
@@ -76,7 +79,7 @@ export default function IncidentPage({ lang }: { lang: Lang }) {
       <a className="rl-back" href="#home"><ArrowLeft size={18} aria-hidden="true" />{t.back}</a>
       <header className="rl-head">
         <img src={inc.photo.src} alt={inc.photo.alt[lang]} width={1200} height={700} style={{ objectPosition: inc.photo.pos }} />
-        <p className="rl-meta"><span>{inc.place[lang]}</span><span>{timeAgo(inc.startedAt, lang)}</span></p>
+        <p className="rl-meta">{inc.severity === 'severe' && <span className="rl-flag">{lang === 'hi' ? 'तुरंत' : 'Urgent'}</span>}<span>{inc.place[lang]}</span><span>{timeAgo(inc.startedAt, lang)}</span></p>
         <h1>{inc.title[lang]}</h1>
       </header>
 
@@ -86,7 +89,7 @@ export default function IncidentPage({ lang }: { lang: Lang }) {
           <p className="rl-summary">{inc.summary[lang]}</p>
           <h2 className="rl-gap">{t.needed}</h2>
           {Object.keys(need).length ? (
-            <ul className="rl-bars">{(Object.entries(need) as [Resource, number][]).map(([r, n]) => <li key={r}><span>{RESOURCE_NAMES[r][lang]}</span><strong>{n}</strong></li>)}</ul>
+            <ul className="rl-bars">{(Object.entries(need) as [Resource, number][]).map(([r, n]) => <li key={r}><span>{createElement(icons[r], {size:20, "aria-hidden": true})}{RESOURCE_NAMES[r][lang]}</span><strong>{n}</strong></li>)}</ul>
           ) : <p className="rl-note">{t.covered}</p>}
           <div className="rl-hub">
             <h3><MapPin size={20} aria-hidden="true" />{t.bring}</h3>
@@ -127,19 +130,19 @@ export default function IncidentPage({ lang }: { lang: Lang }) {
                 <div className="rl-stepper" role="group" aria-labelledby="rl-qty-label">
                   <button type="button" onClick={() => setQty((q) => Math.max(1, q - 1))} aria-label={t.fewer}><Minus size={20} aria-hidden="true" /></button>
                   <input type="number" inputMode="numeric" min={1} max={500} value={qty} aria-labelledby="rl-qty-label"
-                    onChange={(e) => setQty(Math.max(1, Math.min(500, Number(e.target.value) || 1)))} />
+                    onChange={(e) => setQty(Math.max(1, Math.min(500, Math.floor(Number(e.target.value) || 1))))} />
                   <button type="button" onClick={() => setQty((q) => Math.min(500, q + 1))} aria-label={t.more}><Plus size={20} aria-hidden="true" /></button>
                   <span className="rl-unit">{t.unit[chosen]}</span>
                 </div>
               </div>
               <label className="rl-field">
                 <span>{t.who}</span>
-                <input value={who} onChange={(e) => setWho(e.target.value)} autoComplete="organization" aria-describedby="rl-who-hint" aria-invalid={Boolean(error)} />
+                <input maxLength={60} value={who} onChange={(e) => setWho(e.target.value)} autoComplete="off" aria-describedby="rl-who-hint" aria-invalid={Boolean(error)} />
                 <small id="rl-who-hint">{t.whoHint}</small>
               </label>
               <label className="rl-field">
                 <span>{t.from}</span>
-                <select value={from} onChange={(e) => setFrom(e.target.value)}>{PLACES.map((p) => <option key={p}>{p}</option>)}</select>
+                <select value={from} onChange={(e) => setFrom(e.target.value)}>{PLACES.map((p) => <option key={p} value={p}>{villageName(p, lang)}</option>)}</select>
               </label>
               {error && <p className="rl-error" role="alert">{error}</p>}
               <button type="submit" className="rl-btn rl-btn--wide">{t.submit}</button>

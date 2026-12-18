@@ -7,6 +7,12 @@ export type Draft = {
   place: (typeof places)[number] | ''
   quantity: string
   confirmed: boolean
+  requestId?: string
+  kind?: import('../relief/reports').Kind
+  exposure?: import('../relief/engine').Exposure
+  people?: string
+  vulnerable?: string
+  quantities?: Partial<Record<import('../relief/engine').Resource,string>>
 }
 
 const emptyDraft: Draft = { supply: '', place: '', quantity: '', confirmed: false }

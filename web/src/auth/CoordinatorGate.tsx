@@ -255,7 +255,7 @@ export default function CoordinatorGate({ lang, children }: { lang: Lang; childr
         <h1 id="coordinator-title">{t.title}</h1>
         <p className="coordinator-detail">{t.detail}</p>
         <div className="coordinator-access">
-          <p role="status" aria-live="polite">{session.localUntil !== undefined ? (status === 'failed' ? t.localFailure : t.localDetail) : t[status]}</p>
+          <p role="status" aria-live="polite">{session.localUntil !== undefined ? (status === 'failed' ? t.localFailure : status === 'expired' ? t.expired : t.localDetail) : t[status]}</p>
           {status !== 'missing' && status !== 'loading' && (
             <form onSubmit={event => { event.preventDefault(); void (status === 'denied' ? signOut() : signIn()) }}>
               {session.localUntil !== undefined && <label className="coordinator-code">{t.localCode}

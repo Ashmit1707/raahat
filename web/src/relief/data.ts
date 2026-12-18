@@ -1,5 +1,7 @@
 ﻿// Fictional drill data. Places are real; every person, shop, number and call is invented.
 // Everything a visitor or coordinator changes is kept on this device only (localStorage).
+import { groupReports, subjects, type Draft, type Kind, type Report } from './reports.ts'
+import { SEED_REPORTS } from './seedReports.ts'
 import type { Allocation, Group, Offer, Resource } from './engine'
 
 export type Lang = 'en' | 'hi'
@@ -34,8 +36,8 @@ export const INCIDENTS: Incident[] = [
     title: { en: 'Avalanche blocks NH1 above Sonamarg', hi: 'सोनमर्ग के ऊपर हिमस्खलन से NH1 बंद' },
     place: { en: 'Sonamarg, Ganderbal', hi: 'सोनमर्ग, गांदरबल' },
     summary: {
-      en: 'Snow slid across the highway at 4 am. Drivers are stuck in their vehicles near the taxi stand and a family\'s room has no heating.',
-      hi: 'सुबह 4 बजे हाईवे पर बर्फ़ खिसक आई। ड्राइवर टैक्सी स्टैंड के पास गाड़ियों में फँसे हैं और एक परिवार के कमरे में हीटिंग नहीं है।',
+      en: 'Snow slid across the highway at 4 am. Stranded vehicles and unheated rooms need winter supplies.',
+      hi: 'सुबह 4 बजे हाईवे पर बर्फ़ खिसक आई। फँसी गाड़ियों और बिना हीटिंग वाले कमरों के लिए राहत सामग्री चाहिए।',
     },
     startedAt: hoursAgo(3),
     lat: 34.3036, lon: 75.2933,
@@ -133,7 +135,7 @@ function read<T>(key: string, fallback: T): T {
   }
 }
 function write(key: string, value: unknown) {
-  try { localStorage.setItem(key, JSON.stringify(value)) } catch { /* private mode */ }
+  localStorage.setItem(key, JSON.stringify(value))
   try { window.dispatchEvent(new Event(STORE_EVENT)) } catch { /* not in a browser */ }
 }
 
@@ -167,14 +169,11 @@ export function savePlan(incidentId: string, allocations: Allocation[] | null) {
 }
 
 export function resetDrill() {
-  try { localStorage.removeItem(OFFERS_KEY); localStorage.removeItem(PLAN_KEY) } catch { /* ignore */ }
+  for (const key of [OFFERS_KEY, PLAN_KEY, REPORTS, PINS, PUBLISHED]) localStorage.removeItem(key)
   try { window.dispatchEvent(new Event(STORE_EVENT)) } catch { /* ignore */ }
 }
 
-export function groupsFor(incidentId: string) { return GROUPS.filter((g) => g.incidentId === incidentId) }
 export function offersFor(incidentId: string, offers = loadOffers()) { return offers.filter((o) => o.incidentId === incidentId) }
-export function callsFor(incidentId: string) { return CALLS.filter((c) => c.incidentId === incidentId) }
-
 export function distanceKm(a: { lat: number; lon: number }, b: { lat: number; lon: number }) {
   const rad = Math.PI / 180
   const dLat = (b.lat - a.lat) * rad
@@ -187,4 +186,94 @@ export const RESOURCE_NAMES: Record<Resource, Text> = {
   blankets: { en: 'blankets', hi: 'कंबल' },
   meals: { en: 'hot meals', hi: 'गर्म खाने' },
   shelter: { en: 'warm beds', hi: 'गर्म बिस्तर' },
+}
+
+const REPORTS = 'raahat.relief.reports'
+const PINS = 'raahat.relief.pins'
+const PUBLISHED = 'raahat.relief.published'
+type Publication = { draft: Draft; hubId: string }
+const publications = () => read<Record<string, Publication>>(PUBLISHED, {})
+const pins = () => read<Record<string, string>>(PINS, {})
+
+export const kinds: Record<Kind, Text> = {
+  avalanche: { en: 'Avalanche', hi: 'हिमस्खलन' },
+  road: { en: 'Road closure', hi: 'सड़क बंद' },
+  power: { en: 'Power outage', hi: 'बिजली गुल' },
+  roof: { en: 'Roof collapse', hi: 'छत गिरी' },
+  other: { en: 'Winter relief', hi: 'सर्दी में राहत' },
+}
+const hindi: Record<string,string> = { Srinagar:'श्रीनगर', Ganderbal:'गांदरबल', Sonamarg:'सोनमर्ग', Gund:'गुंड', Kangan:'कंगन', Kullan:'कुल्लन', Wayil:'वायिल', Baltal:'बालटाल' }
+export const villageName = (v: string, lang: Lang) => lang === 'hi' ? hindi[v] ?? v : v
+
+export function submitReport(report: Report) {
+  const saved = read<Report[]>(REPORTS, [])
+  if (report.lifeThreat) throw new Error('Emergency')
+  if (!saved.some(r => r.id === report.id)) write(REPORTS, [...saved, report])
+}
+
+export function inbox() {
+  const used = new Set(Object.values(publications()).flatMap(p => p.draft.reports.map(r => r.id)))
+  const reports = [...SEED_REPORTS, ...read<Report[]>(REPORTS, [])]
+  return groupReports(reports.filter(r => !used.has(r.id)), pins())
+}
+
+// Keep the remaining members together even when moving the report that named the draft.
+export function moveReport(id: string, destination: string) {
+  const { drafts } = inbox()
+  const source = drafts.find(d => d.reports.some(r => r.id === id))
+  if (!source || (destination && !drafts.some(d => d.id === destination))) return
+  const remaining = source.reports.filter(r => r.id !== id)
+  const next = pins()
+  const own = 'd-' + id
+  const taken = publications()[own] || drafts.some(d => d.id === own && d !== source)
+  const target = destination || (taken ? 'split-' + crypto.randomUUID() : own)
+  if (remaining.length && source.id === target) {
+    const free = remaining.map(r => 'd-' + r.id).find(key => !publications()[key] && !drafts.some(d => d.id === key))
+    const key = free ?? 'split-' + crypto.randomUUID()
+    for (const r of remaining) next[r.id] = key
+  } else {
+    for (const r of remaining) next[r.id] = source.id
+  }
+  next[id] = target
+  write(PINS, next)
+}
+
+export function preview(d: Draft, hubId: string): Incident {
+  const hub = INCIDENTS.find(i => i.id === hubId)!
+  const hi = villageName(d.village, 'hi')
+  return {
+    id: d.id,
+    title: { en: kinds[d.kind].en + ' in ' + d.village, hi: hi + ' में ' + kinds[d.kind].hi },
+    place: { en: d.village + ', Ganderbal', hi: hi + ', गांदरबल' },
+    summary: { en: 'Bring pledged supplies to ' + hub.hub.name.en + '.', hi: 'तय सामान ' + hub.hub.name.hi + ' पहुँचाएँ।' },
+    startedAt: d.reports[0].at, lat: +d.lat.toFixed(2), lon: +d.lon.toFixed(2),
+    hub: hub.hub, severity: 'serious',
+    photo: { src: '/photos/sonamarg-4.jpg', pos: 'center', alt: { en: 'Sonamarg valley', hi: 'सोनमर्ग घाटी' } },
+  }
+}
+
+export function publish(draft: Draft, hubId: string) {
+  const current = inbox().drafts.find(d => d.id === draft.id)
+  if (!current || current.reports.map(r => r.id).join() !== draft.reports.map(r => r.id).join()
+    || !INCIDENTS.some(i => i.id === hubId) || publications()[draft.id]) throw new Error('Invalid draft')
+  write(PUBLISHED, { ...publications(), [draft.id]: { draft: current, hubId } })
+}
+
+export function allIncidents() {
+  return [...INCIDENTS, ...Object.values(publications()).map(p => preview(p.draft, p.hubId))]
+}
+export function callsFor(id: string): Call[] {
+  const entry = publications()[id]
+  return entry ? entry.draft.reports.map(({at, language, summary, people}) => ({ incidentId:id, at, language, summary, people }))
+    : CALLS.filter(c => c.incidentId === id)
+}
+export function groupsFor(id: string): Group[] {
+  const entry = publications()[id]
+  return entry ? subjects(entry.draft.reports).map((r,i) => ({
+    id: id + ':' + (i+1), incidentId:id, place:r.village, needs:r.needs,
+    people:r.people, vulnerable:r.vulnerable, exposure:r.exposure,
+  })) : GROUPS.filter(g => g.incidentId === id)
+}
+export function groupLabel(id: string, lang: Lang) {
+  return GROUP_LABELS[id]?.[lang] ?? (lang === 'hi' ? 'समूह ' : 'Group ') + id.split(':')[1]
 }
