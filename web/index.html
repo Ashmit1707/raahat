@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#a6b3bc" />
+    <meta name="description" content="Ask for or offer help when snow cuts off Kashmir villages. Demo build with simulated data." />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Raahat" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+    <title>Raahat · winter relief</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <div id="recovery" hidden role="alert" style="padding:24px">
+      <p>Raahat could not load. Reconnect and retry.</p>
+      <p lang="hi">राहत लोड नहीं हुआ। इंटरनेट से जुड़कर फिर कोशिश करें।</p>
+      <button type="button" style="min-height:48px">Reload / फिर लोड करें</button>
+    </div>
+    <script>
+      const recovery = document.getElementById('recovery')
+      function recover() { recovery.hidden = false }
+      window.addEventListener('vite:preloadError', recover)
+      window.addEventListener('error', event => {
+        if (event.target instanceof HTMLScriptElement) recover()
+      }, true)
+      recovery.querySelector('button').onclick = async () => {
+        try {
+          const worker = await navigator.serviceWorker?.getRegistration()
+          await worker?.update()
+        } finally { location.reload() }
+      }
+    </script>
+    <noscript>Raahat needs JavaScript to run.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,83 @@
+﻿.coordinator-gate {
+  min-height: min(620px, 75dvh);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  border-radius: 22px;
+  align-items: center;
+  padding: clamp(24px, 6vw, 80px) var(--gutter, 24px);
+  color: var(--ink);
+  background: var(--frost, var(--paper));
+  font-family: var(--body);
+  gap: 16px;
+}
+.coordinator-gate > *, .coordinator-access > *, .coordinator-code input { min-width: 0; }
+.coordinator-scene {
+  min-height: 100px;
+  aspect-ratio: 16 / 6;
+  width: 100%;
+  background: var(--line) url('/valley.jpg') center 48% / cover no-repeat;
+  border-radius: 16px;
+}
+.coordinator-panel {
+  width: min(100%, 500px);
+  margin-inline: auto;
+  padding-block: 4px;
+}
+.coordinator-place { font-size: .875rem; color: var(--muted); margin-bottom: 8px; }
+.coordinator-panel h1 {
+  font: 400 clamp(2rem, 6vw, 3.5rem)/1.12 var(--display, var(--body));
+  margin-bottom: 18px;
+}
+.coordinator-panel:lang(hi) h1 { font-family: var(--body); line-height: 1.4; }
+.coordinator-detail { max-width: 43ch; }
+.coordinator-access {
+  margin-top: 20px;
+  display: grid;
+  gap: 16px;
+  font-size: .95rem;
+}
+.coordinator-primary {
+  min-height: 52px;
+  width: 100%;
+  padding: 12px 20px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 500;
+  border: 0;
+  border-radius: 0;
+  clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%, 0 8px);
+}
+.coordinator-primary:disabled { opacity: .6; cursor: wait; }
+.coordinator-code { display: grid; gap: 8px; margin-bottom: 16px; font-weight: 600; }
+.coordinator-code input {
+  width: 100%;
+  font-size: 1rem;
+  min-height: 50px;
+  padding: 10px 12px;
+  border: 1px solid var(--muted);
+  background: var(--paper);
+  border-radius: 8px;
+}
+.coordinator-access a { display: inline-flex; align-items: center; min-height: 44px; width: fit-content; text-decoration: underline; }
+.coordinator-note { padding-top: 20px; font-size: .875rem; color: var(--muted); }
+.coordinator-session {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px var(--gutter, 24px);
+  color: var(--ink);
+  background: var(--surface);
+  font: 500 .875rem/1.4 var(--body);
+}
+.coordinator-session button {
+  min-height: 44px;
+  text-decoration: underline;
+  padding-inline: 12px;
+}
+
+.coordinator-gate { max-width: 560px; min-height: 0; margin: 16px auto; padding: 24px; border-radius: 0; }
+.coordinator-scene { border-radius: 0; aspect-ratio: 4 / 1; }
+.coordinator-code input { border: 0; border-radius: 0; background: var(--accent-ink); }
+.coordinator-session button { min-height: 48px; flex: none; }
+.coordinator-primary:active { transform: scale(.98); }

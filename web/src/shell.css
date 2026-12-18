@@ -1,0 +1,67 @@
+﻿@import "tailwindcss";
+
+.rh-shell { min-height: 100dvh; color: var(--ink); background: var(--paper); overflow-x: clip; }
+.rh-top, .rh-main, .rh-drill {
+  width: min(1100px, calc(100% - 32px));
+  margin-inline: auto;
+}
+.rh-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 80px;
+  padding-top: env(safe-area-inset-top);
+}
+.rh-brand { margin-right: auto; text-decoration: none; min-height: 44px; display: flex; align-items: center; }
+.rh-lang {
+  display: inline-flex;
+  padding: 3px;
+  background: var(--surface);
+  border-radius: 999px;
+  flex: none;
+}
+.rh-lang button { padding: 0 11px; min-height: 38px; border-radius: 999px; font-size: 14px; font-weight: 500; }
+.rh-lang button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.rh-staff-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  min-height: 44px;
+  text-decoration: none;
+}
+.rh-staff-link:hover { text-decoration: underline; }
+.rh-main { min-width: 0; padding-bottom: 48px; outline: none; }
+.rh-main:has(.rh-home) { padding-bottom: 0; }
+.rh-drill { color: var(--muted); font-size: 13px; padding: 0 0 12px; }
+.rh-loading { padding: 32px 0; color: var(--muted); }
+.rh-skip { position: fixed; z-index: 50; top: -100px; left: 16px; padding: 12px 18px; border-radius: 999px; background: #000; color: #fff; }
+.rh-skip:focus { top: 8px; }
+@media (max-width: 600px) {
+  .rh-top { flex-wrap: wrap; column-gap: 10px; row-gap: 0; min-height: 0; padding-block: 10px; }
+  .rh-brand { order: 0; }
+  .rh-lang { order: 1; }
+  .rh-staff-link { order: 2; font-size: 13px; margin-left: auto; min-height: 32px; }
+}
+/* Narrow phones: keep the header on one row. The staff link becomes a lock
+   button whose label stays available to screen readers and on hover. */
+@media (max-width: 420px) {
+  .rh-top { flex-wrap: nowrap; }
+  .rh-staff-link { order: 1; margin-left: auto; min-width: 44px; min-height: 44px; justify-content: center; }
+  .rh-staff-link svg { width: 18px; height: 18px; }
+  .rh-staff-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .rh-lang { order: 2; }
+}
+
+.rh-lang, .rh-lang button { border-radius: 0; }
+.rh-lang button, .rh-staff-link { min-height: 48px; }
+.rh-main:has(.rl-landing) { padding-bottom: 0; }
+.rh-shell :is(.rl-btn,.ops-btn,.coordinator-primary,.rh-lang button):focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: -6px;
+}
+@media (max-width: 360px) {
+  .rh-top { gap: 2px; }
+  .rh-lang button { padding-inline: 7px; }
+}
