@@ -66,6 +66,10 @@ def test_replay_review_approve_and_privacy(table):
     assert listener.get(path).status_code == 404
     rows = client.get(path,headers=auth).json()
     assert len(rows) == 4
+    mixed = next(r for r in rows if r["id"]=="intake-demoMixed")
+    assert mixed["facts"]["vulnerable"] == 1
+    assert mixed["vulnerableQuote"] == "एक बच्चा" and "एक बच्चा" in mixed["transcript"]
+    assert "one child" in mixed["summary"]["en"] and "एक बच्चे" in mixed["summary"]["hi"]
     sms = next(r for r in rows if r["source"]=="sms")
     assert sms["phone"] and sms["facts"]["needs"]["blankets"] is None
     url = path+"/"+sms["id"]
@@ -76,11 +80,15 @@ def test_replay_review_approve_and_privacy(table):
     assert saved["transcript"] == sms["transcript"]
     assert client.post(url+"/approve",headers=auth,json=body).status_code==409
     body["revision"] = saved["revision"]
-    assert client.post(url+"/approve",headers=auth,json=body).status_code==200
+    approved = client.post(url+"/approve",headers=auth,json=body)
+    assert approved.status_code==200
     assert client.post(url+"/approve",headers=auth,json=body).status_code==409
     state = service.load()
     assert len(state["reports"])==1
     assert state["reports"][0]["channel"]=="sms"
+    report_id = state["reports"][0]["id"]
+    assert approved.json()["reportId"] == report_id
+    assert next(r for r in client.get(path,headers=auth).json() if r["id"]==sms["id"])["reportId"] == report_id
     assert sms["phone"] not in json.dumps(state) and sms["transcript"] not in json.dumps(state)
     assert sms["phone"] not in client.get("/incidents").text
     urgent = next(r for r in rows if r["status"]=="urgent")
@@ -90,6 +98,34 @@ def test_replay_review_approve_and_privacy(table):
     table.update_item(Key=key,UpdateExpression="SET expires=:t", ExpressionAttributeValues={":t":0})
     assert sms["phone"] not in client.get(path,headers=auth).text
     assert "phone" not in table.get_item(Key=key)["Item"]
+
+
+def test_demo_reset_reopens_approvals_and_live_reset_is_blocked(table, monkeypatch):
+    simulate.replay()
+    rows = client.get(path,headers=auth).json()
+    row = next(r for r in rows if r["status"]=="pending")
+    row["facts"]["landmark"] = "School"
+    url = path+"/"+row["id"]+"/approve"
+    def approve(draft):
+        return client.post(url,headers=auth,json=dict(revision=draft["revision"], facts=draft["facts"]))
+    assert approve(row).status_code == 200
+    reset = dict(version=service.load()["version"],key="reset",value=None)
+    monkeypatch.setenv("RAAHAT_TELEPHONY","1")
+    assert not client.get("/coordinator/board",headers=auth).json()["canResetDemo"]
+    assert client.post("/coordinator/incidents",headers=auth,json=reset).status_code == 403
+    assert len(service.load()["reports"]) == 1
+    monkeypatch.setenv("RAAHAT_TELEPHONY","0")
+    result = client.post("/coordinator/incidents",headers=auth,json=reset).json()
+    assert result["canResetDemo"] and not result["reports"]
+    after = {r["id"]:r for r in client.get(path,headers=auth).json()}
+    for original in rows:
+        assert after[original["id"]]["status"] == original["status"]
+    reopened = after[row["id"]]
+    assert reopened["facts"] == row["facts"] and reopened["transcript"] == row["transcript"]
+    assert "reportId" not in reopened and reopened["phone"] == row["phone"]
+    assert approve(row).status_code == 409
+    assert approve(reopened).status_code == 200
+    assert len(service.load()["reports"]) == 1
 
 
 def test_signed_webhooks(table,monkeypatch):
@@ -178,7 +214,8 @@ def test_concurrent_dialogues(monkeypatch):
             facts["people"] = 5 if "five" in text else 4
             if "five" not in text:
                 facts["location"] = None
-        data = dict(lang="en",facts=facts,summary={"en":"Test","hi":"परीक्षण"})
+        data = dict(lang="en",facts=facts,summary={"en":"Test","hi":"परीक्षण"},
+                    vulnerableQuote="कोई बच्चा नहीं" if "चार" in text else "no children or elderly")
         return {"output":{"message":{"content":[{"text":json.dumps(data)}]}}}
     monkeypatch.setattr(phone,"aws",lambda name:SimpleNamespace(converse=converse))
     monkeypatch.setattr(intake,"store",lambda row:None)
@@ -202,8 +239,8 @@ def test_concurrent_dialogues(monkeypatch):
 
     async def check():
         english, mixed, urgent, unclear = await asyncio.wait_for(asyncio.gather(
-            run([("complete","en-IN")],[("done","en")]),
-            run([("चार लोग","hi-IN"),("Gund, actually five","en-IN")],[("location","hi"),("done","en")]),
+            run([("complete, no children or elderly","en-IN")],[("done","en")]),
+            run([("चार लोग, कोई बच्चा नहीं","hi-IN"),("Gund, actually five","en-IN")],[("location","hi"),("done","en")]),
             run([("injured","hi-IN")],[("urgent","hi")]),
             run([("lost","en-IN")]*4,[("location","en")]*3+[("done","en")]),
         ),10)
@@ -212,6 +249,19 @@ def test_concurrent_dialogues(monkeypatch):
         assert urgent["facts"]["lifeThreat"]
         assert intake.missing(unclear["facts"])=="location"
     asyncio.run(check())
+
+
+@pytest.mark.parametrize("quote", [None, "two children", "children or elderly"])
+def test_unsupported_count_stays_unknown(monkeypatch,quote):
+    row = dict(source="voice", transcript="\nRaahat: How many children or elderly?\nCaller: Five people.")
+    data = dict(lang="en", summary={"en":"Five people","hi":"पाँच लोग"},
+                facts={"people":5,"vulnerable":2}, vulnerableQuote=quote)
+    def converse(**kwargs):
+        return {"output":{"message":{"content":[{"text":json.dumps(data)}]}}}
+    monkeypatch.setattr(phone,"aws",lambda name:SimpleNamespace(converse=converse))
+    phone.extract(row)
+    assert row["facts"]["people"] == 5
+    assert row["facts"]["vulnerable"] is None and row["vulnerableQuote"] is None
 
 
 def test_disconnect_and_invalid_extraction(monkeypatch):

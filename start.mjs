@@ -47,6 +47,7 @@ if (!process.argv.includes('--skip-build')) execFileSync(process.execPath,[vite,
 launch(java,['-Djava.library.path='+join(dir,'DynamoDBLocal_lib'),'-jar',jar,'-sharedDb','-disableTelemetry','-port',demo?'18766':'8766',
   ...(demo ? ['-inMemory'] : ['-dbPath',dir]),'-cors','http://127.0.0.1:'+apiPort],dir)
 launch(py,['-m','uvicorn','service:app','--host','127.0.0.1','--port',apiPort],'discovery',{
+  RAAHAT_TELEPHONY:phone?'1':'0',
   RELIEF_SECRET, RAAHAT_MODE:live?'live':'directory', RAAHAT_DIRECTORY:resolve('discovery/providers.json'),AWS_LAMBDA_FUNCTION_NAME:'',
   ...(live ? {RAAHAT_LOCATION_PROFILE:'raahat', AWS_REGION:'ap-south-1'} : {}),
 })

@@ -103,7 +103,8 @@ def records():
     db = database()
     args = dict(FilterExpression="begins_with(id,:prefix)", ExpressionAttributeValues={":prefix":"intake-"})
     while True:
-        page = db.scan(**args)
+        page = db.scan(**args, ConsistentRead=True)
+        report_ids = None
         for item in page["Items"]:
             row = json.loads(item["body"])
             # Recover abandoned streams after the five-minute call limit.
@@ -112,14 +113,25 @@ def records():
                     finish(row)
                 except HTTPException:
                     continue
-            if row["status"] == "approving" and time.time()-row.get("approvalStarted",0) > 60:
+            # Session reset clears reports separately. Repair old approvals on the next read.
+            if row["status"] == "approved" or (
+                    row["status"] == "approving" and time.time()-row.get("approvalStarted",0) > 60):
                 import service
+                if report_ids is None:
+                    report_ids = {report["id"] for report in service.load()["reports"]}
                 rid = str(uuid5(NAMESPACE_URL,row["id"]))
-                row["status"] = "approved" if rid in service.load()["receipts"] else status(row["facts"])
-                try:
-                    store(row)
-                except HTTPException:
-                    continue
+                if rid in report_ids:
+                    row["reportId"] = rid
+                else:
+                    row.pop("reportId", None)
+                expected = "approved" if rid in report_ids else status(row["facts"])
+                if row["status"] != expected:
+                    row.pop("approvalStarted", None)
+                    row["status"] = expected
+                    try:
+                        store(row)
+                    except HTTPException:
+                        continue
             if item.get("phone") and item["expires"] > time.time():
                 row["phone"] = item["phone"]
                 row["expires"] = int(item["expires"])
@@ -153,6 +165,8 @@ def editable(rid, revision):
 def review(rid: str, data: Review):
     row = editable(rid, data.revision)
     f = data.facts.model_dump()
+    if f["vulnerable"] != row["facts"]["vulnerable"]:
+        row.pop("vulnerableQuote", None)
     row.update(facts=f, status=status(f))
     store(row)
     return row
@@ -171,6 +185,8 @@ def approve(rid: str, data: Review):
         channel="call" if row["source"] == "voice" else "sms",
         at=row["at"], village=f.pop("location"), lang=row["lang"], **f)
     previous = row["status"]
+    if data.facts.vulnerable != row["facts"]["vulnerable"]:
+        row.pop("vulnerableQuote", None)
     row.update(status="approving", approvalStarted=time.time(), facts=data.facts.model_dump())
     store(row)
     try:
@@ -180,5 +196,6 @@ def approve(rid: str, data: Review):
         store(row)
         raise
     row["status"] = "approved"
+    row["reportId"] = str(report.id)
     store(row)
     return row

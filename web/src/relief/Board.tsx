@@ -1,4 +1,4 @@
-import { ready, shared } from './shared'
+import { ready, shared, staffValue } from './shared'
 import Suppliers from './Suppliers'
 import Inbox from './Inbox'
 import { useEffect, useState } from 'react'
@@ -22,7 +22,7 @@ const copy = {
     stale: (n: number) => `${n} planned line${n === 1 ? '' : 's'} lost a cancelled pledge. Re-run the distribution.`,
     changed: 'New pledges can cover part of the shortage. Re-run the distribution.',
     valid: 'Plan checked: no supplier over-promised, no group over-supplied.',
-    reset: 'Reset drill', handover: 'Open handover check',
+    reset: 'Reset demo data', handover: 'Open handover check',
     edit: 'Edit', doneEdit: 'Done', edited: 'edited', amount: 'Amount', supplier: 'From', recipient: 'To', remove: 'Remove line',
     problems: 'Fix the highlighted amounts before approving.',
     over: (from: string, used: number, qty: number) => `${from} would give ${used}, but pledged only ${qty}.`,
@@ -41,7 +41,7 @@ const copy = {
     stale: (n: number) => `${n} योजना-पंक्तियों का वादा रद्द हुआ। वितरण दोबारा चलाएँ।`,
     changed: 'नए वादे कमी का कुछ हिस्सा पूरा कर सकते हैं। वितरण दोबारा चलाएँ।',
     valid: 'योजना जाँची गई: किसी सप्लायर से ज़्यादा नहीं लिया, किसी समूह को ज़्यादा नहीं दिया।',
-    reset: 'अभ्यास रीसेट करें', handover: 'हैंडओवर जाँच खोलें',
+    reset: 'डेमो डेटा रीसेट करें', handover: 'हैंडओवर जाँच खोलें',
     edit: 'बदलें', doneEdit: 'हो गया', edited: 'बदला गया', amount: 'मात्रा', supplier: 'कहाँ से', recipient: 'किसे', remove: 'पंक्ति हटाएँ',
     problems: 'मंज़ूरी से पहले इन्हें ठीक करें:',
     over: (from: string, used: number, qty: number) => `${from} से ${used} लिए जा रहे हैं, पर वादा सिर्फ़ ${qty} का है।`,
@@ -338,7 +338,19 @@ export default function Board({ lang }: { lang: Lang }) {
 
       <div className="rl-actions rl-board-foot">
         {!shared && <a className="rl-btn rl-btn--quiet" href="#handover">{t.handover}</a>}
-        <button type="button" className="rl-btn rl-btn--quiet" onClick={async () => { if (shared && !window.confirm(lang==='hi'?'सभी अनुरोध और योजनाएँ हटाएँ?':'Clear all shared requests, offers and plans?')) return; try { await resetDrill(); setId(incidents[0].id); setEditing(''); setFailed(false) } catch { setFailed(true) } }}><RotateCcw size={18} aria-hidden="true" />{shared ? (lang==='hi'?'सत्र रीसेट करें':'Reset session') : t.reset}</button>
+        {(!shared || staffValue('canResetDemo') === true) &&
+          <button type="button" className="rl-btn rl-btn--quiet" onClick={async () => {
+            if (shared && !window.confirm(lang === 'hi'
+              ? 'सभी के लिए साझा रिपोर्ट, प्रकाशित घटनाएँ, दान और वितरण योजनाएँ हटाएँ? कॉल और SMS के विवरण सुरक्षित रहेंगे और स्वीकृत रिपोर्ट फिर से समीक्षा के लिए खुलेंगी।'
+              : 'Clear shared reports, published incidents, pledges and distribution plans for everyone? Calls and SMS will keep their saved details and return to review if approved.')) return
+            try {
+              await resetDrill()
+              setId(incidents[0].id)
+              setEditing('')
+              setFailed(false)
+              window.dispatchEvent(new Event('relief-reset'))
+            } catch { setFailed(true) }
+          }}><RotateCcw size={18} aria-hidden="true" />{t.reset}</button>}
       </div>
     </div>
   )

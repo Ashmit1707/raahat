@@ -28,7 +28,7 @@ Only an authenticated coordinator pressing **Find suppliers** triggers a lookup 
 3. Choose **Offer help** on the published incident. Pledge blankets, meals or beds. On the board select that incident and choose **Go to distribution** to run the plan, review allocations and approve.
 4. Select Sonamarg, run and approve distribution, then cancel Shop-3. The shortage is 12 blankets. Re-run to bring it to six.
 5. Find suppliers. Listings use area centres and provide no evidence of available stock. Use a separate reference for a confirmed contribution. Add six blankets, re-run, approve and mark delivered.
-6. Reset session clears shared changes. Browser drafts, receipts and queued items remain on each device. Clear site data between independent sessions.
+6. **Reset demo data** clears shared reports, published incidents, pledges and plans for everyone. Approved calls and SMS return to review on the next inbox refresh with their transcripts and saved edits intact. Emergency referrals stay flagged. Browser drafts, receipts and queued items remain on each device. Reset is disabled in the dashboard and API during `--telephony`.
 
 This is a private evaluation build. It does not dispatch emergency services. Use 112 for emergencies or 108 for an ambulance. No external communication is triggered by an offer or request.
 

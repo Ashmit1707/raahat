@@ -230,8 +230,13 @@ def confirm(data: Offer):
     return pledge(data)
 
 
+def can_reset_demo():
+    return os.getenv("RAAHAT_TELEPHONY") != "1"
+
+
 def private_view(state):
-    return dict(**{k:v for k,v in state.items() if k!="receipts"},baseline=seed(), intakeEnabled=not cloud)
+    return dict(**{k:v for k,v in state.items() if k!="receipts"},baseline=seed(),
+                intakeEnabled=not cloud, canResetDemo=can_reset_demo())
 
 
 @app.get("/coordinator/board",dependencies=[Depends(staff)])
@@ -275,6 +280,8 @@ def validate(s,iid,lines):
 @app.put("/coordinator/plans/{iid}",dependencies=[Depends(staff)])
 @app.post("/coordinator/incidents",dependencies=[Depends(staff)])
 def update(body: dict, iid: str=""):
+    if body.get("key") == "reset" and not can_reset_demo():
+        raise HTTPException(403, "Demo reset disabled during live telephony")
     s = load()
     if body.get("version") != s["version"]:
         raise HTTPException(409)
