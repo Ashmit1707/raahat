@@ -70,11 +70,12 @@ export function sync(staff:boolean) {
   }
 }
 
-export function update(key:string,value:unknown,iid='') {
+// version: the one the value was worked out from. The server refuses it if anything was saved since.
+export function update(key:string,value:unknown,iid='',version?:number) {
   const token = epoch
   const task = serial.then(async () => {
     if (!board || token !== epoch) throw Error('Session')
-    const next = await api(iid ? 'coordinator/plans/'+iid : 'coordinator/incidents',{key,value,version:board.version})
+    const next = await api(iid ? 'coordinator/plans/'+iid : 'coordinator/incidents',{key,value,version:version ?? board.version})
     if (token === epoch && (!board || board.version < next.version)) { board = next; notify() }
   })
   serial = task.catch(() => window.dispatchEvent(new Event('relief-refresh'))).then(()=>{})

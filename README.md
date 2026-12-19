@@ -25,7 +25,8 @@ Only an authenticated coordinator pressing **Find suppliers** triggers a lookup 
 
 1. Choose **Report an incident by call or SMS**. Simulate a call and an SMS for two distinct groups in the same village with the same incident type. Give each group its own pretend number: a second report from the same number and village updates the first, unless you choose **Report for another group**. No phone number is connected. The request stays in IndexedDB until the service acknowledges it. Reopen the app to resume retries.
 2. Open **Review calls and SMS** on the coordinator board. Check the grouped reports, choose the hub and publish. Refreshes run every five seconds when the page is visible.
-3. Choose **Offer help** on the published incident. Pledge blankets, meals or beds. On the board select that incident and choose **Go to distribution** to run the plan, review allocations and approve.
+3. Choose **Offer help** on the published incident. Pledge blankets, meals or beds. On the board select that incident and choose **Go to distribution** to run the plan, review allocations and approve. The board shows why each group gets its share, what is still short and the temperature used. Without internet it assumes −7 °C and says so.
+   To show a shortage: publish two groups of 15 and 30 people who need hot meals, pledge only 15 meals, and run. Both groups get some, 5 and 10. This is demo data.
 4. Select Sonamarg, run and approve distribution, then cancel Shop-3. The shortage is 12 blankets. Re-run to bring it to six.
 5. Find suppliers. Listings use area centres and provide no evidence of available stock. Use a separate reference for a confirmed contribution. Add six blankets, re-run, approve and mark delivered.
 6. **Reset demo data** clears shared reports, published incidents, pledges and plans for everyone. Approved calls and SMS return to review on the next inbox refresh with their transcripts and saved edits intact. Emergency referrals stay flagged. Browser drafts, receipts and queued items remain on each device. Reset is disabled in the dashboard and API during `--telephony`.
@@ -91,8 +92,7 @@ For migration, provision private services, expose only signed Twilio routes thro
 $env:VITE_SHARED='1'
 npm.cmd --prefix web run build
 node --test web/tests/*.test.mjs
-node web/scripts/check-intake.mjs
-discovery/.venv/Scripts/python.exe -m pytest -q discovery
+discovery/.venv/Scripts/python.exe -m pytest -q discovery planner
 npm.cmd --prefix infra ci
 npm.cmd --prefix infra run typecheck
 python infra/prepare.py
@@ -100,7 +100,7 @@ python infra/prepare.py
 
 FastAPI serializes a versioned session into one conditional DynamoDB item. This keeps writes atomic for small sessions. The API refuses writes above 390 KB. Before field use, partition the data, introduce retention and abuse controls, review access and audit requirements, and test independent network failures.
 
-The local directory contains links to public listings. Distances are straight-line estimates from the hub area. Amazon Location Places and Routes are enabled in the cloud configuration and in optional local live mode. The AWS package uses a private S3 origin, CloudFront, API Gateway JWT authorisation, Cognito, Lambda, DynamoDB, CloudWatch and IAM. The template does not upload the frontend or create accounts. No cloud services are needed to run locally.
+The local directory contains links to public listings. Distances are straight-line estimates from the hub area. Amazon Location Places and Routes are enabled in the cloud configuration and in optional local live mode. The AWS package uses a private S3 origin, CloudFront, API Gateway JWT authorisation, Cognito, Lambda, DynamoDB, CloudWatch and IAM. The template does not upload the frontend or create accounts. No cloud services are needed to run locally. The board's distribution asks [Open-Meteo](https://open-meteo.com/en/terms) for the temperature at the hub; its free service is for non-commercial use. Set `RAAHAT_FORECAST=off` to never ask. The planner is in [planner](planner/README.md).
 
 Before any authorised deployment, verify the account and available services, choose Mumbai, configure an actual-cost budget excluding credits, and review the template and IAM policy. Use an AWS CLI temporary profile, never frontend credentials. Set a unique domainPrefix and the HTTPS appUrl with trailing slash for Cognito. After provisioning, build with VITE_SHARED=1 and the Cognito outputs described in [infra](infra/README.md). Upload only web/dist to the private bucket. Keep the local session file off AWS.
 

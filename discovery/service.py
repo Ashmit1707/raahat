@@ -5,6 +5,7 @@ import json
 import logging
 import os
 import secrets
+import sys
 from pathlib import Path
 from typing import Literal
 from uuid import UUID
@@ -13,11 +14,13 @@ import boto3
 from fastapi import FastAPI, HTTPException, Request, Response, Depends
 from mangum import Mangum
 from pydantic import BaseModel, Field, ConfigDict
+import forecast
 import main
 
 app = FastAPI()
 handler = Mangum(app, lifespan="off", api_gateway_base_path="/api")
 root = Path(__file__).parent
+sys.path.append(str(root/"planner" if (root/"planner").exists() else root.parent/"planner"))  # in the Lambda package, or in the repo
 cloud = bool(os.getenv("AWS_LAMBDA_FUNCTION_NAME"))
 items = Literal["blankets", "shelter", "meals"]
 table = None
@@ -313,6 +316,28 @@ def validate(s,iid,lines):
     if delivered or (all(a["status"]!="proposed" for a in lines) and (
             any(v>stock[k]["qty"] for k,v in used.items()) or any(n<0 for g in needs.values() for n in g.values()))):
         raise HTTPException(422)
+
+
+def suggestion(s, iid, celsius):
+    """The only place that calls the planner. To run it in its own Lambda, send the same plain data there instead."""
+    from datetime import datetime, timezone
+    from app_plan import published_groups, suggest
+    rows = published_groups(iid,s["published"][iid]) if iid in s["published"] else groups(s,iid)
+    if not rows:
+        raise HTTPException(404)
+    try:
+        return suggest(rows,list(offers(s,iid).values()),s["offers"]["cancelled"],s["plans"].get(iid),
+                       datetime.now(timezone.utc).isoformat(),celsius)
+    except ValueError as e:
+        raise HTTPException(422, f"Cannot plan: {e}")
+
+
+@app.post("/coordinator/suggest/{iid}",dependencies=[Depends(staff)])
+def suggest_plan(iid: str):
+    """A plan to look at. Nothing is saved: the board saves it under this version, so it cannot replace newer work."""
+    s = load()
+    celsius = forecast.coldest(s["published"].get(iid,{}).get("hubId",iid))
+    return {"version":s["version"],"celsius":celsius,**suggestion(s,iid,celsius)}
 
 
 @app.put("/coordinator/plans/{iid}",dependencies=[Depends(staff)])

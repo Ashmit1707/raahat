@@ -1,5 +1,6 @@
 """In-process API checks. No AWS credentials or listeners required."""
 import copy
+import time
 from uuid import uuid4
 import pytest
 from fastapi.testclient import TestClient
@@ -8,6 +9,19 @@ import service
 client = TestClient(service.app)
 auth = {"x-relief":"test"}
 hub = "sonamarg-avalanche"
+
+
+@pytest.fixture(autouse=True)
+def forecasts(monkeypatch):
+    """No test asks the weather service: by default there is no forecast."""
+    asked = []
+    def fetch(*place):
+        asked.append(place)
+        raise OSError("offline")
+    monkeypatch.setattr(service.forecast,"fetch",fetch)
+    monkeypatch.setattr(service.forecast,"found",{})
+    monkeypatch.delenv("RAAHAT_FORECAST",raising=False)
+    return asked
 
 
 @pytest.fixture(autouse=True)
@@ -204,3 +218,63 @@ def test_quick_corrections_keep_their_order(state):
     assert times == sorted(set(times))
     state["published"]["d-x"] = dict(draft=dict(reports=state["reports"]))
     assert [g["needs"] for g in service.groups(state,"d-x")] == [{"blankets":30}]
+
+
+def meals_for_two_groups(state, stock=15):
+    rows = [request() for _ in range(2)]
+    for row, people, caller in zip(rows,(15,30),("9000000001","9000000002")):
+        row.update(people=people,vulnerable=0,needs={"meals":people},caller=caller)
+        assert client.post("/reports",json=row).status_code==200
+    draft = dict(id="d-two",reports=state["reports"])
+    sent = dict(version=state["version"],key="published",value={"d-two":dict(hubId=hub,draft=draft)})
+    assert client.post("/coordinator/incidents",headers=auth,json=sent).status_code==200
+    offer = dict(id=str(uuid4()),receipt=str(uuid4()),incidentId="d-two",resource="meals",qty=stock,place="Gund",supplier="Dhaba")
+    assert client.post("/offers",json=offer).status_code==200
+    return "/coordinator/suggest/d-two"
+
+
+def test_suggestion_shares_a_shortage_and_saves_nothing(state, forecasts):
+    url = meals_for_two_groups(state)
+    assert client.post(url,json={}).status_code==403
+    before = copy.deepcopy(state)
+    got = client.post(url,headers=auth,json={}).json()
+    assert state==before and got["version"]==state["version"]
+    assert {a["groupId"]:a["qty"] for a in got["lines"]}=={"d-two:1":5,"d-two:2":10}
+    assert set(got["reasons"])=={a["id"] for a in got["lines"]}
+    assert got["celsius"] is None and got["assumed"]==["no forecast: we assume -7 C"]
+    assert sum(s["qty"] for s in got["short"])==30
+    def put(version, lines):
+        return client.put("/coordinator/plans/d-two",headers=auth,json=dict(version=version,key="plans",value=lines)).status_code
+    approved = [{**a,"status":"approved"} for a in got["lines"]]
+    assert put(got["version"],approved)==200
+    assert put(got["version"],got["lines"])==409          # an older suggestion cannot undo an approval
+    assert state["plans"]["d-two"]==approved
+    assert client.post(url,headers=auth,json={}).json()["lines"]==approved
+    assert len(forecasts)==1                               # a failure is not asked again at once
+
+
+def test_suggestion_for_a_seeded_incident_and_wrong_input(state, monkeypatch):
+    group = dict(id="g",incidentId=hub,people=6,place="Gund",exposure="unheated",vulnerable=2,needs={"blankets":6})
+    offer = {"id":"o","incidentId":hub,"from":"Shop","place":"Gund","resource":"blankets","qty":4,"status":"active","source":"seed"}
+    monkeypatch.setattr(service,"seed",lambda:dict(groups=[group],offers=[offer],reports=[],labels={},calls=[],incidents=[hub]))
+    monkeypatch.setattr(service.forecast,"fetch",lambda *place:-11.6)
+    got = client.post("/coordinator/suggest/"+hub,headers=auth,json={}).json()
+    assert got["celsius"]==-11.6 and sum(a["qty"] for a in got["lines"])==4
+    assert all(", -12 C," in why for why in got["reasons"].values())
+    assert client.post("/coordinator/suggest/unknown",headers=auth,json={}).status_code==404
+    group["people"] = -1
+    wrong = client.post("/coordinator/suggest/"+hub,headers=auth,json={})
+    assert wrong.status_code==422 and "Cannot plan" in wrong.json()["detail"]
+
+
+def test_forecast_is_kept_and_never_holds_up_planning(monkeypatch):
+    weather, calls = service.forecast, []
+    monkeypatch.setattr(weather,"fetch",lambda *place:calls.append(place) or -3.5)
+    assert [weather.coldest(hub),weather.coldest(hub)]==[-3.5,-3.5] and len(calls)==1
+    assert weather.coldest("another-hub") is None
+    monkeypatch.setattr(weather,"WAIT",.1)
+    for answer in (lambda *p:time.sleep(1),lambda *p:float("nan"),lambda *p:"cold",lambda *p:999):
+        weather.found.clear()
+        monkeypatch.setattr(weather,"fetch",answer)
+        start = time.monotonic()
+        assert weather.coldest(hub) is None and time.monotonic()-start<.8

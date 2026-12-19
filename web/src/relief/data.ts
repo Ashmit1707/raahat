@@ -139,8 +139,8 @@ export function loadPlan(incidentId: string): Allocation[] | null {
   return read<Record<string, Allocation[]>>(PLAN_KEY, {})[incidentId] ?? null
 }
 
-export function savePlan(incidentId: string, allocations: Allocation[] | null) {
-  if (shared) return update('plans',allocations,incidentId)
+export function savePlan(incidentId: string, allocations: Allocation[] | null, version?: number) {
+  if (shared) return update('plans',allocations,incidentId,version)
   const all = read<Record<string, Allocation[]>>(PLAN_KEY, {})
   if (allocations) all[incidentId] = allocations
   else delete all[incidentId]
