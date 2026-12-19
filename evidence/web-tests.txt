@@ -1,0 +1,172 @@
+TAP version 13
+# Subtest: local auth requires opt-in and restricts sessions to loopback
+ok 1 - local auth requires opt-in and restricts sessions to loopback
+  ---
+  duration_ms: 10.9762
+  type: 'test'
+  ...
+# Subtest: returns only to known protected hash routes
+ok 2 - returns only to known protected hash routes
+  ---
+  duration_ms: 1.8938
+  type: 'test'
+  ...
+# Subtest: recognizes OAuth callback query, including failed callbacks
+ok 3 - recognizes OAuth callback query, including failed callbacks
+  ---
+  duration_ms: 0.4646
+  type: 'test'
+  ...
+# Subtest: requires an unexpired ID token with exact coordinator group membership
+ok 4 - requires an unexpired ID token with exact coordinator group membership
+  ---
+  duration_ms: 0.3402
+  type: 'test'
+  ...
+# Subtest: missing or inconsistent public settings fail closed
+ok 5 - missing or inconsistent public settings fail closed
+  ---
+  duration_ms: 1.9672
+  type: 'test'
+  ...
+# Subtest: scripted relief plan preserves the family allocation and resolves the driver shortage
+ok 6 - scripted relief plan preserves the family allocation and resolves the driver shortage
+  ---
+  duration_ms: 3.3098
+  type: 'test'
+  ...
+# Subtest: public needs list shows only the uncovered drill shortage, by resource and quantity
+ok 7 - public needs list shows only the uncovered drill shortage, by resource and quantity
+  ---
+  duration_ms: 0.4846
+  type: 'test'
+  ...
+# Subtest: saved drill step falls back to the start when storage is missing or invalid
+ok 8 - saved drill step falls back to the start when storage is missing or invalid
+  ---
+  duration_ms: 0.3437
+  type: 'test'
+  ...
+# Subtest: handover requires the demo code and reports partial delivery
+ok 9 - handover requires the demo code and reports partial delivery
+  ---
+  duration_ms: 0.2757
+  type: 'test'
+  ...
+# Subtest: new request and offer drafts start independently
+ok 10 - new request and offer drafts start independently
+  ---
+  duration_ms: 0.3283
+  type: 'test'
+  ...
+# Subtest: only published reports appear, with safe locations and deduplicated groups
+ok 11 - only published reports appear, with safe locations and deduplicated groups
+  ---
+  duration_ms: 19.4997
+  type: 'test'
+  ...
+# Subtest: splitting the first report keeps the other calls together and merging restores totals
+ok 12 - splitting the first report keeps the other calls together and merging restores totals
+  ---
+  duration_ms: 1.0833
+  type: 'test'
+  ...
+# Subtest: later requests cannot change published membership or duplicate a submitted request
+ok 13 - later requests cannot change published membership or duplicate a submitted request
+  ---
+  duration_ms: 0.6916
+  type: 'test'
+  ...
+# Subtest: a published request accepts a pledge, runs distribution and resets
+ok 14 - a published request accepts a pledge, runs distribution and resets
+  ---
+  duration_ms: 1.2696
+  type: 'test'
+  ...
+# Subtest: storage failure never reports a successful publication
+ok 15 - storage failure never reports a successful publication
+  ---
+  duration_ms: 0.8148
+  type: 'test'
+  ...
+# Subtest: production manifest declares valid install icons and matching PNG sizes
+ok 16 - production manifest declares valid install icons and matching PNG sizes
+  ---
+  duration_ms: 23.0806
+  type: 'test'
+  ...
+# Subtest: worker precaches shell, every lazy route asset, fonts and icons
+ok 17 - worker precaches shell, every lazy route asset, fonts and icons
+  ---
+  duration_ms: 3.2495
+  type: 'test'
+  ...
+# Subtest: first plan covers every Sonamarg need, drivers get the same-place shop
+ok 18 - first plan covers every Sonamarg need, drivers get the same-place shop
+  ---
+  duration_ms: 16.0005
+  type: 'test'
+  ...
+# Subtest: Shop-3 cancels after approval: 12 short, re-plan 6 short, new offer 0 short
+ok 19 - Shop-3 cancels after approval: 12 short, re-plan 6 short, new offer 0 short
+  ---
+  duration_ms: 0.7424
+  type: 'test'
+  ...
+# Subtest: delivered lines survive their offer being cancelled
+ok 20 - delivered lines survive their offer being cancelled
+  ---
+  duration_ms: 0.2954
+  type: 'test'
+  ...
+# Subtest: public still-needed counts only resources, never people or places
+ok 21 - public still-needed counts only resources, never people or places
+  ---
+  duration_ms: 0.4374
+  type: 'test'
+  ...
+# Subtest: a coordinator edit survives a re-run and the validator catches over-promising
+ok 22 - a coordinator edit survives a re-run and the validator catches over-promising
+  ---
+  duration_ms: 0.622
+  type: 'test'
+  ...
+# Subtest: nearby reports of the same kind form one draft; far ones stay apart
+ok 23 - nearby reports of the same kind form one draft; far ones stay apart
+  ---
+  duration_ms: 15.4592
+  type: 'test'
+  ...
+# Subtest: a second caller about the same people merges instead of double-counting
+ok 24 - a second caller about the same people merges instead of double-counting
+  ---
+  duration_ms: 0.5089
+  type: 'test'
+  ...
+# Subtest: life-threatening reports go to 112/108 and are never grouped
+ok 25 - life-threatening reports go to 112/108 and are never grouped
+  ---
+  duration_ms: 0.5103
+  type: 'test'
+  ...
+# Subtest: reports too far apart in time do not group
+ok 26 - reports too far apart in time do not group
+  ---
+  duration_ms: 0.2881
+  type: 'test'
+  ...
+# Subtest: a coordinator can split a report out and merge it back by pinning
+ok 27 - a coordinator can split a report out and merge it back by pinning
+  ---
+  duration_ms: 0.4563
+  type: 'test'
+  ...
+1..27
+# tests 27
+# suites 0
+# pass 27
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 352.1257

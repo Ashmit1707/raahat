@@ -1,0 +1,10 @@
+.rw-compact {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--body);
+  font-size: 25px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.rw-mark { width: 29px; height: 27px; flex: none; }

@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raahat · Provider discovery</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6f5;color:#133936;font:16px/1.5 system-ui,sans-serif}
+header,main{max-width:800px;margin:auto;padding:18px clamp(16px,4vw,36px)}
+header,summary,.line{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{border-bottom:1px solid #cedad8}
+strong{font-size:24px;letter-spacing:-1px}
+button,select,input{font:inherit;border:1px solid #aec0bd;border-radius:9px;background:white;color:inherit;min-height:46px;padding:10px 14px;min-width:0}
+button,select,summary{cursor:pointer}
+select,input{width:100%;margin-top:5px}
+label,small,p{color:#46615f;font-size:14px}
+label{flex:1;min-width:0;display:block;margin-top:12px}
+h1{font-size:clamp(28px,5vw,42px);letter-spacing:-.035em;margin:10px 0}
+h2{font-size:20px;margin:24px 0 6px}
+form,details{background:white;border:1px solid #d5e1de;padding:16px;border-radius:12px}
+form button{background:#006557;color:white;font-weight:600;width:100%;margin-top:18px}
+form button:hover{background:#00483f}
+details{margin:8px 0;overflow-wrap:anywhere}
+summary span{flex-shrink:0;font-size:14px;color:#006557}
+summary span:after{content:" ＋"}
+details[open] summary span:after{content:" −"}
+details p{margin:10px 0 0}
+#mode{background:#ffedc5;color:#75440c;padding:5px 10px;border-radius:6px;display:inline-block}
+#mode:empty{display:none}
+</style>
+<header><strong>Raahat</strong><button id="language">हिन्दी</button></header>
+<main>
+<small id="mode"></small>
+<h1 id="heading"></h1>
+<form>
+<label><span id="area"></span><select id="hub"></select></label>
+<div class="line">
+<label><span id="latLabel"></span><input id="lat" required type="number" step="any" min="-90" max="90"></label>
+<label><span id="lonLabel"></span><input id="lon" required type="number" step="any" min="-180" max="180"></label>
+</div>
+<label><span id="need"></span><select id="resource"></select></label>
+<button id="submit"></button>
+</form>
+<p role="status" id="status"></p>
+<section id="results"></section>
+</main>
+<script>
+const $ = id => document.getElementById(id)
+const hubs = [[34.267,74.91],[34.28,75.09],[34.303,75.29]]
+const items = {
+ blankets:['Blankets','कंबल'], meals:['Meals','भोजन'], water:['Drinking water','पीने का पानी'],
+ heated_shelter:['Heated shelter','गर्म आश्रय'], winter_clothing:['Winter clothing','गर्म कपड़े'],
+ medical_supplies:['Medical supplies','चिकित्सा सामग्री'], ambulances:['Ambulances','एम्बुलेंस']
+}
+let hindi = false, latest, pending = false, failed = false
+const t = (en,hi) => hindi ? hi : en
+function options(id, entries) {
+ const select = $(id), old = select.value
+ select.replaceChildren(...entries.map(([key,label])=> new Option(t(...label), key)))
+ if(old) select.value = old
+}
+function render(){
+ document.documentElement.lang = t('en','hi')
+ $('language').textContent = t('हिन्दी','English')
+ $('heading').textContent = t('Find local providers','स्थानीय सहायता खोजें')
+ $('area').textContent = t('Relief hub','राहत केंद्र')
+ $('latLabel').textContent = t('Latitude','अक्षांश')
+ $('lonLabel').textContent = t('Longitude','देशांतर')
+ $('need').textContent = t('Supply needed','आवश्यक सामग्री')
+ $('submit').textContent = pending ? t('Searching…','खोज जारी है…') : t('Find providers','स्रोत खोजें')
+ options('resource',Object.entries(items))
+ options('hub',[['0',['Kangan','कंगन']],['1',['Gund','गुंड']],['2',['Sonamarg','सोनमर्ग']],['3',['Custom pin','अन्य स्थान']]])
+ $('results').replaceChildren()
+ $('mode').textContent = latest ? (latest.simulation ? t('Simulation · Fictional providers','अभ्यास · काल्पनिक स्रोत') : t('Live directory','लाइव सूची')) : ''
+ $('status').textContent = failed ? t('Search failed. Draft saved on device. Retry when connected.','खोज विफल। विवरण डिवाइस पर सहेजे गए। फिर कोशिश करें।') : ''
+ if(!latest) return
+ const group = latest.groups[$('resource').value]
+ const count = group.providers.length
+ $('status').textContent = (latest.warnings.length ? t('Partial results. ','अधूरे परिणाम। ') : '') +
+   t(count+' potential providers within '+group.radius_km+' km. Verify availability and road access.',
+     group.radius_km+' किमी में '+count+' संभावित स्रोत। उपलब्धता और सड़क की स्थिति जाँचें।')
+ for(const p of group.providers){
+   const row = document.createElement('details')
+   const title = document.createElement('summary')
+   const distance = document.createElement('span')
+   distance.textContent = p.distance_km+' '+t('km','किमी')
+   title.append(p.name,distance)
+   row.append(title)
+   const reason = p.reason==='category_match' ? t('Amazon category match','Amazon श्रेणी से मिलान') : t('Listed capability','सूचीबद्ध सहायता')
+   const route = p.travel_seconds == null ? t('Driving time unknown','यात्रा समय अज्ञात') : Math.ceil(p.travel_seconds/60)+t(' min by car',' मिनट कार से')
+   for(const line of [reason+' · '+p.category.replaceAll('_',' '),p.capabilities.map(k=>t(...items[k])).join(', '),route,p.contact || t('Contact unavailable','संपर्क उपलब्ध नहीं')]){
+     const detail = document.createElement('p')
+     detail.textContent = line
+     row.append(detail)
+   }
+   $('results').append(row)
+ }
+}
+function setHub(){
+ const point = hubs[$('hub').value]
+ if(point) [$('lat').value,$('lon').value] = point
+}
+function draft(){
+ return Object.fromEntries(['hub','lat','lon','resource'].map(k=>[k,$(k).value]))
+}
+const form = document.querySelector('form')
+form.oninput = event => {
+ if(event.target === $('hub')) setHub()
+ if(['lat','lon'].includes(event.target.id)) $('hub').value = '3'
+ latest = null
+ failed = false
+ localStorage.setItem('raahat.discovery',JSON.stringify(draft()))
+ render()
+}
+$('language').onclick = () => { hindi = !hindi; render() }
+async function search(event){
+ event?.preventDefault()
+ pending = true
+ failed = false
+ latest = null
+ const values = draft()
+ localStorage.setItem('raahat.discovery',JSON.stringify(values))
+ for(const field of form.elements) field.disabled = true
+ render()
+ try{
+   const response = await fetch('/providers/discover',{method:'POST',headers:{'Content-Type':'application/json'},
+     body:JSON.stringify({disaster_id:'corridor',resources:[values.resource],
+       location:{latitude:Number(values.lat),longitude:Number(values.lon)}})})
+   if(!response.ok) throw Error()
+   latest = await response.json()
+ }catch{ failed = true }
+ finally{
+   pending = false
+   for(const field of form.elements) field.disabled = false
+   render()
+ }
+}
+form.onsubmit = search
+render()
+setHub()
+const saved = localStorage.getItem('raahat.discovery')
+if(saved) for(const [id,value] of Object.entries(JSON.parse(saved))) $(id).value = value
+if(form.checkValidity()) search()
+</script>
+</html>
