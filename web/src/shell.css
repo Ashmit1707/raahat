@@ -1,6 +1,8 @@
 ﻿@import "tailwindcss";
 
-.rh-shell { min-height: 100dvh; color: var(--ink); background: var(--paper); overflow-x: clip; }
+.rh-shell { min-height: 100dvh; color: var(--ink); background: transparent; overflow-x: clip; }
+/* main takes focus on route changes only so screen readers announce the view; it is not a control. */
+.rh-main:focus { outline: none; box-shadow: none; } /* taste-skill-ignore: removes the global focus ring, adds no shadow */
 .rh-top, .rh-main, .rh-drill {
   width: min(1100px, calc(100% - 32px));
   margin-inline: auto;

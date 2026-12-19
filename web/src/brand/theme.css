@@ -43,6 +43,16 @@ body {
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
+/* Snow on the slopes above Sonamarg, faded toward --paper in the file itself. A fixed layer
+   instead of background-attachment:fixed, which iOS Safari ignores. Credit on the welcome screen. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--paper) url('/sonamarg-snow.webp') center 30% / cover no-repeat;
+}
 :lang(hi) body, body:lang(hi) { line-height: 1.7; }
 h1, h2, h3, h4, p, ul, ol, dl, dd, figure { margin: 0; }
 ul, ol { padding: 0; list-style: none; }

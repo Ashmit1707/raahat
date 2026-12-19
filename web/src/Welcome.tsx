@@ -4,6 +4,7 @@ import { ArrowRight, Phone } from 'lucide-react'
 export default function Welcome({ lang }: { lang: 'en' | 'hi' }) {
   const hi = lang === 'hi'
   return (
+    <>
     <section className="welcome" aria-labelledby="emergency">
       <WinterGuide />
       <div className="welcome-paths">
@@ -17,5 +18,13 @@ export default function Welcome({ lang }: { lang: 'en' | 'hi' }) {
         </div>
       </div>
     </section>
+    <p className="welcome-credit">
+        {hi ? 'पृष्ठभूमि: ' : 'Background: '}
+        <a href="https://commons.wikimedia.org/w/index.php?curid=182486659" target="_blank" rel="noreferrer">“Sonamarg, winter edition”</a>
+        {hi ? ', हुमैरा अली, ' : ' by Humaira Ali, '}
+        <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>
+        {hi ? ', फीका किया गया' : ', cropped and faded'}
+    </p>
+    </>
   )
 }

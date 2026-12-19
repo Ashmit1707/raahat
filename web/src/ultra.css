@@ -7,6 +7,7 @@
   min-height:calc(100svh - 80px);
   display:grid;
   align-items:center;
+  align-content:center;
   padding-block:0 max(20px,env(safe-area-inset-bottom));
 }
 .welcome {
@@ -18,6 +19,8 @@
 .welcome > .winter-portrait {
   height:clamp(158px,36svh,400px);
 }
+.welcome-credit { margin:12px 0 0; font-size:13px; line-height:1.4; color:var(--ink); text-align:center; }
+.welcome-credit a { color:inherit; text-decoration:underline; text-underline-offset:2px; }
 .welcome-paths { padding:clamp(20px,5vw,64px); align-self:center; }
 .welcome h1 { font-size:clamp(25px,6.6vw,32px); line-height:1.15; letter-spacing:-.035em; font-weight:600; }
 .welcome h2 { font-size:20px; font-weight:600; letter-spacing:-.02em; }
