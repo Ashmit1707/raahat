@@ -1,12 +1,13 @@
 import { randomBytes, timingSafeEqual } from 'node:crypto'
 
 const path = '/__raahat/session'
-const cookie = 'raahat-local-session'
+const drill = process.env.RAAHAT_INTAKE_DRILL === '1'
+const cookie = drill ? 'raahat-drill-session' : 'raahat-local-session'
 const lifespan = 60 * 60 * 1000
 const loopback = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1'])
 const allowedHost = /^(localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/
 
-export function localAuth(apiPort = 8765) {
+export function localAuth(apiPort = drill ? 18765 : 8765) {
   function configure(server) {
     if (process.env.RAAHAT_LOCAL_AUTH !== '1') return
     const host = server.config.server.host
