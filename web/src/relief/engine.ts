@@ -73,6 +73,7 @@ export function planDistribution(groups: Group[], offers: Offer[], previous: All
 
   const allocations: Allocation[] = [...kept]
   const shortages: Shortage[] = []
+  const usedIds = new Set(kept.map(a => a.id))
   let n = 0
   for (const { g, r } of items) {
     let left = (g.needs[r] ?? 0) - got(g.id, r)
@@ -86,7 +87,10 @@ export function planDistribution(groups: Group[], offers: Offer[], previous: All
       const qty = Math.min(have, left)
       stock.set(o.id, have - qty)
       left -= qty
-      allocations.push({ id: `p${++n}-${o.id}-${g.id}-${r}`, offerId: o.id, groupId: g.id, resource: r, qty, status: 'proposed' })
+      // A manual partial allocation can keep the first ID for this exact match.
+      let id: string
+      do { id = `p${++n}-${o.id}-${g.id}-${r}` } while (usedIds.has(id))
+      allocations.push({ id, offerId: o.id, groupId: g.id, resource: r, qty, status: 'proposed' })
     }
     if (left > 0) shortages.push({ groupId: g.id, resource: r, qty: left })
   }
@@ -108,11 +112,14 @@ export function validatePlan(groups: Group[], offers: Offer[], allocations: Allo
 }
 
 /** What the public sees: total still to find per resource, after every active offer is counted. */
-export function stillNeeded(groups: Group[], offers: Offer[]): Partial<Record<Resource, number>> {
+export function stillNeeded(groups: Group[], offers: Offer[], plan: Allocation[] | null = null): Partial<Record<Resource, number>> {
   const out: Partial<Record<Resource, number>> = {}
   for (const r of RESOURCES) {
     const need = groups.reduce((s, g) => s + (g.needs[r] ?? 0), 0)
-    const have = offers.filter((o) => o.status === 'active' && o.resource === r).reduce((s, o) => s + o.qty, 0)
+    const have = offers.filter(o => o.resource === r).reduce((s, o) => {
+      if (o.status === 'active') return s + o.qty
+      return s + (plan ?? []).filter(a => a.offerId === o.id && a.status === 'delivered').reduce((sum,a) => sum + a.qty, 0)
+    }, 0)
     if (need > have) out[r] = need - have
   }
   return out
