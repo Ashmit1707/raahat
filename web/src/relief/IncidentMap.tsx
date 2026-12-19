@@ -31,7 +31,8 @@ export default function IncidentMap({incidents, current, select, lang}: Props) {
   const fit = () => {
     const bounds = new LngLatBounds()
     for (const point of JSON.parse(locations)) bounds.extend(point)
-    view.current?.fitBounds(bounds, {padding:46, maxZoom:12, duration:0})
+    // Pins sit above their point and the zoom buttons take the top right, so leave room for both.
+    view.current?.fitBounds(bounds, {padding:{top:64, bottom:28, left:64, right:112}, maxZoom:12, duration:0})
   }
 
   useEffect(() => {

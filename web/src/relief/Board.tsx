@@ -59,7 +59,7 @@ export default function Board({ lang }: { lang: Lang }) {
   const [selected, setId] = useState(incidents[0].id)
   const inc = incidents.find(i => i.id === selected) ?? incidents[0]
   const id = inc.id
-  const [showMap, setShowMap] = useState(false)
+  const [showMap, setShowMap] = useState(true)
   const [panel, setPanel] = useState<'offers' | 'plan' | 'calls'>('offers')
   const [failed, setFailed] = useState(false)
   // useOffers refreshes the board on local writes and cross-tab storage events.
