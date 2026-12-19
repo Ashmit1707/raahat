@@ -11,6 +11,10 @@ Open [Raahat](http://127.0.0.1:4188/#home) in one browser profile and [the coord
 
 The startup script builds the PWA and runs Vite Preview on loopback port 4188, FastAPI on loopback port 8765 and DynamoDB Local on port 8766. Keep Windows Firewall enabled and decline inbound network permissions. DynamoDB Local has no authentication and may listen on all interfaces. Use a trusted, isolated laptop with no sensitive information. Do not expose these ports to the internet.
 
+### Repeat the browser drill
+
+With the integrated demo running and Chrome installed, run `npm.cmd --prefix web run drill` in a second terminal. The script uses the built web app, ports 4191 and 8767, and a temporary table in DynamoDB Local. It submits a call and an SMS from separate browser sessions, publishes the combined incident, pledges three resources, and confirms the five allocations survive a reload.
+
 ### Live supplier search
 
 The default launcher uses the public directory only. For optional live searches, sign in with `aws login --profile raahat --remote`, then run `node start.mjs --live`. The backend uses the raahat profile in Mumbai. An expired session or unavailable API leaves directory results available with a warning. Run `python setup.py` once if upgrading a machine without the Boto3 CRT extra.
@@ -19,9 +23,9 @@ Only an authenticated coordinator pressing **Find suppliers** triggers a lookup 
 
 ### Rehearsal
 
-1. Submit a routine request in the public browser. The request stays in IndexedDB until the service acknowledges it. Reopen the app to resume retries.
-2. Open Calls & SMS in the coordinator browser, choose the hub and publish. Refreshes run every five seconds when the page is visible.
-3. Pledge supplies to the new incident. Check contributions on the board.
+1. Choose **Report an incident by call or SMS**. Simulate a call and an SMS for two distinct groups in the same village with the same incident type. This browser simulation needs no phone number. The request stays in IndexedDB until the service acknowledges it. Reopen the app to resume retries.
+2. Open **Calls & SMS** on the coordinator board. Check the grouped reports, choose the hub and publish. Refreshes run every five seconds when the page is visible.
+3. Choose **Offer help** on the published incident. Pledge blankets, meals or beds. On the board select that incident and choose **Go to distribution** to run the plan, review allocations and approve.
 4. Select Sonamarg, run and approve distribution, then cancel Shop-3. The shortage is 12 blankets. Re-run to bring it to six.
 5. Find suppliers. Listings use area centres and provide no evidence of available stock. Use a separate reference for a confirmed contribution. Add six blankets, re-run, approve and mark delivered.
 6. Reset session clears shared changes. Browser drafts, receipts and queued items remain on each device. Clear site data between independent sessions.

@@ -168,6 +168,7 @@ def approve(rid: str, data: Review):
     f.pop("landmark")
     f.pop("lifeThreat")
     report = service.Report(id=uuid5(NAMESPACE_URL,rid), receipt=service.digest("internal-"+rid),
+        channel="call" if row["source"] == "voice" else "sms",
         at=row["at"], village=f.pop("location"), lang=row["lang"], **f)
     previous = row["status"]
     row.update(status="approving", approvalStarted=time.time(), facts=data.facts.model_dump())

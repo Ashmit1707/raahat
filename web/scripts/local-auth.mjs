@@ -7,7 +7,7 @@ const lifespan = 60 * 60 * 1000
 const loopback = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1'])
 const allowedHost = /^(localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/
 
-export function localAuth() {
+export function localAuth(apiPort = drill ? 18765 : 8765) {
   function configure(server) {
     if (process.env.RAAHAT_LOCAL_AUTH !== '1') return
     const host = server.config.server.host
@@ -55,7 +55,7 @@ export function localAuth() {
             body += chunk
             if (body.length > 400000) return send(413,{})
           }
-          const result = await fetch((drill ? 'http://127.0.0.1:18765' : 'http://127.0.0.1:8765') + route, {
+          const result = await fetch('http://127.0.0.1:' + apiPort + route, {
             method:req.method, body:body || undefined, signal:AbortSignal.timeout(18000),
             headers:{'Content-Type':'application/json','X-Receipt':req.headers['x-receipt'] || '',
               'X-Relief':privateRoute ? process.env.RELIEF_SECRET : ''},

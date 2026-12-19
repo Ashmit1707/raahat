@@ -54,7 +54,16 @@
   .rh-lang { order: 2; }
 }
 
-.rh-lang, .rh-lang button { border-radius: 0; }
+.rh-top .rh-lang button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.rh-top .rh-staff-link { margin-left: 0; }
+.rh-top .rh-brand { color: var(--accent); }
+@media (max-width: 420px) {
+  .rh-top .rh-staff-text { position: static; width: auto; height: auto; clip-path: none; }
+  .rh-top .rh-lang button { padding-inline: 7px; }
+  .rh-top .rw-compact { font-size: 19px; }
+  .rh-top .rw-mark { width: 24px; }
+  .rh-top { gap: 6px; flex-wrap: wrap; }
+}
 .rh-lang button, .rh-staff-link { min-height: 48px; }
 .rh-main:has(.rl-landing) { padding-bottom: 0; }
 .rh-shell :is(.rl-btn,.ops-btn,.coordinator-primary,.rh-lang button):focus-visible {
@@ -64,4 +73,30 @@
 @media (max-width: 360px) {
   .rh-top { gap: 2px; }
   .rh-lang button { padding-inline: 7px; }
+}
+
+/* Keep centered columns in place when a shorter step loses its scrollbar. */
+html { scrollbar-gutter: stable; }
+.rh-main[aria-busy="true"] { cursor: progress; }
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes rh-arrive {
+    from { opacity: .78; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  /* Animate newly mounted views and form steps, never polling updates. */
+  .rh-main > :is(.rl-page:not(.rl-request), .coordinator-gate, .ops),
+  .rh-main .rl-request > .rl-panel,
+  .rh-main .rl-pledge > .rl-done,
+  .rh-main .rl-lines > li,
+  .rh-main details[open] > :not(summary, details) {
+    animation: rh-arrive 220ms cubic-bezier(.2,.7,.2,1);
+  }
+  .rh-shell :is(button, .rl-btn, .rl-choices label, .rl-lines li, .rl-tabs small) {
+    transition: color 160ms ease, background-color 180ms ease,
+      border-color 180ms ease, transform 140ms ease, opacity 160ms ease;
+  }
+  .rh-shell :is(button:enabled, .rl-btn):active { transform: scale(.985); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rh-shell :is(button, .rl-btn):active { transform: none; }
 }

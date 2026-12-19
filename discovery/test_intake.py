@@ -80,6 +80,7 @@ def test_replay_review_approve_and_privacy(table):
     assert client.post(url+"/approve",headers=auth,json=body).status_code==409
     state = service.load()
     assert len(state["reports"])==1
+    assert state["reports"][0]["channel"]=="sms"
     assert sms["phone"] not in json.dumps(state) and sms["transcript"] not in json.dumps(state)
     assert sms["phone"] not in client.get("/incidents").text
     urgent = next(r for r in rows if r["status"]=="urgent")
