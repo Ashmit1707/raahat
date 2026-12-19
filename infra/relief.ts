@@ -16,10 +16,13 @@ export function relief(stack:Stack,issuer:string,clientId:string) {
     runtime:lambda.Runtime.PYTHON_3_12,handler:'service.handler',code:lambda.Code.fromAsset('.package'),
     timeout:Duration.seconds(26),memorySize:512,logGroup:group,
     environment:{RELIEF_TABLE:table.tableName,RAAHAT_MODE:'live',RAAHAT_DIRECTORY:'/var/task/providers.json',
-      RELIEF_SECRET:secret.secretValue.unsafeUnwrap()},
+      RELIEF_SECRET:secret.secretValue.unsafeUnwrap(),RAAHAT_LLM:'on'},
   })
   table.grant(fn,'dynamodb:GetItem','dynamodb:PutItem')
   fn.addToRolePolicy(new iam.PolicyStatement({actions:['geo-places:SearchNearby','geo-routes:CalculateRouteMatrix'],resources:['*']}))
+  // Summaries for the coordinator. The model is the one named in discovery/brief.py.
+  fn.addToRolePolicy(new iam.PolicyStatement({actions:['bedrock:InvokeModel'],
+    resources:['arn:'+stack.partition+':bedrock:'+stack.region+'::foundation-model/zai.glm-4.7-flash']}))
   new cw.Alarm(stack,'ServiceErrors',{metric:fn.metricErrors({period:Duration.minutes(5)}),
     threshold:1,evaluationPeriods:1,treatMissingData:cw.TreatMissingData.NOT_BREACHING})
   const api = new gateway.HttpApi(stack,'Api')

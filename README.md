@@ -49,6 +49,8 @@ FastAPI serializes a versioned session into one conditional DynamoDB item. This 
 
 The local directory contains links to public listings. Distances are straight-line estimates from the hub area. Amazon Location Places and Routes are enabled in the cloud configuration and in optional local live mode. The AWS package uses a private S3 origin, CloudFront, API Gateway JWT authorisation, Cognito, Lambda, DynamoDB, CloudWatch and IAM. The template does not upload the frontend or create accounts. No cloud services are needed to run locally. The board's distribution asks [Open-Meteo](https://open-meteo.com/en/terms) for the temperature at the hub; its free service is for non-commercial use. Set `RAAHAT_FORECAST=off` to never ask. The planner is in [planner](planner/README.md).
 
+Opening a draft incident shows a summary for the coordinator. With `RAAHAT_LLM=on` Amazon Bedrock (`zai.glm-4.7-flash`) writes it from the merged facts; every number in it is checked, and fixed sentences are shown if it fails. It is off locally by default and on in the AWS template. Nothing it writes is published.
+
 Before any authorised deployment, verify the account and available services, choose Mumbai, configure an actual-cost budget excluding credits, and review the template and IAM policy. Use an AWS CLI temporary profile, never frontend credentials. Set a unique domainPrefix and the HTTPS appUrl with trailing slash for Cognito. After provisioning, build with VITE_SHARED=1 and the Cognito outputs described in [infra](infra/README.md). Upload only web/dist to the private bucket. Keep the local session file off AWS.
 
 ---

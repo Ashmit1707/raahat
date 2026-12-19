@@ -234,3 +234,6 @@
 .rl-publish-group { border:1px solid var(--line); border-radius:12px; padding:12px; min-width:0; }
 .rl-publish-actions { position:sticky; bottom:0; background:var(--paper); display:flex; justify-content:flex-end; padding-block:10px; }
 @media (prefers-reduced-motion:no-preference) { .rl-publish-dialog[open] { animation:rh-arrive 200ms ease-out; } }
+.rl-summary { margin: 12px 0; padding: 12px 14px; background: var(--paper, rgb(255 255 255 / .35)); }
+.rl-summary p { margin: 4px 0; }
+.rl-summary small { color: var(--muted); }
