@@ -29,7 +29,8 @@ table = None
 def database():
     global table
     if table is None:
-        options = {} if cloud else dict(endpoint_url="http://127.0.0.1:8766",
+        port = 18766 if os.getenv("RAAHAT_INTAKE_DRILL") == "1" else 8766
+        options = {} if cloud else dict(endpoint_url=f"http://127.0.0.1:{port}",
             region_name="ap-south-1", aws_access_key_id="local", aws_secret_access_key="local")
         db = boto3.resource("dynamodb", **options)
         name = os.getenv("RELIEF_TABLE", "Relief")
@@ -270,8 +271,13 @@ def confirm(data: Offer):
     return pledge(data)
 
 
+def can_reset_demo():
+    return os.getenv("RAAHAT_TELEPHONY") != "1"
+
+
 def private_view(state):
-    return dict(**{k:v for k,v in state.items() if k!="receipts"},baseline=seed())
+    return dict(**{k:v for k,v in state.items() if k!="receipts"},baseline=seed(),
+                intakeEnabled=not cloud, canResetDemo=can_reset_demo())
 
 
 @app.get("/coordinator/board",dependencies=[Depends(staff)])
@@ -337,6 +343,8 @@ def suggest_plan(iid: str):
 @app.put("/coordinator/plans/{iid}",dependencies=[Depends(staff)])
 @app.post("/coordinator/incidents",dependencies=[Depends(staff)])
 def update(body: dict, iid: str=""):
+    if body.get("key") == "reset" and not can_reset_demo():
+        raise HTTPException(403, "Demo reset disabled during live telephony")
     s = load()
     if body.get("version") != s["version"]:
         raise HTTPException(409)
@@ -404,3 +412,7 @@ def update(body: dict, iid: str=""):
 def discover(query: main.Search,response: Response):
     return main.discover(query,response)
 
+
+if not cloud:
+    import intake
+    app.include_router(intake.router, dependencies=[Depends(staff)])

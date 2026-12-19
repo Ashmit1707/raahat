@@ -12,7 +12,8 @@ python = Path('discovery/.venv/Scripts/python.exe')
 if not python.exists():
     subprocess.run(['uv','venv','--python','3.12','discovery/.venv'],check=True)
 subprocess.run(['uv','pip','install','--python',str(python),'-r','discovery/requirements.txt',
-                'pytest','httpx','jdk4py==25.0.5.1','botocore[crt]'],check=True)
+                'pytest','httpx','jdk4py==25.0.5.1','botocore[crt]','twilio>=9,<10',
+                'websockets>=14','aws-sdk-transcribe-streaming==0.15.0'],check=True)
 subprocess.run(['npm.cmd','--prefix','web','ci'],check=True)
 target = Path(os.environ['LOCALAPPDATA'])/'Raahat'/'db'
 url = 'https://s3.us-west-2.amazonaws.com/dynamodb-local/dynamodb_local_latest.zip'
