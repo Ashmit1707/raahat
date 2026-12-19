@@ -299,3 +299,8 @@ def update(body: dict, iid: str=""):
 def discover(query: main.Search,response: Response):
     return main.discover(query,response)
 
+
+if not cloud:
+    import intake
+    app.include_router(intake.router)
+
