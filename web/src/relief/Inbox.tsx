@@ -1,10 +1,12 @@
 import { useState } from 'react'
+import { Intake, useIntake } from './Intake'
 import { inbox, INCIDENTS, moveReport, preview, publish, RESOURCE_NAMES, type Lang } from './data'
 import { timeAgo } from './useRelief'
 import type { Resource } from './engine'
 
 export default function Inbox({lang, select}: {lang: Lang; select: (id:string) => void}) {
   const { drafts, urgent } = inbox()
+  const { rows, refresh, unavailable } = useIntake()
   const [error, setError] = useState(false)
   const [hubs, setHubs] = useState<Record<string,string>>({})
   const hi = lang === 'hi'
@@ -12,9 +14,11 @@ export default function Inbox({lang, select}: {lang: Lang; select: (id:string) =
     try { await action(); setError(false) } catch { setError(true) }
   }
   return <details className="rl-inbox">
-    <summary>{hi ? 'आने वाली कॉल' : 'Incoming calls'}
-      <small>{drafts.length} {hi ? 'ड्राफ़्ट' : 'drafts'} · {urgent.length} {hi ? 'आपात रेफ़रल' : 'emergency referrals'}</small>
+    <summary>{hi ? 'कॉल और SMS' : 'Calls & SMS'}
+      <small>{rows.filter(r => r.status !== 'approved').length} {hi ? 'समीक्षा के लिए' : 'to review'} · {drafts.length} {hi ? 'ड्राफ़्ट' : 'drafts'} · {urgent.length + rows.filter(r => r.status === 'urgent').length} {hi ? 'आपात रेफ़रल' : 'emergency referrals'}</small>
     </summary>
+    {unavailable && <p role="alert">{hi ? 'कॉल और SMS उपलब्ध नहीं हैं।' : 'Call and SMS records unavailable.'}</p>}
+    {rows.map(row => <Intake key={row.id+':'+row.revision} row={row} hi={hi} refresh={refresh} />)}
     {urgent.map(r => <div key={r.id} className="rl-referral">
       <strong>{hi ? '112/108 के लिए · रैंकिंग से बाहर' : '112/108 referral · Excluded from distribution'}</strong>
       <p>{r.summary[lang]}</p>

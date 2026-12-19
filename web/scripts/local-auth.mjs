@@ -1,7 +1,8 @@
 import { randomBytes, timingSafeEqual } from 'node:crypto'
 
 const path = '/__raahat/session'
-const cookie = 'raahat-local-session'
+const drill = process.env.RAAHAT_INTAKE_DRILL === '1'
+const cookie = drill ? 'raahat-drill-session' : 'raahat-local-session'
 const lifespan = 60 * 60 * 1000
 const loopback = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1'])
 const allowedHost = /^(localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/
@@ -54,7 +55,7 @@ export function localAuth() {
             body += chunk
             if (body.length > 400000) return send(413,{})
           }
-          const result = await fetch('http://127.0.0.1:8765' + route, {
+          const result = await fetch((drill ? 'http://127.0.0.1:18765' : 'http://127.0.0.1:8765') + route, {
             method:req.method, body:body || undefined, signal:AbortSignal.timeout(18000),
             headers:{'Content-Type':'application/json','X-Receipt':req.headers['x-receipt'] || '',
               'X-Relief':privateRoute ? process.env.RELIEF_SECRET : ''},

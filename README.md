@@ -20,7 +20,7 @@ Only an authenticated coordinator pressing **Find suppliers** triggers a lookup 
 ### Rehearsal
 
 1. Submit a routine request in the public browser. The request stays in IndexedDB until the service acknowledges it. Reopen the app to resume retries.
-2. Open Incoming calls in the coordinator browser, choose the hub and publish. Refreshes run every five seconds when the page is visible.
+2. Open Calls & SMS in the coordinator browser, choose the hub and publish. Refreshes run every five seconds when the page is visible.
 3. Pledge supplies to the new incident. Check contributions on the board.
 4. Select Sonamarg, run and approve distribution, then cancel Shop-3. The shortage is 12 blankets. Re-run to bring it to six.
 5. Find suppliers. Listings use area centres and provide no evidence of available stock. Use a separate reference for a confirmed contribution. Add six blankets, re-run, approve and mark delivered.
@@ -28,12 +28,57 @@ Only an authenticated coordinator pressing **Find suppliers** triggers a lookup 
 
 This is a private evaluation build. It does not dispatch emergency services. Use 112 for emergencies or 108 for an ambulance. No external communication is triggered by an offer or request.
 
+### Calls & SMS
+
+Run `python setup.py` again after upgrading. Use Python 3.12 for the local phone adapter, which uses `audioop`. Normal startup still uses `node start.mjs`. The existing cloud stack does not include the intake listener or coordinator intake routes.
+
+**Offline drill.** Run `node start.mjs --simulate-intake` and open the [drill board](http://127.0.0.1:14188/#coordinator) with the new terminal code. The drill replays fictional English, Hindi, mixed-language and SMS turns with scripted extraction results. It needs no network or credentials after setup. Its API runs on 18765 and DynamoDB Local runs in memory on 18766. Stop with Ctrl+C to discard the drill. Keep these ports private too. The drill shares the compiled web directory, so avoid rebuilding while another preview is serving it.
+
+In **Calls & SMS**, inspect the original message, both summaries, language and private number. Compare quantities with the transcript. A checked supply with a blank count means the quantity is unknown. Save partial edits or approve a complete, safe report. Only Gund, Kangan and Sonamarg have mapped coordinates. Leave any other location for review. Never substitute a nearby village without confirmation. Approval creates one ordinary report for existing grouping, hub selection and publication. A referral stays outside allocation. Correct a mistaken emergency classification explicitly and save before approval. Resetting the session does not erase intake records.
+
+**Live setup.** Use an international Twilio number with voice and messaging enabled. Verify Indian two-way SMS support separately. Configure a private AWS profile with short-lived credentials and permission for Transcribe streaming, Polly synthesis and Bedrock inference on the selected profile and destination models. Confirm model access and regional support first. Set the following process environment variables through your shell or secret manager. The launcher does not load a dotenv file.
+
+```text
+TWILIO_ACCOUNT_SID=
+TWILIO_AUTH_TOKEN=
+TWILIO_PHONE_NUMBER=
+TELEPHONY_PUBLIC_URL=
+AWS_PROFILE=raahat
+AWS_REGION=ap-south-1
+BEDROCK_MODEL_ID=apac.amazon.nova-lite-v1:0
+```
+
+1. Start a trusted HTTPS tunnel with WebSocket support to **127.0.0.1:8767 only**. Disable request inspection, body logging and recording. Set `TELEPHONY_PUBLIC_URL` to its HTTPS origin without a path, and set the number in E.164 format. Keep secrets out of Git, frontend variables and screenshots.
+2. Sign in to the profile, for example with `aws login --profile raahat --remote`. Run `node start.mjs --telephony`. The listener checks signatures against the configured origin. Configure Twilio POST webhooks for `/twilio/voice` and `/twilio/sms` on that origin. Voice TwiML connects to `wss://<tunnel-host>/twilio/media`. Update all URLs and restart after a tunnel change.
+3. With consenting testers and fictional details, call in English, switch to Hindi, correct a count and hang up early. Try a complete report and an injury scenario separately. Check for a spoken 112/108 referral without dispatch. Send an SMS and check that no reply is sent. Verify drafts on the [private board](http://127.0.0.1:4188/#coordinator). Approve one safe report, publish it and check aggregate demand. Stop the tunnel after rehearsal.
+
+**Data flow.** FastAPI decodes incoming 8 kHz μ-law to PCM for [Transcribe multilingual streaming](https://docs.aws.amazon.com/transcribe/latest/dg/lang-id-stream.html). Nova Lite extracts the transcript into validated fields and English/Hindi summaries. Backend rules select one missing field at a time, retry twice and play predefined [Kajal prompts](https://docs.aws.amazon.com/polly/latest/dg/neural-voices.html). SMS goes directly to extraction. No outbound SMS, callbacks or automatic dispatch. Calls end after five minutes. Short replies, code switching, noise and model errors can produce incorrect or missing facts. Verify every draft. AWS outages may prevent even the greeting or referral. Direct emergencies to 112 or 108 immediately.
+
+**Storage and privacy.** Each CallSid or MessageSid creates one conditional DynamoDB item separate from the 390 KB session. Final transcript segments are saved during calls. Failed or disconnected calls retain available text. Abandoned active records become editable after six minutes on the next scan. Authenticated staff use GET `/coordinator/intake` and POST `/coordinator/intake/{id}/review` or `/approve` with the current revision and facts. Stale writes return 409. Only allocation fields enter shared reports.
+
+The application keeps incoming audio in memory only. Callback metadata disappears from API responses after 24 hours. An inbox read or minute-by-minute local sweep removes expired numbers while running. Stopping the laptop delays deletion. Original text may itself contain a phone number. Transcripts and summaries persist until separately removed. Restrict disk access, encrypt the device, block inbound database traffic and use fictional data until consent, retention, provider logging, deletion and cross-border processing have been reviewed. The APAC inference profile may process data outside Mumbai. Never tunnel the dashboard, coordinator API or database.
+
+**Costs and availability.** Budget for number rental, inbound call minutes, messaging segments and carrier fees, streaming audio duration, model input/output tokens per turn, Polly characters and any tunnel plan. Prompts are cached per process. Long calls repeat transcript processing. Set spending alerts and provider limits before opening the number. A sleeping laptop, expired login or broken tunnel interrupts intake. Local scans and in-process background tasks suit a small drill. They provide no durable retry queue.
+
+| Current MVP | Future production |
+|---|---|
+| Laptop FastAPI | AWS ECS Fargate |
+| Secure tunnel | Application Load Balancer with TLS and WebSocket support |
+| DynamoDB Local | AWS DynamoDB |
+| Local AWS credentials | IAM task roles |
+| Environment variables for secrets | AWS Secrets Manager |
+| Laptop-dependent availability | Always-on hosting |
+| Twilio | Twilio or Amazon Connect after evaluation |
+
+For migration, provision private services, expose only signed Twilio routes through the load balancer and protect staff routes with coordinator identity checks. Move storage to encrypted DynamoDB with indexed inbox queries, separate expiring callback items and audited deletion. Replace local credentials, add durable processing and recovery, then test concurrent calls, failover, retention and billing before changing the number's webhooks. Keep question selection and approval independent of the hosting adapter.
+
 ### Verification and AWS preparation
 
 ```powershell
 $env:VITE_SHARED='1'
 npm.cmd --prefix web run build
 node --test web/tests/*.test.mjs
+node web/scripts/check-intake.mjs
 discovery/.venv/Scripts/python.exe -m pytest -q discovery
 npm.cmd --prefix infra ci
 npm.cmd --prefix infra run typecheck

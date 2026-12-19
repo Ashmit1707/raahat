@@ -1,18 +1,44 @@
 """Local coordinator intake. Only reviewed facts enter the shared session."""
+import asyncio
 import json
+import logging
 import time
+from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from typing import Literal
 from uuid import uuid5, NAMESPACE_URL
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, HTTPException, Response
 from pydantic import BaseModel, ConfigDict, Field
-import service
 
-router = APIRouter(prefix="/coordinator/intake", dependencies=[Depends(service.staff)])
+
+@asynccontextmanager
+async def lifespan(app):
+    async def maintain():
+        while True:
+            await asyncio.sleep(60)
+            try:
+                await asyncio.to_thread(lambda: sum(1 for _ in records()))
+            except Exception as exc:
+                logging.getLogger("uvicorn.error").warning("Intake cleanup failed: %s",type(exc).__name__)
+
+    async with asyncio.TaskGroup() as group:
+        task = group.create_task(maintain())
+        try:
+            yield
+        finally:
+            task.cancel()
+
+
+router = APIRouter(prefix="/coordinator/intake", lifespan=lifespan)
+
+
+def database():
+    import service
+    return service.database()
 
 
 class Facts(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", strict=True, str_strip_whitespace=True)
     location: str | None = Field(None, max_length=250)
     landmark: str | None = Field(None, max_length=250)
     kind: Literal["road","power","roof","avalanche","other"] | None = None
@@ -20,7 +46,7 @@ class Facts(BaseModel):
     people: int | None = Field(None, ge=1, le=999)
     vulnerable: int | None = Field(None, ge=0, le=999)
     exposure: Literal["outdoors","heated","unheated"] | None = None
-    needs: dict[service.items, int | None] = Field(default_factory=dict)
+    needs: dict[Literal["blankets","shelter","meals"], int | None] = Field(default_factory=dict)
 
 
 class Review(BaseModel):
@@ -37,11 +63,20 @@ def missing(f):
         return "vulnerable"
 
 
+def status(f):
+    return "urgent" if f["lifeThreat"] else "incomplete" if missing(f) else "pending"
+
+
+def finish(row):
+    row["status"] = status(row["facts"])
+    store(row)
+
+
 def create(sid, source, phone, text=""):
     row = dict(id="intake-"+sid, source=source, at=datetime.now(timezone.utc).isoformat(),
                transcript=text, lang="en", summary={}, facts=Facts().model_dump(),
                status="active", revision=0)
-    db = service.database()
+    db = database()
     try:
         db.put_item(Item=dict(id=row["id"], body=json.dumps(row), revision=0,
                               phone=phone, expires=int(time.time())+86400),
@@ -54,7 +89,7 @@ def create(sid, source, phone, text=""):
 def store(row):
     version = row["revision"]
     updated = dict(row, revision=version+1)
-    db = service.database()
+    db = database()
     try:
         db.update_item(Key={"id":row["id"]}, UpdateExpression="SET body=:b, revision=:n",
                        ConditionExpression="revision=:v", ExpressionAttributeValues={
@@ -65,12 +100,26 @@ def store(row):
 
 
 def records():
-    db = service.database()
+    db = database()
     args = dict(FilterExpression="begins_with(id,:prefix)", ExpressionAttributeValues={":prefix":"intake-"})
     while True:
         page = db.scan(**args)
         for item in page["Items"]:
             row = json.loads(item["body"])
+            # Recover abandoned streams after the five-minute call limit.
+            if row["status"] == "active" and time.time()-datetime.fromisoformat(row["at"]).timestamp() > 360:
+                try:
+                    finish(row)
+                except HTTPException:
+                    continue
+            if row["status"] == "approving" and time.time()-row.get("approvalStarted",0) > 60:
+                import service
+                rid = str(uuid5(NAMESPACE_URL,row["id"]))
+                row["status"] = "approved" if rid in service.load()["receipts"] else status(row["facts"])
+                try:
+                    store(row)
+                except HTTPException:
+                    continue
             if item.get("phone") and item["expires"] > time.time():
                 row["phone"] = item["phone"]
                 row["expires"] = int(item["expires"])
@@ -83,14 +132,15 @@ def records():
 
 
 @router.get("")
-def inbox():
+def inbox(response: Response):
+    response.headers["Cache-Control"] = "no-store"
     return sorted(records(), key=lambda r:r["at"], reverse=True)
 
 
 def editable(rid, revision):
     if not rid.startswith("intake-"):
         raise HTTPException(404)
-    item = service.database().get_item(Key={"id":rid}, ConsistentRead=True).get("Item")
+    item = database().get_item(Key={"id":rid}, ConsistentRead=True).get("Item")
     if not item:
         raise HTTPException(404)
     row = json.loads(item["body"])
@@ -103,23 +153,24 @@ def editable(rid, revision):
 def review(rid: str, data: Review):
     row = editable(rid, data.revision)
     f = data.facts.model_dump()
-    row.update(facts=f, status="urgent" if f["lifeThreat"] else "incomplete" if missing(f) else "pending")
+    row.update(facts=f, status=status(f))
     store(row)
     return row
 
 
 @router.post("/{rid}/approve")
 def approve(rid: str, data: Review):
+    import service
     row = editable(rid, data.revision)
     f = data.facts.model_dump()
-    if missing(f) or f["lifeThreat"] or f["location"] not in ("Gund","Sonamarg","Kangan"):
+    if row["status"] == "urgent" or missing(f) or f["lifeThreat"] or f["location"] not in ("Gund","Sonamarg","Kangan"):
         raise HTTPException(422, "Resolve missing or unsupported fields")
     f.pop("landmark")
     f.pop("lifeThreat")
     report = service.Report(id=uuid5(NAMESPACE_URL,rid), receipt=service.digest("internal-"+rid),
         at=row["at"], village=f.pop("location"), lang=row["lang"], **f)
     previous = row["status"]
-    row.update(status="approving", facts=data.facts.model_dump())
+    row.update(status="approving", approvalStarted=time.time(), facts=data.facts.model_dump())
     store(row)
     try:
         service.report(report)
