@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useState } from 'react'
 import { Intake, useIntake } from './Intake'
 import PublishDialog from './PublishDialog'
+import Summary from './Summary'
 import type { Draft } from './reports'
 import { inbox, INCIDENTS, moveReport, preview, RESOURCE_NAMES, type Lang } from './data'
 import { km, RADIUS_KM, WINDOW_H } from './reports'
@@ -20,6 +21,7 @@ export default function Inbox({lang, select}: {lang: Lang; select: (id:string) =
   }, [approved, grouped])
   const [error, setError] = useState(false)
   const [review, setReview] = useState<{draft: Draft; hub: string} | null>(null)
+  const [opened, setOpened] = useState<string[]>([])
   const hi = lang === 'hi'
   async function attempt(action: () => void | Promise<void>) {
     try { await action(); setError(false) } catch { setError(true) }
@@ -58,11 +60,12 @@ export default function Inbox({lang, select}: {lang: Lang; select: (id:string) =
       const nearest = INCIDENTS.reduce((a,b) => km(a,d) <= km(b,d) ? a : b)
       const hub = nearest.id
       const inc = preview(d,hub)
-      return <details key={d.id} id={'group-'+d.id} className="rl-draft">
+      return <details key={d.id} className="rl-draft" onToggle={e => { if (e.currentTarget.open && !opened.includes(d.id)) setOpened([...opened,d.id]) }}>
         <summary>{index+1}. {inc.title[lang]}
           <small>{d.reports.length} {hi ? 'रिपोर्ट' : d.reports.length === 1 ? 'report' : 'reports'} · {d.people} {hi ? 'लोग' : 'people'}</small>
           <span className="rl-chips">{Object.entries(d.needs).map(([r,n]) => <em key={r}>{n} {RESOURCE_NAMES[r as Resource][lang]}</em>)}</span>
         </summary>
+        {opened.includes(d.id) && <Summary draft={d} lang={lang} />}
         <ul className="rl-calls">{d.reports.map(r => <li key={r.id}>
           <small>{r.language[lang]} · {timeAgo(r.at,lang)}</small>
           <p>{r.summary[lang]}</p>

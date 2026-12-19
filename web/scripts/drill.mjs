@@ -14,6 +14,7 @@ const env = {
   AWS_LAMBDA_FUNCTION_NAME: '',
   RELIEF_SECRET: randomUUID(),
   RAAHAT_MODE: 'directory',
+  RAAHAT_LLM: process.env.RAAHAT_LLM ?? 'off', // 'on' asks Amazon Bedrock for the summaries: costs money
   RAAHAT_FORECAST: process.env.RAAHAT_FORECAST ?? 'off', // set to 'on' to ask the weather service
 }
 process.env.RELIEF_SECRET = env.RELIEF_SECRET
@@ -108,6 +109,13 @@ try {
   await draft.locator('summary').click()
   await wait(draft, '2 reports')
   await wait(draft, '5 people')
+  await draft.locator('.rl-summary').filter({ hasText: 'Road closure in Gund. 5 people in 2 groups, 1 of them vulnerable' }).waitFor()
+  const kullan = c.locator('.rl-draft').filter({ hasText: 'in Kullan' }).first()
+  await kullan.locator('summary').click()
+  await kullan.locator('.rl-summary').filter({ hasText: env.RAAHAT_LLM === 'on' ? 'Amazon Bedrock' : '45 people in 2 groups, 3 of them vulnerable' }).waitFor({ timeout: 25000 })
+  console.log('summary', await kullan.locator('.rl-summary').innerText())
+  await kullan.screenshot({ path: '.taste-skill/e2e/summary.png' })
+  await kullan.locator('summary').click()
   await wait(draft.locator('.rl-calls'), 'SMS · Gund')
   await wait(draft.locator('.rl-calls'), 'Call · Gund')
   await btn(draft, 'Create incident').click()

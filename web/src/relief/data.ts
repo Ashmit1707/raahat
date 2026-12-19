@@ -5,7 +5,7 @@ import { SEED_REPORTS as sourceReports } from './seedReports.ts'
 import type { Allocation, Group, Offer, Resource } from './engine'
 
 export type Lang = 'en' | 'hi'
-type Text = Record<Lang, string>
+export type Text = Record<Lang, string>
 
 export interface Incident {
   id: string

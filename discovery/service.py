@@ -14,6 +14,7 @@ import boto3
 from fastapi import FastAPI, HTTPException, Request, Response, Depends
 from mangum import Mangum
 from pydantic import BaseModel, Field, ConfigDict
+import brief
 import forecast
 import main
 
@@ -338,6 +339,23 @@ def suggest_plan(iid: str):
     s = load()
     celsius = forecast.coldest(s["published"].get(iid,{}).get("hubId",iid))
     return {"version":s["version"],"celsius":celsius,**suggestion(s,iid,celsius)}
+
+
+class Draft(BaseModel):
+    reports: list[str] = Field(min_length=1,max_length=200)
+
+
+@app.post("/coordinator/summary",dependencies=[Depends(staff)])
+def summary(data: Draft):
+    """For the coordinator only, and nothing is saved. None: the board shows its own sentences."""
+    from app_plan import published_groups
+    seeded = seed()["reports"]
+    known = {r["id"]:r for r in seeded+load()["reports"] if not r.get("lifeThreat")}
+    if len(set(data.reports)) != len(data.reports) or any(i not in known for i in data.reports):
+        raise HTTPException(404)
+    rows = [known[i] for i in data.reports]
+    notes = {r["id"]:r["summary"]["en"] for r in seeded}     # reports from the form only repeat their own fields
+    return {"summary":brief.write(brief.facts(published_groups("",{"draft":{"reports":rows}}),rows,notes))}
 
 
 @app.put("/coordinator/plans/{iid}",dependencies=[Depends(staff)])
