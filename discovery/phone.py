@@ -5,12 +5,15 @@ import base64
 import json
 import logging
 import os
+import re
 from functools import lru_cache
 from typing import Literal
 from pydantic import BaseModel, Field, ConfigDict
 from urllib.parse import parse_qs
 import boto3
+import httpx
 from botocore.config import Config
+from botocore.exceptions import ClientError, ConnectionError, ReadTimeoutError
 from fastapi import FastAPI, Request, Response, HTTPException, WebSocket, BackgroundTasks
 from twilio.request_validator import RequestValidator
 from twilio.twiml.voice_response import VoiceResponse
@@ -66,7 +69,8 @@ async def voice(request: Request):
 
 
 def aws(name):
-    return boto3.Session(region_name=region).client(name,config=Config(
+    target = os.getenv("BEDROCK_REGION", "us-east-1") if name == "bedrock-runtime" else region
+    return boto3.Session(region_name=target).client(name,config=Config(
         connect_timeout=3,read_timeout=7,retries={"total_max_attempts":1}))
 
 
@@ -81,6 +85,50 @@ class Extraction(BaseModel):
     summary: Summary
     facts: intake.Facts
     vulnerableQuote: str | None = None
+    needQuotes: dict[Literal["blankets", "meals", "shelter"], str | None] = Field(default_factory=dict)
+
+
+villages = {
+    "sonamarg": "Sonamarg", "sonmarg": "Sonamarg", "सोनमर्ग": "Sonamarg", "सोनमार्ग": "Sonamarg",
+    "gund": "Gund", "गुंड": "Gund", "गुन्ड": "Gund",
+    "kangan": "Kangan", "कंगन": "Kangan",
+}
+
+# A null quantity can be a real request or a model padding an unused key.
+need_terms = {
+    "blankets": r"\b(?:blankets?|kambal|kamble|quilts?)\b|कंबल|कम्बल|रजाई",
+    "meals": r"\b(?:meals?|food|khana|khaana|bhojan|ration)\b|खाना|खाने|भोजन|राशन",
+    "shelter": r"\b(?:shelters?|beds?|rooms?|accommodation|stay|ashray)\b|आश्रय|बिस्तर|ठहर|रहने|सोने|शरण",
+}
+
+
+def generate(instruction, text):
+    try:
+        output = aws("bedrock-runtime").converse(modelId=os.getenv("BEDROCK_MODEL_ID","us.amazon.nova-lite-v1:0"),
+            system=[{"text":instruction}],messages=[{"role":"user","content":[{"text":text}]}],
+            inferenceConfig={"temperature":0,"maxTokens":700})
+        return "bedrock", output["output"]["message"]["content"][0]["text"]
+    except (ClientError, ConnectionError, ReadTimeoutError) as exc:
+        model = os.getenv("OPENROUTER_FALLBACK_MODEL")
+        key = os.getenv("OPENROUTER_API_KEY")
+        if not model or not key:
+            raise
+        if isinstance(exc, ClientError):
+            error = exc.response["Error"]
+            verifying = error["Code"] == "AccessDeniedException" and "currently being verified" in error.get("Message","")
+            if not verifying and error["Code"] not in {
+                "ThrottlingException", "ServiceQuotaExceededException", "ServiceUnavailableException",
+                "InternalServerException", "ModelTimeoutException", "ModelNotReadyException"
+            }:
+                raise
+        log.warning("Bedrock unavailable, trying configured OpenRouter fallback")
+    response = httpx.post("https://openrouter.ai/api/v1/chat/completions",
+        headers={"Authorization": "Bearer "+key}, timeout=httpx.Timeout(7, connect=3),
+        json={"model":model, "temperature":0, "max_tokens":700,
+              "provider":{"zdr":True,"data_collection":"deny"},
+              "messages":[{"role":"system","content":instruction},{"role":"user","content":text}]})
+    response.raise_for_status()
+    return "openrouter", response.json()["choices"][0]["message"]["content"]
 
 
 def extract(row):
@@ -90,24 +138,36 @@ facts (schema below), vulnerableQuote (exact words from the caller or SMS suppor
 the count of children and elderly, without speaker labels, or null). Use the last correction.
 Include the reported headcount, children and elderly, danger and requested quantities in both summaries.
 Never assume quantities from headcount. If children and elderly were not discussed, use null, never zero.
-Use null for unknowns, including danger if unanswered. Include only requested needs, null quantity if unknown.
-shelter counts spaces. Normalize known village names Sonamarg, Gund, Kangan. Preserve other locations.
+Use null for unknowns, including danger if unanswered. facts.needs is an object with only requested
+keys from blankets, meals, shelter. Omit unrequested or cancelled items entirely. Use {} for no requests.
+For requested items without a count, use null and provide exact caller words in top-level needQuotes.
+Example: "We need blankets" gives facts.needs {"blankets":null} and needQuotes {"blankets":"We need blankets"}.
+Shelter counts spaces. Return village names in English: सोनमर्ग = Sonamarg, गुंड = Gund, कंगन = Kangan.
+Preserve other locations.
 Flag immediate danger, injury or rescue as lifeThreat true. Questions provide context only.
 """ + json.dumps(intake.Facts.model_json_schema())
-    output = aws("bedrock-runtime").converse(modelId=os.getenv("BEDROCK_MODEL_ID","apac.amazon.nova-lite-v1:0"),
-        system=[{"text":instruction}],messages=[{"role":"user","content":[{"text":row["transcript"]}]}],
-        inferenceConfig={"temperature":0,"maxTokens":700})
-    obj = json.loads(output["output"]["message"]["content"][0]["text"].strip().removeprefix("```json").removesuffix("```"))
+    provider, raw = generate(instruction, row["transcript"])
+    obj = json.loads(raw.strip().removeprefix("```json").removesuffix("```"))
     result = Extraction.model_validate(obj)
     facts = result.facts.model_dump()
+    location = facts["location"]
+    if location:
+        facts["location"] = villages.get(location.casefold(), location)
     quote = (result.vulnerableQuote or "").strip()
     text = row["transcript"]
     sources = [text] if row["source"] == "sms" else [
-        line.removeprefix("Caller: ") for line in text.splitlines() if line.startswith("Caller: ")]
+        line.split(" ", 1)[1] for line in text.splitlines() if line.startswith(("Caller: ", "[partial] "))]
+    for item, count in result.facts.needs.items():
+        if count is not None:
+            continue
+        evidence = (result.needQuotes.get(item) or "").strip()
+        if not any((evidence and evidence in source) or re.search(need_terms[item], source, re.I)
+                   for source in sources):
+            del facts["needs"][item]
     if facts["vulnerable"] is None or not quote or not any(quote in s for s in sources):
         facts["vulnerable"] = None
         quote = None
-    row.update(facts=facts, summary=result.summary.model_dump(), vulnerableQuote=quote)
+    row.update(facts=facts, summary=result.summary.model_dump(), vulnerableQuote=quote, extractionProvider=provider)
     if row["source"] == "sms":
         row["lang"] = result.lang
 

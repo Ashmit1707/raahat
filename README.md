@@ -49,10 +49,13 @@ TWILIO_PHONE_NUMBER=
 TELEPHONY_PUBLIC_URL=
 AWS_PROFILE=raahat
 AWS_REGION=ap-south-1
-BEDROCK_MODEL_ID=apac.amazon.nova-lite-v1:0
+BEDROCK_REGION=us-east-1
+BEDROCK_MODEL_ID=us.amazon.nova-lite-v1:0
 ```
 
-1. Start a trusted HTTPS tunnel with WebSocket support to **127.0.0.1:8767 only**. Disable request inspection, body logging and recording. Set `TELEPHONY_PUBLIC_URL` to its HTTPS origin without a path, and set the number in E.164 format. Keep secrets out of Git, frontend variables and screenshots.
+Twilio [blocks the Stream verb during trial](https://www.twilio.com/docs/usage/trials/try-out-voice). Live audio requires an upgraded account and a compatible number. The browser drill (`npm.cmd --prefix web run drill`) uses the same port as the phone listener for a separate API. Stop that drill before opening the tunnel and close the tunnel before running it again.
+
+1. Start a trusted HTTPS tunnel with WebSocket support to **127.0.0.1:8767 only**, for example `ngrok http 127.0.0.1:8767 --inspect=false`. Disable request inspection, body logging and recording. Set `TELEPHONY_PUBLIC_URL` to its HTTPS origin without a path, and set the number in E.164 format. Keep secrets out of Git, frontend variables and screenshots.
 2. Sign in to the profile, for example with `aws login --profile raahat --remote`. Run `node start.mjs --telephony`. The listener checks signatures against the configured origin. Configure Twilio POST webhooks for `/twilio/voice` and `/twilio/sms` on that origin. Voice TwiML connects to `wss://<tunnel-host>/twilio/media`. Update all URLs and restart after a tunnel change.
 3. With consenting testers and fictional details, call in English, switch to Hindi, correct a count and hang up early. Try a complete report and an injury scenario separately. Check for a spoken 112/108 referral without dispatch. Send an SMS and check that no reply is sent. Verify drafts on the [private board](http://127.0.0.1:4188/#coordinator). Approve one safe report, publish it and check aggregate demand. Stop the tunnel after rehearsal.
 
@@ -60,7 +63,13 @@ BEDROCK_MODEL_ID=apac.amazon.nova-lite-v1:0
 
 **Storage and privacy.** Each CallSid or MessageSid creates one conditional DynamoDB item separate from the 390 KB session. Final transcript segments are saved during calls. Failed or disconnected calls retain available text. Abandoned active records become editable after six minutes on the next scan. Authenticated staff use GET `/coordinator/intake` and POST `/coordinator/intake/{id}/review` or `/approve` with the current revision and facts. Stale writes return 409. Only allocation fields enter shared reports.
 
-The application keeps incoming audio in memory only. Callback metadata disappears from API responses after 24 hours. An inbox read or minute-by-minute local sweep removes expired numbers while running. Stopping the laptop delays deletion. Original text may itself contain a phone number. Transcripts and summaries persist until separately removed. Restrict disk access, encrypt the device, block inbound database traffic and use fictional data until consent, retention, provider logging, deletion and cross-border processing have been reviewed. The APAC inference profile may process data outside Mumbai. Never tunnel the dashboard, coordinator API or database.
+The application keeps incoming audio in memory only. Callback metadata disappears from API responses after 24 hours. An inbox read or minute-by-minute local sweep removes expired numbers while running. Stopping the laptop delays deletion. Original text may itself contain a phone number. Transcripts and summaries persist until separately removed. Restrict disk access, encrypt the device, block inbound database traffic and use fictional data until consent, retention, provider logging, deletion and cross-border processing have been reviewed. Never tunnel the dashboard, coordinator API or database.
+
+**Regional routing.** Polly and Transcribe use `AWS_REGION` (Mumbai by default). Bedrock receives full transcripts and SMS text in the US by default. The US Nova Lite profile from N. Virginia can process them in N. Virginia, Ohio or Oregon. Set `BEDROCK_REGION` and `BEDROCK_MODEL_ID` together when changing profiles. Grant invocation access to the profile and its destination models. An active profile alone does not establish runtime access.
+
+**Optional OpenRouter fallback.** Leave `OPENROUTER_FALLBACK_MODEL` unset for AWS-only operation. To opt in, set it to a supported model ID and supply `OPENROUTER_API_KEY` privately in the server environment. Bedrock runs first. Throttling, account verification delays, service outages and network failures can trigger one OpenRouter request per extraction. Ordinary permission denials and malformed output do not trigger fallback. The request includes the transcript or SMS, which can contain personal information, but excludes callback metadata and audio. Review consent, provider locations, charges and [OpenRouter retention settings](https://openrouter.ai/docs/guides/features/zdr) before use. Routing requests ZDR and denies provider data collection. If no eligible endpoint responds, the normal incomplete-report handling applies.
+
+To verify extraction without Twilio, set `$env:AWS_PROFILE='raahat'` in PowerShell and run `discovery\.venv\Scripts\python.exe -X utf8 discovery/check_bedrock.py` from the repository root. This sends two saved fictional Transcribe samples and a Hinglish correction to Bedrock. Up to three Bedrock calls plus optional fallback calls may incur charges. The check prints the provider that returned each result and makes no coordinator writes.
 
 **Costs and availability.** Budget for number rental, inbound call minutes, messaging segments and carrier fees, streaming audio duration, model input/output tokens per turn, Polly characters and any tunnel plan. Prompts are cached per process. Long calls repeat transcript processing. Set spending alerts and provider limits before opening the number. A sleeping laptop, expired login or broken tunnel interrupts intake. Local scans and in-process background tasks suit a small drill. They provide no durable retry queue.
 

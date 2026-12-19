@@ -200,6 +200,102 @@ def test_signed_webhooks(table,monkeypatch):
     assert call["status"]=="incomplete" and "मदद चाहिए" in call["transcript"]
 
 
+def test_recorded_openrouter_needs_and_locations(monkeypatch):
+    import check_bedrock
+    for language, transcript, expected in check_bedrock.cases():
+        facts = expected.model_dump()
+        if language == "hi-IN":
+            facts["location"] = "सोनमर्ग"
+        for item in ("blankets","meals","shelter"):
+            facts["needs"].setdefault(item, None)
+        quote = {"en-IN":"including 2 children", "hi-IN":"एक बच्चा", "Hinglish":"एक बच्चा"}[language]
+        output = dict(lang="en", facts=facts, summary={"en":"Test","hi":"परीक्षण"}, vulnerableQuote=quote)
+        monkeypatch.setattr(phone,"generate",lambda *_: ("openrouter",json.dumps(output)))
+        row = dict(source="voice", transcript=transcript)
+        phone.extract(row)
+        assert row["facts"] == expected.model_dump()
+        assert intake.missing(row["facts"]) == ("needs" if language=="Hinglish" else None)
+        assert row["transcript"] == transcript
+
+
+def test_only_caller_can_request_unknown_quantities(monkeypatch):
+    output = dict(lang="en", summary={"en":"Test","hi":"परीक्षण"},
+                  facts=dict(location="Gund bridge",needs={"shelter":None,"meals":None}),
+                  needQuotes={"shelter":"somewhere warm tonight"})
+    monkeypatch.setattr(phone,"generate",lambda *_: ("bedrock",json.dumps(output)))
+    row = dict(source="voice", transcript="Raahat: How many meals?\nCaller: We need somewhere warm tonight.")
+    phone.extract(row)
+    assert row["facts"]["needs"] == {"shelter":None}
+    assert row["facts"]["location"] == "Gund bridge"
+
+
+def test_openrouter_diagnostic(monkeypatch):
+    import check_bedrock
+    monkeypatch.setenv("OPENROUTER_API_KEY","test-secret")
+    response = phone.httpx.Response(403,json={"error":{
+        "message":"Budget exceeded for test-secret", "metadata":{"limit_source":"workspace","raw":"private"}}})
+    message = check_bedrock.openrouter_error(response)
+    assert "403" in message and "Budget exceeded" in message and "workspace" in message
+    assert "test-secret" not in message and "private" not in message
+    assert "No structured error" in check_bedrock.openrouter_error(phone.httpx.Response(403,text="<html>"))
+
+
+def test_optional_fallback(monkeypatch):
+    error = {"Code":"ThrottlingException","Message":"Too many tokens per day"}
+    def converse(**kwargs):
+        raise phone.ClientError({"Error":error},"Converse")
+    monkeypatch.setattr(phone,"aws",lambda name:SimpleNamespace(converse=converse))
+    monkeypatch.setenv("OPENROUTER_API_KEY","test-key")
+    monkeypatch.delenv("OPENROUTER_FALLBACK_MODEL",raising=False)
+    requests = []
+    def post(url, **kwargs):
+        requests.append(kwargs["json"])
+        output = dict(lang="hi",summary=dict(en="Injury",hi="चोट"),facts=dict(lifeThreat=True))
+        return phone.httpx.Response(200,request=phone.httpx.Request("POST",url),
+            json={"choices":[{"message":{"content":json.dumps(output)}}]})
+    monkeypatch.setattr(phone.httpx,"post",post)
+    row = dict(source="sms",transcript="चोट लगी है",phone="+12025550100")
+    with pytest.raises(phone.ClientError):
+        phone.extract(row)
+    monkeypatch.setenv("OPENROUTER_FALLBACK_MODEL","test/model")
+    error["Code"] = "AccessDeniedException"
+    with pytest.raises(phone.ClientError):
+        phone.extract(row)
+    assert not requests
+    error["Code"] = "ThrottlingException"
+    phone.extract(row)
+    assert len(requests)==1 and requests[0]["provider"]=={"zdr":True,"data_collection":"deny"}
+    assert row["phone"] not in json.dumps(requests)
+    assert row["extractionProvider"]=="openrouter" and row["lang"]=="hi"
+    assert intake.status(row["facts"])=="urgent"
+
+
+def test_bedrock_region_is_independent(monkeypatch):
+    monkeypatch.setattr(phone, "region", "ap-south-1")
+    monkeypatch.delenv("BEDROCK_REGION", raising=False)
+    monkeypatch.delenv("BEDROCK_MODEL_ID", raising=False)
+    calls = []
+
+    def session(region_name):
+        def client(name, config):
+            calls.append((name, region_name))
+            return SimpleNamespace(converse=converse)
+        return SimpleNamespace(client=client)
+
+    def converse(**kwargs):
+        assert kwargs["modelId"] == "us.amazon.nova-lite-v1:0"
+        data = dict(lang="en", summary=dict(en="Test", hi="परीक्षण"), facts={})
+        return {"output":{"message":{"content":[{"text":json.dumps(data)}]}}}
+
+    monkeypatch.setattr(phone.boto3, "Session", session)
+    phone.extract(dict(source="sms", transcript="Test"))
+    monkeypatch.setenv("BEDROCK_REGION", "us-west-2")
+    phone.aws("bedrock-runtime")
+    phone.aws("polly")
+    assert calls == [("bedrock-runtime","us-east-1"), ("bedrock-runtime","us-west-2"),
+                     ("polly","ap-south-1")]
+
+
 def test_concurrent_dialogues(monkeypatch):
     complete = dict(location="Gund", people=2, vulnerable=0, kind="road",
                     exposure="heated", lifeThreat=False, needs={"meals":2})
