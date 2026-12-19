@@ -1,6 +1,7 @@
 import { CfnOutput, Duration, Stack, aws_apigatewayv2 as gateway, aws_cloudfront as cf,
   aws_cloudfront_origins as origins, aws_cloudwatch as cw, aws_dynamodb as db,
-  aws_iam as iam, aws_lambda as lambda, aws_logs as logs, aws_s3 as s3 } from 'aws-cdk-lib'
+  aws_iam as iam, aws_lambda as lambda, aws_logs as logs, aws_s3 as s3,
+  aws_secretsmanager as sm } from 'aws-cdk-lib'
 import { HttpJwtAuthorizer } from 'aws-cdk-lib/aws-apigatewayv2-authorizers'
 import { HttpLambdaIntegration } from 'aws-cdk-lib/aws-apigatewayv2-integrations'
 
@@ -9,10 +10,13 @@ export function relief(stack:Stack,issuer:string,clientId:string) {
     partitionKey:{name:'id',type:db.AttributeType.STRING}, billingMode:db.BillingMode.PAY_PER_REQUEST,
   })
   const group = new logs.LogGroup(stack,'ApiLogs',{retention:logs.RetentionDays.ONE_WEEK})
+  // Keys the hash of callers' numbers. Changing it only stops old and new reports of one caller from joining.
+  const secret = new sm.Secret(stack,'CallerKey',{generateSecretString:{passwordLength:48,excludePunctuation:true}})
   const fn = new lambda.Function(stack,'ReliefService',{
     runtime:lambda.Runtime.PYTHON_3_12,handler:'service.handler',code:lambda.Code.fromAsset('.package'),
     timeout:Duration.seconds(26),memorySize:512,logGroup:group,
-    environment:{RELIEF_TABLE:table.tableName,RAAHAT_MODE:'live',RAAHAT_DIRECTORY:'/var/task/providers.json'},
+    environment:{RELIEF_TABLE:table.tableName,RAAHAT_MODE:'live',RAAHAT_DIRECTORY:'/var/task/providers.json',
+      RELIEF_SECRET:secret.secretValue.unsafeUnwrap()},
   })
   table.grant(fn,'dynamodb:GetItem','dynamodb:PutItem')
   fn.addToRolePolicy(new iam.PolicyStatement({actions:['geo-places:SearchNearby','geo-routes:CalculateRouteMatrix'],resources:['*']}))

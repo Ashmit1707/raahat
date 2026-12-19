@@ -73,13 +73,14 @@ try {
   assert.equal(await btn(before, 'Make a pledge').count(), 0)
   await before.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)))
   await before.screenshot({ path: '.taste-skill/e2e/olive.png', fullPage: true })
-  for (const [method, values] of [
-    ['a call', [3, 1, 3, 3, 0]],
-    ['an SMS', [2, 0, 2, 2, 2]],
+  for (const [method, values, phone] of [
+    ['a call', [3, 1, 3, 3, 0], '9000000001'],
+    ['an SMS', [2, 0, 2, 2, 2], '9000000002'],
   ]) {
     const p = await open('home')
     await p.locator('.rl-report a').click()
     await btn(p, 'Simulate ' + method).click()
+    await p.locator('input[type=tel]').fill(phone)
     for (const [i, val] of ['Gund', 'road', 'outdoors'].entries())
       await p.locator('form select').nth(i).selectOption(val)
     for (const [i, val] of values.entries()) await p.locator('input[type=number]').nth(i).fill(String(val))

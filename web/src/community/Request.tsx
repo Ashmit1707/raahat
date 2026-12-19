@@ -50,14 +50,14 @@ export default function Request({ lang }: { lang: Lang }) {
       if (!submit) { mark(true); return }
       if (!d.place || !d.kind || !d.exposure || !d.requestId || !quantities) return
       const {lat,lon} = INCIDENTS[places.indexOf(d.place)]
-      if (shared) await enqueue('reports',d.requestId,{channel:d.channel,village:d.place,kind:d.kind,exposure:d.exposure,
+      if (shared) await enqueue('reports',d.requestId,{channel:d.channel,caller:d.caller,another:!!d.caller && d.anotherFor === d.caller,village:d.place,kind:d.kind,exposure:d.exposure,
         people:Number(d.people),vulnerable:Number(d.vulnerable),needs,lang,at:new Date().toISOString()})
-      else submitReport({ id:d.requestId, subject:d.requestId, at:new Date().toISOString(), lat,lon,
+      else submitReport({ id:d.requestId, subject:d.requestId, caller:d.caller, at:new Date().toISOString(), lat,lon,
         village:d.place, kind:d.kind, exposure:d.exposure, people:Number(d.people), vulnerable:Number(d.vulnerable),
         needs, language: hi ? {en:'Hindi',hi:'हिंदी'} : {en:'English',hi:'अंग्रेज़ी'},
         summary:{ en: (d.channel === 'sms' ? 'SMS' : 'Call') + ' · ' + d.place + ' · ' + kinds[d.kind].en + ' · ' + exposure[d.exposure][0],
           hi: (d.channel === 'sms' ? 'एसएमएस' : 'कॉल') + ' · ' + villageName(d.place,'hi') + ' · ' + kinds[d.kind].hi + ' · ' + exposure[d.exposure][1] },
-      })
+      }, !!d.caller && d.anotherFor === d.caller)
       stage('done')
       await saveDraft('request', newDraft())
     } catch { fail(true) } finally { wait(false) }
@@ -84,6 +84,11 @@ export default function Request({ lang }: { lang: Lang }) {
       {step === 'form' && <form onSubmit={e => {e.preventDefault(); if (quantities) {stage('review'); window.scrollTo(0,0)}}}>
         <h2>{d.channel === 'sms' ? t('Compose an SMS','एसएमएस लिखें') : t('Answer the operator','ऑपरेटर को जवाब दें')}</h2>
         <p>{t('Include only your group. Raahat groups nearby reports of the same incident for a coordinator to review.','सिर्फ़ अपने समूह की जानकारी दें। समन्वयक को एक ही घटना की आस-पास की रिपोर्ट एक साथ दिखेंगी।')}</p>
+        <label className="rl-field">{t('Pretend phone number (10 digits, do not use a real one)','काल्पनिक फ़ोन नंबर (10 अंक, असली नंबर न डालें)')}
+          <input required type="tel" inputMode="numeric" pattern="[0-9]{10}" maxLength={10} autoComplete="off" placeholder="9000000001"
+            value={d.caller ?? ''} onChange={e => change({caller:e.target.value})}/>
+          <small>{d.caller && d.anotherFor === d.caller ? t('This will be recorded as a different group.','इसे अलग समूह के रूप में दर्ज किया जाएगा।')
+            : t('A new report from the same number and village updates the earlier one.','इसी नंबर और गाँव से नई रिपोर्ट पिछली जानकारी को अपडेट करती है।')}</small></label>
         <label className="rl-field">{t('Village','गाँव')}
           <select required value={d.place} onChange={e => change({place:e.target.value as Draft['place']})}>
             <option value="">{choose}</option>{places.map(v => <option key={v} value={v}>{villageName(v,lang)}</option>)}
@@ -110,7 +115,7 @@ export default function Request({ lang }: { lang: Lang }) {
         {saved && <p role="status">{t('Saved on this device. Unsent.','इस डिवाइस पर सहेजा। भेजा नहीं गया।')}</p>}
       </form>}
       {step === 'review' && <>
-        <h2>{channel} · {t('Review report','रिपोर्ट जाँचें')}</h2>
+        <h2>{channel} · {d.caller} · {t('Review report','रिपोर्ट जाँचें')}</h2>
         <p>{villageName(d.place,lang)} · {d.kind && kinds[d.kind][lang]} · {d.exposure && exposure[d.exposure][hi?1:0]}</p>
         <p>{label('people')} · {d.people}<br/>{label('vulnerable')} · {d.vulnerable}</p>
         <strong>{quantities}</strong>
@@ -122,7 +127,7 @@ export default function Request({ lang }: { lang: Lang }) {
         <h2 role="status">{t('Report saved','रिपोर्ट सहेजी गई')}</h2>
         <p>{shared ? t('Check delivery status above. Once the coordinator publishes the incident, donors can see what your group needs.','ऊपर स्थिति देखें। समन्वयक के घटना प्रकाशित करने पर दानदाता आपकी ज़रूरतें देख सकेंगे।') : t('Only coordinators on this browser can review your report.','इसी ब्राउज़र में समन्वयक रिपोर्ट देख सकते हैं।')}</p>
         <a className="rl-btn" href="#home">{t('View incidents','घटनाएँ देखें')}</a>
-        <button className="rl-btn rl-btn--light" disabled={busy} onClick={() => {set(restore()); stage('safe')}}>{t('Report for another group','दूसरे समूह की रिपोर्ट करें')}</button>
+        <button className="rl-btn rl-btn--light" disabled={busy} onClick={() => {set({...restore(),caller:d.caller,anotherFor:d.caller}); stage('safe')}}>{t('Report for another group','दूसरे समूह की रिपोर्ट करें')}</button>
       </>}
       {error && <p role="alert">{t('Device storage error. Check your draft.','डिवाइस में त्रुटि। ड्राफ़्ट जाँचें।')}</p>}
     </div>

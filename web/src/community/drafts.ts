@@ -9,6 +9,8 @@ export type Draft = {
   confirmed: boolean
   requestId?: string
   channel?: 'call' | 'sms'
+  caller?: string
+  anotherFor?: string // the number whose next report is about a different group
   kind?: import('../relief/reports').Kind
   exposure?: import('../relief/engine').Exposure
   people?: string

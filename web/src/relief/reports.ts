@@ -2,7 +2,8 @@
 // A report holds facts already extracted from a call or form (for the drill: pre-written).
 // Rules: same kind, within RADIUS_KM of a report already in the draft, and within WINDOW_H hours of it.
 // Reports with a life threat are never grouped or ranked: they are listed for 112/108.
-// Reports about the same people (same subject key) merge: people and needs take the largest figure, not the sum.
+// Reports about the same people (same subject key) always share a draft and merge. The newest word of each caller counts;
+// between callers the largest figure and the coldest place count, not the sum.
 import type { Exposure, Resource } from './engine'
 
 export type Kind = 'avalanche' | 'power' | 'roof' | 'road' | 'other'
@@ -23,6 +24,7 @@ export interface Report {
   needs: Partial<Record<Resource, number>>
   summary: Text
   lifeThreat?: boolean
+  caller?: string // who sent it (a keyed hash from the API), not who it is about
 }
 
 export interface Draft {
@@ -47,17 +49,25 @@ export function km(a: { lat: number; lon: number }, b: { lat: number; lon: numbe
 
 const hoursApart = (a: Report, b: Report) => Math.abs(new Date(a.at).getTime() - new Date(b.at).getTime()) / 3600_000
 
-/** One entry per subject: the largest people count and the largest figure for each need. */
+const earlier = (a: Report, b: Report) => (a.at < b.at ? -1 : a.at > b.at ? 1 : a.id < b.id ? -1 : 1)
+const RANK: Record<Exposure, number> = { outdoors: 0, unheated: 1, heated: 2 }
+
+/** One entry per subject, in order of first report. The API's groups() follows the same rules. */
 export function subjects(reports: Report[]): Report[] {
-  const by = new Map<string, Report>()
-  for (const r of reports) {
-    const prev = by.get(r.subject)
-    if (!prev) { by.set(r.subject, { ...r, needs: { ...r.needs } }); continue }
-    const needs = { ...prev.needs }
-    for (const [k, v] of Object.entries(r.needs) as [Resource, number][]) needs[k] = Math.max(needs[k] ?? 0, v)
-    by.set(r.subject, { ...prev, people: Math.max(prev.people, r.people), vulnerable: Math.max(prev.vulnerable, r.vulnerable), needs })
+  const by = new Map<string, Map<string, Report>>()
+  for (const r of [...reports].sort(earlier)) {
+    const callers = by.get(r.subject) ?? new Map<string, Report>()
+    const who = r.caller ?? r.id
+    const prev = callers.get(who)
+    callers.set(who, prev ? { ...prev, people: r.people, vulnerable: r.vulnerable, exposure: r.exposure, needs: { ...prev.needs, ...r.needs } } : r)
+    by.set(r.subject, callers)
   }
-  return [...by.values()]
+  return [...by.values()].map((callers) => [...callers.values()].reduce((a, b) => {
+    const needs = { ...a.needs }
+    for (const [k, v] of Object.entries(b.needs) as [Resource, number][]) needs[k] = Math.max(needs[k] ?? 0, v)
+    return { ...a, needs, people: Math.max(a.people, b.people), vulnerable: Math.max(a.vulnerable, b.vulnerable),
+      exposure: RANK[b.exposure] < RANK[a.exposure] ? b.exposure : a.exposure }
+  }))
 }
 
 function summarise(id: string, kind: Kind, reports: Report[]): Draft {
@@ -80,12 +90,19 @@ export function groupReports(reports: Report[], pins: Record<string, string> = {
   const urgent = reports.filter((r) => r.lifeThreat)
   const sorted = reports.filter((r) => !r.lifeThreat).sort((a, b) => a.at.localeCompare(b.at) || a.id.localeCompare(b.id))
   const groups = new Map<string, Report[]>()
+  const followed = new Set<string>() // joined through their subject under another kind, so they must not attract that kind
   for (const r of sorted) {
     const pinned = pins[r.id]
     if (pinned) { groups.set(pinned, [...(groups.get(pinned) ?? []), r]); continue }
+    const same = [...groups.entries()].find(([, rs]) => rs.some((x) => x.subject === r.subject))
+    if (same) {
+      if (same[1][0].kind !== r.kind) followed.add(r.id)
+      same[1].push(r)
+      continue
+    }
     // Join the first draft holding an unpinned report of the same kind, near enough in place and time.
     const home = [...groups.entries()].find(([, rs]) =>
-      rs.some((x) => !pins[x.id] && x.kind === r.kind && km(x, r) <= RADIUS_KM && hoursApart(x, r) <= WINDOW_H))
+      rs.some((x) => !pins[x.id] && !followed.has(x.id) && x.kind === r.kind && km(x, r) <= RADIUS_KM && hoursApart(x, r) <= WINDOW_H))
     const gid = home ? home[0] : `d-${r.id}`
     groups.set(gid, [...(groups.get(gid) ?? []), r])
   }

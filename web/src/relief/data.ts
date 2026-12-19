@@ -194,10 +194,13 @@ export const kinds: Record<Kind, Text> = {
 const hindi: Record<string,string> = { Srinagar:'श्रीनगर', Ganderbal:'गांदरबल', Sonamarg:'सोनमर्ग', Gund:'गुंड', Kangan:'कंगन', Kullan:'कुल्लन', Wayil:'वायिल', Baltal:'बालटाल' }
 export const villageName = (v: string, lang: Lang) => lang === 'hi' ? hindi[v] ?? v : v
 
-export function submitReport(report: Report) {
+export function submitReport(report: Report, another = false) {
   const saved = read<Report[]>(REPORTS, [])
   if (report.lifeThreat) throw new Error('Emergency')
-  if (!saved.some(r => r.id === report.id)) write(REPORTS, [...saved, report])
+  // Same rule as subject() in the API. This copy stays on the device.
+  const several = saved.some(r => r.caller === report.caller && r.village === report.village && r.subject === r.id)
+  const subject = !report.caller ? report.subject : another || several ? report.id : report.caller + ':' + report.village
+  if (!saved.some(r => r.id === report.id)) write(REPORTS, [...saved, { ...report, subject }])
 }
 
 export function inbox() {

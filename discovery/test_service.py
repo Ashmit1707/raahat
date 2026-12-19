@@ -133,3 +133,74 @@ def test_coordinator_live_lookup_and_fallback(monkeypatch):
     assert result["warnings"] == ["places_unavailable"]
     assert {p["source"] for p in result["groups"]["meals"]["providers"]} == {"directory"}
 
+
+def call(caller, **changes):
+    row = {**request(),"caller":caller,**changes}
+    assert client.post("/reports",json=row).status_code==200
+    return row
+
+
+def test_same_caller_is_one_group(state):
+    first = call("+91 90000 00001",people=20,needs={"blankets":20})
+    for spelling in ["9000000001","090000-00001","९००००००००१"]*10:
+        call(spelling,people=12,needs={"blankets":12})
+    call("9000000002")
+    rows = state["reports"]
+    assert len({r["subject"] for r in rows[:31]})==1 and rows[31]["subject"]!=rows[0]["subject"]
+    state["published"]["d-x"] = dict(hubId=hub,draft=dict(id="d-x",reports=rows[:31]))
+    assert [g["needs"] for g in service.groups(state,"d-x")]==[{"blankets":12}]
+    assert "9000000001" not in repr(state) and "90000 00001" not in repr(state)
+    assert first["id"]==rows[0]["id"]
+
+
+def test_one_caller_for_several_groups(state):
+    call("9000000001")
+    call("9000000001",village="Kangan")
+    call("9000000001",another=True)
+    call("9000000001")  # unclear which of the two Gund groups is meant
+    assert len({r["subject"] for r in state["reports"]})==4
+
+
+def test_other_group_first(state):
+    # A phone that was offline may deliver its second report before its first.
+    call("9000000001",another=True)
+    call("9000000001")
+    assert len({r["subject"] for r in state["reports"]})==2
+
+
+def test_unknown_caller_or_missing_key(state, monkeypatch, caplog):
+    for caller in (None,"","-"):
+        call(caller)
+    monkeypatch.delenv("RELIEF_SECRET")
+    call("9000000001")
+    assert "RELIEF_SECRET" in caplog.text
+    assert all(r["subject"]==r["id"] and "caller" not in r for r in state["reports"])
+
+
+def test_caller_stays_private(state):
+    row = call("9000000001")
+    who = state["reports"][0]["caller"]
+    status = client.get("/reports/"+row["id"]+"/status",headers={"x-receipt":row["receipt"]})
+    iid = publish(row)
+    public = client.get("/incidents")
+    assert iid in public.json()
+    for text in (status.text,public.text):
+        assert who not in text and "caller" not in text and "9000000001" not in text
+    assert client.get("/coordinator/board").status_code==403
+
+
+def test_groups_match_the_app(state):
+    import json
+    example = json.loads((service.root.parent/"web/tests/groups.json").read_text("utf8"))
+    for rows in (example["reports"],example["reports"][::-1]):
+        state["published"]["d-x"] = dict(hubId=hub,draft=dict(id="d-x",reports=rows))
+        assert [g["needs"] for g in service.groups(state,"d-x")]==example["needs"]
+
+
+def test_quick_corrections_keep_their_order(state):
+    for people in range(1,31):
+        assert client.post("/reports",json={**request(),"caller":"9000000001","vulnerable":0,"people":people,"needs":{"blankets":people}}).status_code==200
+    times = [r["at"] for r in state["reports"]]
+    assert times == sorted(set(times))
+    state["published"]["d-x"] = dict(draft=dict(reports=state["reports"]))
+    assert [g["needs"] for g in service.groups(state,"d-x")] == [{"blankets":30}]
