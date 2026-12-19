@@ -8,6 +8,7 @@ export type Draft = {
   quantity: string
   confirmed: boolean
   requestId?: string
+  channel?: 'call' | 'sms'
   kind?: import('../relief/reports').Kind
   exposure?: import('../relief/engine').Exposure
   people?: string

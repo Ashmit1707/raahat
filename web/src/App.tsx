@@ -1,5 +1,5 @@
 import { shared, flush } from './relief/shared'
-﻿import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, useTransition } from 'react'
 import type { ComponentType } from 'react'
 import i18n from 'i18next'
 import { LockKeyhole } from 'lucide-react'
@@ -62,6 +62,7 @@ function readLang(): Lang {
 
 export default function App() {
   const [route, setRoute] = useState<Route>(readRoute)
+  const [navigating, startNavigation] = useTransition()
   const [lang, setLang] = useState<Lang>(readLang)
   const mainRef = useRef<HTMLElement>(null)
   const previousRoute = useRef(route)
@@ -96,7 +97,8 @@ export default function App() {
       if (next !== 'incident' && !isOAuthCallback(window.location.search) && window.location.hash !== `#${next}`) {
         history.replaceState(null, '', `#${next}`)
       }
-      setRoute(next)
+      // Keep the current screen visible while the destination chunk loads.
+      startNavigation(() => setRoute(next))
     }
     onHash()
     window.addEventListener('hashchange', onHash)
@@ -104,7 +106,7 @@ export default function App() {
   }, [])
 
   // Move focus to the new view so screen readers announce it. Skip on first load.
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (previousRoute.current === route) return
     previousRoute.current = route
     window.scrollTo(0, 0)
@@ -139,7 +141,7 @@ export default function App() {
         <a className="rh-brand" href="#home" aria-label={t.home}>
           <Wordmark lang={lang} />
         </a>
-        {!staffRoute && <a className="rh-staff-link" href="#coordinator" title={t.coordinator}><LockKeyhole size={15} aria-hidden="true" /><span className="rh-staff-text">{t.coordinator}</span></a>}
+        {!staffRoute && <a className="rh-staff-link" href="#coordinator" aria-label={t.coordinator} title={t.coordinator}><LockKeyhole size={15} aria-hidden="true" /><span className="rh-staff-text">{lang === 'hi' ? 'समन्वयक' : 'Coordinator'}</span></a>}
         <div className="rh-lang" role="group" aria-label={t.language}>
           <button type="button" lang="en" aria-pressed={lang === 'en'} onClick={() => setLang('en')}>
             EN
@@ -155,7 +157,7 @@ export default function App() {
         n+' '+(lang==='hi'?['भेजना बाकी','सेवा को मिला','समीक्षित','स्थिति जाँचें']:['waiting to send','received by service','reviewed','check submission'])[i]:'').filter(Boolean).join(' · ')}</p>}
       {!shared && route === 'request' && <p className="rh-drill">{t.drill}</p>}
 
-      <main id="rh-main" className="rh-main" ref={mainRef} tabIndex={-1}>
+      <main id="rh-main" className="rh-main" ref={mainRef} tabIndex={-1} aria-busy={navigating}>
         <Suspense fallback={<p className="rh-loading" role="status">{t.loading}</p>}>
           {staffRoute ? <CoordinatorGate lang={lang}><View lang={lang} /></CoordinatorGate> : <View lang={lang} />}
         </Suspense>

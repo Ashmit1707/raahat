@@ -1,10 +1,11 @@
 import type { Report } from './reports'
+import type { IncidentDetails } from './data'
 import type { Offer } from './engine'
 
 export const shared = import.meta.env?.VITE_SHARED === '1'
 export const changeEvent = 'raahat-relief-change'
 type Snapshot = Record<string, unknown> & {version:number}
-type PublicRow = { needs: Record<string,number>; hubId?:string; village:string; kind:Report['kind']; lat:number; lon:number; at:string }
+type PublicRow = { needs: Record<string,number>; hubId?:string; details?: Omit<IncidentDetails,'groupNeeds'>; village:string; kind:Report['kind']; lat:number; lon:number; at:string }
 let board: Snapshot | undefined
 let incidents: Record<string,PublicRow> = {}
 let epoch = 0

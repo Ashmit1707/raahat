@@ -171,7 +171,16 @@ export const RESOURCE_NAMES: Record<Resource, Text> = {
 const REPORTS = 'raahat.relief.reports'
 const PINS = 'raahat.relief.pins'
 const PUBLISHED = 'raahat.relief.published'
-type Publication = { draft: Draft; hubId: string }
+export type IncidentDetails = {
+  title: Text
+  location: Text
+  summary: Text
+  lat: number
+  lon: number
+  severity: Incident['severity']
+  groupNeeds: Partial<Record<Resource, number>>[]
+}
+type Publication = { draft: Draft; hubId: string; details?: IncidentDetails }
 const publications = () => read<Record<string, Publication>>(PUBLISHED, {})
 const pins = () => read<Record<string, string>>(PINS, {})
 
@@ -219,33 +228,33 @@ export function moveReport(id: string, destination: string) {
   return write(PINS, next)
 }
 
-export function preview(d: Draft, hubId: string): Incident {
+export function preview(d: Draft, hubId: string, details?: Omit<IncidentDetails, "groupNeeds">): Incident {
   const hub = INCIDENTS.find(i => i.id === hubId)!
   const hi = villageName(d.village, 'hi')
   return {
     id: d.id,
-    title: { en: kinds[d.kind].en + ' in ' + d.village, hi: hi + ' में ' + kinds[d.kind].hi },
-    place: { en: d.village + ', Ganderbal', hi: hi + ', गांदरबल' },
-    summary: { en: 'Bring pledged supplies to ' + hub.hub.name.en + '.', hi: 'तय सामान ' + hub.hub.name.hi + ' पहुँचाएँ।' },
-    startedAt: d.reports[0].at, lat: +d.lat.toFixed(2), lon: +d.lon.toFixed(2),
-    hub: hub.hub, severity: 'serious',
+    title: details?.title ?? { en: kinds[d.kind].en + ' in ' + d.village, hi: hi + ' में ' + kinds[d.kind].hi },
+    place: details?.location ?? { en: d.village + ', Ganderbal', hi: hi + ', गांदरबल' },
+    summary: details?.summary ?? { en: 'Bring pledged supplies to ' + hub.hub.name.en + '.', hi: 'तय सामान ' + hub.hub.name.hi + ' पहुँचाएँ।' },
+    startedAt: d.reports[0].at, lat: details?.lat ?? +d.lat.toFixed(2), lon: details?.lon ?? +d.lon.toFixed(2),
+    hub: hub.hub, severity: details?.severity ?? 'serious',
     photo: { src: '/photos/sonamarg-4.jpg', pos: 'center', alt: { en: 'Sonamarg valley', hi: 'सोनमर्ग घाटी' } },
   }
 }
 
-export function publish(draft: Draft, hubId: string) {
+export function publish(draft: Draft, hubId: string, details?: IncidentDetails) {
   const current = inbox().drafts.find(d => d.id === draft.id)
   if (!current || current.reports.map(r => r.id).join() !== draft.reports.map(r => r.id).join()
     || !INCIDENTS.some(i => i.id === hubId) || publications()[draft.id]) throw new Error('Invalid draft')
-  return write(PUBLISHED, { ...publications(), [draft.id]: { draft: current, hubId } })
+  return write(PUBLISHED, { ...publications(), [draft.id]: { draft: current, hubId, details } })
 }
 
 export function allIncidents() {
   const rows = shared && publicRows()
   if (rows) return [...INCIDENTS.filter(i => rows[i.id]), ...Object.entries(rows).flatMap(([id,r]) =>
     r.hubId ? [preview({id,kind:r.kind,village:r.village,lat:r.lat,lon:r.lon,people:0,needs:r.needs,
-      reports:[{at:r.at} as Report]}, r.hubId)] : [])]
-  return [...INCIDENTS, ...Object.values(publications()).map(p => preview(p.draft, p.hubId))]
+      reports:[{at:r.at} as Report]}, r.hubId, r.details)] : [])]
+  return [...INCIDENTS, ...Object.values(publications()).map(p => preview(p.draft, p.hubId, p.details))]
 }
 export function callsFor(id: string): Call[] {
   const entry = publications()[id]
@@ -257,7 +266,7 @@ export function groupsFor(id: string): Group[] {
   if (row) return [{id,incidentId:id,needs:row.needs,vulnerable:0,people:0,place:'',exposure:'heated'}]
   const entry = publications()[id]
   return entry ? subjects(entry.draft.reports).map((r,i) => ({
-    id: id + ':' + (i+1), incidentId:id, place:r.village, needs:r.needs,
+    id: id + ':' + (i+1), incidentId:id, place:r.village, needs:entry.details?.groupNeeds[i] ?? r.needs,
     people:r.people, vulnerable:r.vulnerable, exposure:r.exposure,
   })) : (baseline()?.groups ?? GROUPS).filter(g => g.incidentId === id)
 }

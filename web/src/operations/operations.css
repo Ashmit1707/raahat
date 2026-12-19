@@ -164,8 +164,8 @@
 .ops-badge--cancelled { background: var(--blush); }
 .ops-legend { background: var(--paper); }
 
-.ops .ops-btn { min-height: 48px; border-radius: 0; clip-path: polygon(8px 0,calc(100% - 8px) 0,100% 8px,100% 100%,0 100%,0 8px); }
-.ops :is(.ops-sender,.ops-receiver,.ops-input,.ops-code span) { border-radius: 0; }
+.ops .ops-btn { min-height: 48px; border-radius: 14px;  }
+.ops :is(.ops-sender,.ops-receiver,.ops-input,.ops-code span) { border-radius: 14px; }
 .ops .ops-sender { background: var(--accent); color: var(--accent-ink); }
 .ops .ops-code span { width: min(16vw,56px); }
 .ops .ops-ho > * { min-width: 0; }

@@ -86,7 +86,9 @@ def groups(state, iid):
         group = needs.setdefault(report["subject"], {})
         for resource, qty in report["needs"].items():
             group[resource] = max(group.get(resource,0),qty)
-    return [dict(id=f"{iid}:{i+1}",needs=n) for i,n in enumerate(needs.values())]
+    confirmed = state["published"][iid].get("details", {}).get("groupNeeds")
+    return [dict(id=f"{iid}:{i+1}", needs=confirmed[i] if confirmed is not None else n)
+            for i,n in enumerate(needs.values())]
 
 
 def offers(state, iid):
@@ -107,13 +109,35 @@ def public():
             if oid not in state["offers"]["cancelled"]:
                 r = o["resource"]
                 remaining[r] = max(0,remaining.get(r,0)-o["qty"])
+        # A cancellation only withdraws the undelivered portion of a pledge.
+        for line in state["plans"].get(iid, []):
+            if line["status"] == "delivered" and line["offerId"] in state["offers"]["cancelled"]:
+                r = line["resource"]
+                remaining[r] = max(0, remaining.get(r,0) - line["qty"])
         result[iid] = {"needs":remaining}
         if iid in state["published"]:
             entry = state["published"][iid]
             d = entry["draft"]
             result[iid].update(hubId=entry["hubId"],kind=d["kind"], village=d["village"],
                 lat=round(d["lat"],2),lon=round(d["lon"],2),at=d["reports"][0]["at"])
+            if entry.get("details"):
+                result[iid]["details"] = {k:v for k,v in entry["details"].items() if k != "groupNeeds"}
     return result
+
+
+class IncidentText(BaseModel):
+    en: str = Field(min_length=1, max_length=500)
+    hi: str = Field(min_length=1, max_length=500)
+
+
+class IncidentDetails(BaseModel):
+    title: IncidentText
+    location: IncidentText
+    summary: IncidentText
+    lat: float = Field(ge=-90, le=90)
+    lon: float = Field(ge=-180, le=180)
+    severity: Literal["severe", "serious"]
+    groupNeeds: list[dict[items, int]]
 
 
 class Submission(BaseModel):
@@ -123,6 +147,7 @@ class Submission(BaseModel):
 
 
 class Report(Submission):
+    channel: Literal["call","sms","app"] = "app"
     village: Literal["Sonamarg","Gund","Kangan"]
     kind: Literal["power","roof","avalanche","road","other"]
     exposure: Literal["outdoors","unheated","heated"]
@@ -160,8 +185,10 @@ def report(data: Report):
         lang = dict(en="English",hi="अंग्रेज़ी") if data.lang=="en" else dict(en="Hindi",hi="हिंदी")
         exposure = {"unheated":"बिना हीटिंग","heated":"हीटिंग के साथ","outdoors":"खुले में"}[data.exposure]
         row = data.model_dump(mode="json",exclude={"receipt","lang"})
+        en, hi = {"call":("Call","कॉल"),"sms":("SMS","एसएमएस"),"app":("App","ऐप")}[data.channel]
+        location = {"unheated":"Indoors without heating","heated":"Indoors with heating","outdoors":"Outdoors"}[data.exposure]
         row.update(at=datetime.now(timezone.utc).isoformat(),subject=str(data.id),lat=lat,lon=lon,language=lang,
-                   summary=dict(en=f"{data.village} · {data.people} people · {data.exposure}",hi=f"{village} · {data.people} लोग · {exposure}"))
+                   summary=dict(en=f"{en} · {data.village} · {data.people} people · {location}",hi=f"{hi} · {village} · {data.people} लोग · {exposure}"))
         s["reports"].append(row)
         save(s)
     return {"status":"received"}
@@ -287,8 +314,23 @@ def update(body: dict, iid: str=""):
                 rows.append(available[r['id']])
             from collections import Counter
             village = Counter(r['village'] for r in rows).most_common(1)[0][0]
+            details = p.get('details')
+            if details is not None:
+                try:
+                    verified = IncidentDetails.model_validate(details)
+                except ValueError:
+                    raise HTTPException(422, "Invalid incident details")
+                if (len(verified.groupNeeds) != len({r['subject'] for r in rows})
+                    or any(type(n) is not int or n < 0 or n > 9999 for group in verified.groupNeeds for n in group.values())
+                    or not any(n > 0 for group in verified.groupNeeds for n in group.values())
+                    or any(not text.strip() for field in [verified.title, verified.location, verified.summary]
+                           for text in [field.en, field.hi])):
+                    raise HTTPException(422, "Invalid confirmed quantities or details")
+                details = verified.model_dump()
             s['published'][did] = dict(hubId=p['hubId'],draft=dict(id=did,reports=rows,kind=rows[0]['kind'],
                 village=village,lat=sum(r['lat'] for r in rows)/len(rows),lon=sum(r['lon'] for r in rows)/len(rows)))
+            if details is not None:
+                s['published'][did]['details'] = details
     else:
         raise HTTPException(422)
     save(s)
