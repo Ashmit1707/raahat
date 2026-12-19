@@ -1,25 +1,25 @@
 ﻿/* Raahat brand theme: global tokens and minimal reset. Fontsource is loaded by main.tsx. */
 
 :root {
-  /* shared contract */
-  /* "The page is the object" (tasteskill seed 339917302): slate ground, sage and blush
-     stationery, one deep olive for actions and the close. */
-  --ink: #1c1c1c;
-  --muted: #38424a;
-  --paper: #a6b3bc;        /* slate ground, Sonamarg snow-sky */
-  --surface: #b2bdc5;      /* one tone step up from the ground */
-  --line: #8e9ba4;         /* form fields only */
-  --accent: #2c3620;       /* deep olive: actions, the close */
-  --accent-ink: #e3e2da;
-  --sage: #b7c8be;
-  --blush: #d6c4b8;
+  /* Snow, spruce and slate, with separate tones for unmet and covered needs. */
+  --ink: #182e39;
+  --muted: #48606c;
+  --paper: #eaf1f4;
+  --surface: #fff;
+  --line: #9cacb4;
+  --accent: #193f48;
+  --accent-ink: #fff;
+  --sage: #ddf0e8;
+  --blush: #fceade;
+  --rule: #dae4e7;
+  --positive: #17664e;
   --display: 'Hanken Grotesk', 'Noto Sans Devanagari', system-ui, sans-serif;
   --body: 'Hanken Grotesk', 'Noto Sans Devanagari', system-ui, sans-serif;
   /* brand extras */
-  --frost: #b2bdc5;
-  --danger: #7a1f17;       /* brick, 6.8:1 on slate */
-  --danger-wash: #d6c4b8;
-  --amber-wash: #d6c4b8;
+  --frost: #fff;
+  --danger: #a12c20;
+  --danger-wash: var(--blush);
+  --amber-wash: #fff2ce;
   --touch: 48px;
   --gutter: clamp(16px, 4.5vw, 40px);
   --measure: 72ch;

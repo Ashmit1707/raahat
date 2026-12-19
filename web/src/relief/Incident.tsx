@@ -1,6 +1,7 @@
+import WinterGuide from '../brand/WinterGuide'
 import { shared, enqueue, offerBody } from './shared'
 import { createElement, useEffect, useState, type FormEvent } from 'react'
-import { Layers, Soup, Bed, ArrowLeft, Check, MapPin, Minus, Plus } from 'lucide-react'
+import { Layers, Soup, Bed, ArrowLeft, MapPin, Minus, Plus } from 'lucide-react'
 import { addOffer, loadPlan, villageName, groupsFor, allIncidents, offersFor, RESOURCE_NAMES, type Lang } from './data'
 import { stillNeeded, type Offer, type Resource } from './engine'
 import { incidentIdFromHash, timeAgo, useOffers } from './useRelief'
@@ -9,6 +10,10 @@ import './relief.css'
 const PLACES = ['Sonamarg', 'Gund', 'Kangan', 'Srinagar', 'Ganderbal', 'Kullan', 'Wayil', 'Baltal']
 const icons = { blankets: Layers, meals: Soup, shelter: Bed }
 const RESOURCES: Resource[] = ['blankets', 'meals', 'shelter']
+
+function requestedResource() {
+  return RESOURCES.find(r => r === window.location.hash.split('/')[2]) ?? null
+}
 
 const copy = {
   en: {
@@ -48,7 +53,7 @@ export default function IncidentPage({ lang }: { lang: Lang }) {
   const [id, setId] = useState(incidentIdFromHash)
   const offers = useOffers()
   const inc = allIncidents().find((i) => i.id === id)
-  const [resource, setResource] = useState<Resource | null>(null)
+  const [resource, setResource] = useState<Resource | null>(requestedResource)
   const [qty, setQty] = useState<number | ''>(1)
   const [who, setWho] = useState('')
   const [from, setFrom] = useState('')
@@ -57,7 +62,11 @@ export default function IncidentPage({ lang }: { lang: Lang }) {
   const [done, setDone] = useState<Offer | null>(null)
 
   useEffect(() => {
-    const onHash = () => { if (!incidentIdFromHash()) return; setId(incidentIdFromHash()); setDone(null); setResource(null); setQty(1); setWho(''); setFrom(''); setError(''); window.scrollTo(0, 0) }
+    if (done) document.getElementById('rl-pledge-title')?.focus()
+  }, [done])
+
+  useEffect(() => {
+    const onHash = () => { if (!incidentIdFromHash()) return; setId(incidentIdFromHash()); setDone(null); setResource(requestedResource()); setQty(1); setWho(''); setFrom(''); setError(''); window.scrollTo(0, 0) }
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
@@ -67,6 +76,9 @@ export default function IncidentPage({ lang }: { lang: Lang }) {
   const need = stillNeeded(groupsFor(inc.id), offersFor(inc.id, offers), loadPlan(inc.id))
   const hi = lang === 'hi'
   const chosen = resource ?? RESOURCES.find(r => need[r]) ?? 'blankets'
+  const shortfall = need[chosen] ?? 0
+  const applied = Math.min(shortfall, Number(qty))
+  const backup = Number(qty) - applied
   const incidentVillage = inc.place.en.split(',')[0]
   const place = from || (PLACES.includes(incidentVillage) ? incidentVillage : PLACES[0])
   const shelter = (done?.resource ?? chosen) === 'shelter'
@@ -93,7 +105,7 @@ export default function IncidentPage({ lang }: { lang: Lang }) {
     <div className="rl-page rl-incident-page" lang={lang}>
       <a className="rl-back" href="#home"><ArrowLeft size={18} aria-hidden="true" />{t.back}</a>
       <header className="rl-head">
-        <img src={inc.photo.src} alt={inc.photo.alt[lang]} width={1200} height={700} style={{ objectPosition: inc.photo.pos }} />
+        <img src={inc.photo.src} alt={inc.photo.alt[lang]} width={1200} height={700} style={{ objectPosition: inc.photo.pos, viewTransitionName: 'photo-' + inc.id }} />
         <p className="rl-meta">{inc.severity === 'severe' && <span className="rl-flag">{lang === 'hi' ? 'तुरंत' : 'Urgent'}</span>}<span>{inc.place[lang]}</span><span>{timeAgo(inc.startedAt, lang)}</span></p>
         <h1>{inc.title[lang]}</h1>
       </header>
@@ -102,10 +114,7 @@ export default function IncidentPage({ lang }: { lang: Lang }) {
         <section aria-labelledby="rl-what">
           <h2 id="rl-what">{t.happening}</h2>
           <p className="rl-summary">{inc.summary[lang]}</p>
-          <h2 className="rl-gap">{Object.keys(need).length ? t.needed : hi ? 'अतिरिक्त मदद' : 'Backup pledges'}</h2>
-          {Object.keys(need).length ? (
-            <ul className="rl-bars">{(Object.entries(need) as [Resource, number][]).map(([r, n]) => <li key={r}><span>{createElement(icons[r], {size:20, "aria-hidden": true})}{RESOURCE_NAMES[r][lang]}</span><strong>{n}</strong></li>)}</ul>
-          ) : <p className="rl-note">{t.covered}</p>}
+          {!Object.keys(need).length && !done && <p className="rl-note">{t.covered}</p>}
           <div className="rl-hub">
             <h3><MapPin size={20} aria-hidden="true" />{t.bring}</h3>
             <p><strong>{inc.hub.name[lang]}</strong></p>
@@ -115,10 +124,10 @@ export default function IncidentPage({ lang }: { lang: Lang }) {
         </section>
 
         <section className="rl-pledge" aria-labelledby="rl-pledge-title">
-          <h2 id="rl-pledge-title" tabIndex={-1}>{t.pledgeTitle}</h2>
+          <h2 id="rl-pledge-title" tabIndex={-1}>{done ? (hi ? 'आपका योगदान' : 'Your pledge') : t.pledgeTitle}</h2>
           {done ? (
             <div className="rl-done" role="status">
-              <Check size={28} aria-hidden="true" />
+              <WinterGuide thanks />
               <h3>{shared ? (lang==='hi'?'वादा सहेजा गया':'Pledge saved') : t.doneTitle}</h3>
               <p>{shared ? done.qty+' '+RESOURCE_NAMES[done.resource][lang] : t.doneText(done.qty, RESOURCE_NAMES[done.resource][lang])}</p>
               <p>{followUp}</p>
@@ -131,12 +140,12 @@ export default function IncidentPage({ lang }: { lang: Lang }) {
             </div>
           ) : (
             <form onSubmit={submit} onFocus={() => setResource(chosen)}>
-              <p>{inc.title[lang]}</p>
               <fieldset className="rl-choices">
                 <legend>{t.what}</legend>
                 {RESOURCES.map((r) => (
                   <label key={r} className={chosen === r ? 'is-on' : ''}>
                     <input type="radio" name="resource" checked={chosen === r} onChange={() => { setResource(r); setQty(1) }} />
+                    {createElement(icons[r], {size:20, "aria-hidden": true})}
                     <span>{RESOURCE_NAMES[r][lang]}</span>
                     <em>{need[r] ? t.open(need[r]!) : t.enough}</em>
                   </label>
@@ -149,8 +158,20 @@ export default function IncidentPage({ lang }: { lang: Lang }) {
                   <input type="number" inputMode="numeric" min={1} max={500} required value={qty} aria-labelledby="rl-qty-label"
                     onChange={(e) => setQty(e.target.value === '' ? '' : Number(e.target.value))} />
                   <button type="button" onClick={() => setQty(Math.min(500, Number(qty) + 1))} aria-label={t.more}><Plus size={20} aria-hidden="true" /></button>
-                  <span className="rl-unit">{t.unit[chosen]}</span>
+                  <span key={chosen} className="rl-unit">{t.unit[chosen]}</span>
                 </div>
+              </div>
+              <div className="pledge-impact" aria-live="polite" aria-atomic="true">
+                {qty && Number(qty) > 0 && Number(qty) <= 500 && Number.isInteger(Number(qty)) ? <>
+                  {shortfall > 0 && <>
+                    <p>{hi ? 'आपके वादे से पूरी होने वाली ज़रूरत' : 'Your share of the remaining need'}</p>
+                    <strong>{applied} / {shortfall} {RESOURCE_NAMES[chosen][lang]}</strong>
+                    <div aria-hidden="true"><span style={{ transform: 'scaleX(' + applied / shortfall + ')' }} /></div>
+                    <p>{applied === shortfall ? (hi ? 'इससे बची हुई ज़रूरत पूरी हो जाएगी।' : 'This would cover the remaining need.')
+                      : (shortfall - applied) + (hi ? ' और चाहिए होंगे।' : ' would still be needed.')}</p>
+                  </>}
+                  {backup > 0 && <p>{hi ? backup + ' अतिरिक्त रखे जाएँगे।' : 'For backup · ' + backup + ' ' + RESOURCE_NAMES[chosen][lang]}</p>}
+                </> : <p>{hi ? '1 से 500 तक की पूर्ण संख्या भरें।' : 'Enter a whole number from 1 to 500.'}</p>}
               </div>
               <label className="rl-field">
                 <span>{shared ? (lang==='hi'?'दुकान या उपनाम':'Shop or alias') : t.who}</span>

@@ -1,3 +1,4 @@
+import WinterGuide from '../brand/WinterGuide'
 import { shared } from './shared'
 import { useState } from 'react'
 import { ArrowRight, LocateFixed, Phone } from 'lucide-react'
@@ -15,13 +16,13 @@ const credits = [["Thajiwas Glacier, Sonamarg, Kashmir", "Dr. Partha Sarathi Sah
 
 const copy = {
   en: {
-    title: 'Winter incidents near you',
+    title: 'Winter relief',
     kangriAlt: 'A kangri, the Kashmiri fire pot, holding embers',
-    lede: 'Choose an incident to offer blankets, meals or shelter.',
+    lede: 'What can you offer?',
     locate: 'Sort by distance', locating: 'Finding you…', located: 'Sorted by distance from you',
     denied: 'Location is off. Incidents are sorted by urgency instead.',
     needed: 'Still needed', covered: 'All requested supplies are pledged.',
-    give: 'Offer help', km: (n: number) => `${n} km away`,
+    give: 'Make a pledge', km: (n: number) => `${n} km away`,
     severe: 'Urgent',
     needHelp: 'Need help yourself?', ask: 'Ask for help',
     danger: 'Someone hurt, trapped or missing? Call 112 or 108.',
@@ -30,7 +31,7 @@ const copy = {
   hi: {
     title: 'आपके पास की सर्दी की घटनाएँ',
     kangriAlt: 'अंगारों से भरी कश्मीरी कांगड़ी',
-    lede: 'कंबल, गर्म खाना या गर्म बिस्तर देने का वादा करें।',
+    lede: 'आप क्या दे सकते हैं?',
     locate: 'दूरी से क्रम दें', locating: 'आपकी जगह ढूँढ रहे हैं…', located: 'आपसे दूरी के हिसाब से',
     denied: 'लोकेशन बंद है। घटनाएँ ज़रूरत के हिसाब से दिखाई जा रही हैं।',
     needed: 'अभी चाहिए', covered: 'फ़िलहाल सामान का इंतज़ाम है',
@@ -47,6 +48,7 @@ type Where = { lat: number; lon: number } | null
 export default function Landing({ lang }: { lang: Lang }) {
   const t = copy[lang]
   const offers = useOffers()
+  const [filter, setFilter] = useState<Resource | null>(null)
   const [where, setWhere] = useState<Where>(null)
   const [state, setState] = useState<'idle' | 'busy' | 'done' | 'denied'>('idle')
 
@@ -66,6 +68,12 @@ export default function Landing({ lang }: { lang: Lang }) {
     return { inc, need, open, km: where ? Math.round(distanceKm(where, inc)) : null }
   }).sort((a, b) => (a.km !== null && b.km !== null ? a.km - b.km : Number(!!b.open) - Number(!!a.open) || Number(b.inc.severity === 'severe') - Number(a.inc.severity === 'severe') || b.open - a.open))
 
+  const amountLabel = (r: Resource, n: number) =>
+    lang === 'en' && n === 1 ? { blankets:'blanket', meals:'hot meal', shelter:'warm bed' }[r] : RESOURCE_NAMES[r][lang]
+  const visible = filter ? rows.filter(row => row.need[filter]) : rows
+  const first = visible.find(row => row.open > 0)
+  const suggested = first && (filter ?? (Object.keys(first.need) as Resource[])[0])
+  const destination = (id: string, item: Resource | null) => '#incident/' + id + (item ? '/' + item : '')
   return (
     <div className="rl-page rl-landing" lang={lang}>
       <section className="rl-intro" aria-labelledby="rl-title">
@@ -74,12 +82,33 @@ export default function Landing({ lang }: { lang: Lang }) {
           <p className="rl-lede">{t.lede}</p>
         </div>
         <div className="rl-report">
-          <a href="#request"><Phone size={18} />{lang === 'hi' ? 'कॉल या SMS से घटना की सूचना दें' : 'Report an incident by call or SMS'}<ArrowRight size={18} /></a>
-          <p>{lang === 'hi' ? 'इस अभ्यास में समन्वयक एक ही घटना की रिपोर्ट जोड़कर ज़रूरत के अनुसार मदद बाँटते हैं।' : 'In this drill, local coordinators group related reports and distribute donations by need.'}</p>
+          <a href="#request"><Phone size={18} />{lang === 'hi' ? 'कॉल या SMS से सूचना दें' : 'Report by call or SMS'}<ArrowRight size={18} /></a>
+
         </div>
       </section>
+      <div className="supply-filter" role="group" aria-label={lang === 'hi' ? 'ज़रूरत' : 'Filter by outstanding need'}>
+        {([null, 'blankets', 'meals', 'shelter'] as const).map(r =>
+          <button key={r ?? 'all'} aria-pressed={filter === r} onClick={() => setFilter(r)}>
+            {r ? RESOURCE_NAMES[r][lang] : lang === 'hi' ? 'सभी' : 'All'}
+          </button>)}
+      </div>
+      {first && suggested && (
+        <div className="guide-tip">
+          <WinterGuide />
+          <a key={first.inc.id + suggested} href={destination(first.inc.id, suggested)}>
+            <span>
+              <strong>{first.inc.place[lang].split(',')[0]}</strong>
+              {lang === 'hi'
+                ? ' में अभी ' + first.need[suggested] + ' ' + RESOURCE_NAMES[suggested][lang] + ' चाहिए।'
+                : ' still needs ' + first.need[suggested] + ' ' + amountLabel(suggested, first.need[suggested]!) + '.'}
+              <small>{lang === 'hi' ? 'इस ज़रूरत में मदद करें' : 'Pledge toward this need'}</small>
+            </span>
+            <ArrowRight size={20} aria-hidden="true" />
+          </a>
+        </div>
+      )}
       <div className="rl-sort">
-        <span>{lang === 'hi' ? 'राहत अभ्यास' : 'Relief drill'} · {rows.length} {lang === 'hi' ? 'घटनाएँ' : rows.length === 1 ? 'incident' : 'incidents'}</span>
+        <span>{lang === 'hi' ? 'राहत अभ्यास' : 'Relief drill'} · {visible.length} {lang === 'hi' ? 'घटनाएँ' : visible.length === 1 ? 'incident' : 'incidents'}</span>
         <button type="button" className="rl-btn rl-btn--quiet" onClick={locate} disabled={state === 'busy'} aria-describedby="rl-locate-note">
           <LocateFixed size={20} aria-hidden="true" />{state === 'busy' ? t.locating : t.locate}
         </button>
@@ -87,24 +116,25 @@ export default function Landing({ lang }: { lang: Lang }) {
         <p id="rl-locate-note" className="rl-note" role="status">{state === 'done' ? t.located : state === 'denied' ? t.denied : ''}</p>
 
       {shared && !rows.length && <p role="status">{lang==='hi'?'घटनाओं की सूची उपलब्ध नहीं है।':'Incident list unavailable.'}</p>}
+      {filter && !!rows.length && !visible.length && <p role="status">{lang === 'hi' ? 'अभी इसकी ज़रूरत नहीं है।' : 'No outstanding requests for this supply.'}</p>}
       <ol className="rl-incidents">
-        {rows.map(({ inc, need, km, open }) => (
+        {visible.map(({ inc, need, km, open }) => (
           <li key={inc.id} className="rl-incident" data-covered={!open}>
-            <img src={inc.photo.src} alt={inc.photo.alt[lang]} width={640} height={480} loading="lazy" decoding="async" style={{ objectPosition: inc.photo.pos }} />
+            <img src={inc.photo.src} alt={inc.photo.alt[lang]} width={640} height={480} loading="lazy" decoding="async" style={{ objectPosition: inc.photo.pos, viewTransitionName: 'photo-' + inc.id }} />
             <div className="rl-incident-body">
               <p className="rl-meta">
                 {inc.severity === 'severe' && open > 0 && <span className="rl-flag">{t.severe}</span>}
                 <span>{inc.place[lang]}</span><span>{timeAgo(inc.startedAt, lang)}</span>{km !== null && <span>{t.km(km)}</span>}
               </p>
-              <h2><a href={`#incident/${inc.id}`}>{inc.title[lang]}</a></h2>
+              <h2><a href={destination(inc.id, filter)}>{inc.title[lang]}</a></h2>
 
               <div className="rl-needs" data-covered={!open}>
                 <h3>{t.needed}</h3>
                 {Object.keys(need).length ? (
-                  <ul>{(Object.entries(need) as [Resource, number][]).map(([r, n]) => <li key={r}><strong>{n}</strong> {RESOURCE_NAMES[r][lang]}</li>)}</ul>
+                  <ul>{(Object.entries(need) as [Resource, number][]).map(([r, n]) => <li key={r}><strong>{n}</strong> {amountLabel(r,n)}</li>)}</ul>
                 ) : <p>{t.covered} {lang === 'hi' ? 'दूसरी घटनाओं में मदद करें।' : 'Other incidents may still need help.'}</p>}
               </div>
-              <a className={open ? "rl-btn" : "rl-btn rl-btn--quiet"} href={`#incident/${inc.id}`}>{open ? t.give : lang === 'hi' ? 'विवरण देखें' : 'View incident'}<ArrowRight size={20} aria-hidden="true" /></a>
+              <a className={open ? "rl-btn" : "rl-btn rl-btn--quiet"} href={destination(inc.id, filter)}>{open ? t.give : lang === 'hi' ? 'विवरण देखें' : 'View incident'}<ArrowRight size={20} aria-hidden="true" /></a>
             </div>
           </li>
         ))}

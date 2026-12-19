@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#a6b3bc" />
+    <meta name="theme-color" content="#eaf1f4" />
     <meta name="description" content="Ask for or offer help when snow cuts off Kashmir villages. Demo build with simulated data." />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -11,9 +11,39 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
     <title>Raahat · winter relief</title>
+    <style>
+      #launch {
+        position:fixed; inset:0; z-index:100; display:grid; place-content:center;
+        text-align:center; background:#eaf1f4; color:#193f48;
+        font:500 16px/1.4 "Hanken Grotesk",system-ui,sans-serif;
+      }
+      #launch strong { display:block; font-size:32px; letter-spacing:-.035em; margin:10px 0 4px; }
+      #launch svg { margin:auto; display:block; }
+      #launch span { color:#48606c; }
+      @media (prefers-reduced-motion:no-preference) {
+        #launch { transition:opacity .32s ease; }
+        #launch div { transition:transform .32s ease; }
+        #launch path { animation:ridge .65s ease-out both; }
+        #launch span { animation:pulse 1.2s ease-in-out infinite alternate; }
+        #launch.leaving { opacity:0; }
+        #launch.leaving div { transform:translateY(-9px); }
+        @keyframes ridge { from { stroke-dashoffset:100; } }
+        @keyframes pulse { to { opacity:.68; } }
+      }
+    </style>
+    <noscript><style>#launch { display:none }</style></noscript>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="launch" role="status">
+      <div>
+        <svg width="54" height="44" viewBox="0 0 40 32" fill="none" aria-hidden="true">
+          <path d="M2 27 15 5l9 15 5-8 9 15H2Z M10 14l5 3 5-3" stroke="currentColor" stroke-width="2" stroke-linejoin="round" pathLength="100" stroke-dasharray="100"/>
+        </svg>
+        <strong>Raahat</strong>
+        <span>Loading…</span>
+      </div>
+    </div>
+    <div id="root" inert></div>
     <div id="recovery" hidden role="alert" style="padding:24px">
       <p>Raahat could not load. Reconnect and retry.</p>
       <p lang="hi">राहत लोड नहीं हुआ। इंटरनेट से जुड़कर फिर कोशिश करें।</p>
@@ -21,7 +51,33 @@
     </div>
     <script>
       const recovery = document.getElementById('recovery')
-      function recover() { recovery.hidden = false }
+      const launch = document.getElementById('launch')
+      const root = document.getElementById('root')
+      const started = performance.now()
+      try {
+        if (localStorage.getItem('raahat.lang') === 'hi') {
+          launch.lang = 'hi'
+          launch.querySelector('strong').textContent = 'राहत'
+          launch.querySelector('span').textContent = 'लोड हो रहा है…'
+        }
+      } catch { /* Storage may be unavailable. */ }
+      function recover() {
+        launch.remove()
+        root.inert = false
+        recovery.hidden = false
+      }
+      const timeout = setTimeout(recover, 12000)
+      window.addEventListener('raahat-ready', () => {
+        clearTimeout(timeout)
+        recovery.hidden = true
+        const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+        setTimeout(() => {
+          launch.classList.add('leaving')
+          const finish = () => { launch.remove(); root.inert = false }
+          if (reduced) finish()
+          else setTimeout(finish, 330)
+        }, reduced ? 0 : Math.max(0, 480 - (performance.now() - started)))
+      }, { once:true })
       window.addEventListener('vite:preloadError', recover)
       window.addEventListener('error', event => {
         if (event.target instanceof HTMLScriptElement) recover()

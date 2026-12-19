@@ -1,13 +1,15 @@
 import { api, ready, shared, staffValue } from './shared'
 import Suppliers from './Suppliers'
 import Inbox from './Inbox'
-import { useEffect, useState } from 'react'
-import { ArrowRight, Check, Pencil, PhoneIncoming, Play, RotateCcw, Trash2, TriangleAlert, X } from 'lucide-react'
+import { lazy, Suspense, useEffect, useState } from 'react'
+import { Map as MapIcon, Check, Pencil, PhoneIncoming, Play, RotateCcw, Trash2, TriangleAlert, X } from 'lucide-react'
 import { INCIDENTS, villageName, callsFor, cancelOffer, groupLabel, groupsFor, allIncidents, loadPlan, offersFor, resetDrill, RESOURCE_NAMES, savePlan, type Lang } from './data'
-import { planDistribution, validatePlan, type Allocation } from './engine'
+import { stillNeeded, planDistribution, validatePlan, type Allocation } from './engine'
 import { explain, holds, type Advice } from './advice'
 import { useOffers, timeAgo } from './useRelief'
 import './relief.css'
+
+const IncidentMap = lazy(() => import('./IncidentMap'))
 
 const copy = {
   en: {
@@ -57,6 +59,8 @@ export default function Board({ lang }: { lang: Lang }) {
   const [selected, setId] = useState(incidents[0].id)
   const inc = incidents.find(i => i.id === selected) ?? incidents[0]
   const id = inc.id
+  const [showMap, setShowMap] = useState(false)
+  const [panel, setPanel] = useState<'offers' | 'plan' | 'calls'>('offers')
   const [failed, setFailed] = useState(false)
   // useOffers refreshes the board on local writes and cross-tab storage events.
   const plan = loadPlan(id)
@@ -91,6 +95,10 @@ export default function Board({ lang }: { lang: Lang }) {
     const unassigned = offer.qty - delivered - quantity('approved') - proposed
     return { offer, delivered, pending, proposed, unassigned, fulfilled: delivered === offer.qty }
   })
+  const remaining = stillNeeded(groups, mine, plan)
+  const donorNames = new Set(contributions
+    .filter(c => c.offer.status === 'active' || c.delivered > 0)
+    .map(c => c.offer.from.trim().toLowerCase()).filter(Boolean))
   const fulfilledCount = contributions.filter(c => c.fulfilled).length
   const outstanding = contributions.filter(c => !c.fulfilled && c.offer.status === 'active')
   const shortages = plan ? groups.flatMap((g) => (Object.entries(g.needs) as [keyof typeof g.needs, number][]).map(([r, n]) => {
@@ -183,17 +191,39 @@ export default function Board({ lang }: { lang: Lang }) {
   return (
     <div className="rl-page rl-board" lang={lang}>
       <header className="rl-board-head">
-        <h1>{t.title}</h1>
-        <p className="rl-note">{hi ? 'कॉल और SMS की समीक्षा करके घटना प्रकाशित करें। फिर घटना चुनकर उसी के लिए मिले योगदान बाँटें।' : 'Review calls and texts to publish an incident. Choose an incident below to distribute its pledges.'}</p>
+        <div className="board-toolbar">
+          <h1>{t.title}</h1>
+          <button type="button" aria-expanded={showMap} className="rl-btn rl-btn--small" onClick={() => setShowMap(open => !open)}>
+            <MapIcon size={18} aria-hidden="true" />
+            {showMap ? (hi ? 'नक्शा छिपाएँ' : 'Hide map') : (hi ? 'घटना मानचित्र' : 'Incident map')}
+          </button>
+        </div>
+
         {!shared && <p className="rl-note">{t.sim}</p>}
       </header>
 
-      <Inbox lang={lang} select={setId} />
+      {showMap && <Suspense fallback={<p role="status">{hi ? 'नक्शा खुल रहा है…' : 'Loading incident map…'}</p>}>
+        <IncidentMap incidents={incidents} current={inc} select={setId} lang={lang} />
+      </Suspense>}
+      <Inbox lang={lang} select={next => {
+        setId(next)
+        setPanel('offers')
+        requestAnimationFrame(() => document.getElementById('workspace-title')?.focus())
+      }} />
       {failed && <p role="alert">{lang === 'hi' ? 'सहेजा नहीं गया' : 'Could not save changes'}</p>}
+      <div className="board-layout">
+      <label className="incident-picker">
+        {t.incidents}
+        <select value={id} onChange={e => setId(e.target.value)}>
+          {incidents.map(i => <option key={i.id} value={i.id}>{i.title[lang]}</option>)}
+        </select>
+      </label>
       <nav className="rl-tabs" aria-label={t.incidents}>
+        <h2>{t.incidents} · {incidents.length}</h2>
         {incidents.map((i) => {
           return (
             <button key={i.id} type="button" aria-pressed={i.id === id} onClick={() => setId(i.id)}>
+              <img src={i.photo.src} width="52" height="52" alt="" />
               <span>{i.title[lang]}</span>
               <small>{i.place[lang].split(',')[0]} · {incidentStatus(i.id)}</small>
             </button>
@@ -201,14 +231,35 @@ export default function Board({ lang }: { lang: Lang }) {
         })}
       </nav>
 
-      <h2 className="rl-current" role="status">{inc.title[lang]}</h2>
-      <div className="rl-actions rl-current">
-        <button className="rl-btn rl-btn--small" onClick={() => document.getElementById('rl-plan')?.focus()}>
-          {hi ? 'वितरण देखें' : 'Go to distribution'} <ArrowRight size={16} aria-hidden="true" />
-        </button>
-        <a className="rl-btn rl-btn--small rl-btn--quiet" href={`#incident/${id}`}>{hi ? 'योगदान पेज देखें' : 'View donor page'}</a>
-      </div>
-      <div className="rl-board-grid">
+      <div className="workspace" key={id}>
+        <div className="workspace-header">
+          <h2 id="workspace-title" tabIndex={-1} role="status">{inc.title[lang]}</h2>
+          <a href={`#incident/${id}`}>{hi ? 'योगदान पेज देखें' : 'View donor page'}</a>
+        </div>
+        <p className="rl-note">{inc.hub.name[lang]} · {incidentStatus(id)}</p>
+        <div className="coverage">
+          <h3>{hi ? 'ज़रूरत के मुकाबले वादे' : 'Pledged against need'}</h3>
+          <span>{donorNames.size} {hi ? 'दाता नाम' : donorNames.size === 1 ? 'donor name' : 'donor names'}</span>
+          <ul>
+            {(['blankets','meals','shelter'] as const).map(r => {
+              const total = groups.reduce((n,g) => n + (g.needs[r] ?? 0), 0)
+              const covered = total - (remaining[r] ?? 0)
+              return <li key={r}>
+                <span>{RESOURCE_NAMES[r][lang]}</span>
+                <strong>{total ? covered + ' / ' + total : hi ? 'ज़रूरत नहीं' : 'None needed'}</strong>
+                <progress aria-label={RESOURCE_NAMES[r][lang]} max={total || 1} value={covered} />
+              </li>
+            })}
+          </ul>
+        </div>
+        <nav className="work-switch" aria-label={hi ? 'घटना का काम' : 'Incident tasks'}>
+          {(['offers','plan','calls'] as const).map(key =>
+            <button key={key} aria-pressed={panel === key} onClick={() => setPanel(key)}>
+              {key === 'offers' ? (hi ? 'योगदान' : 'Pledges') + ' (' + mine.length + ')' :
+               key === 'plan' ? t.plan : hi ? 'रिपोर्ट' : 'Reports'}
+            </button>)}
+        </nav>
+      <div className="rl-board-grid" data-panel={panel}>
         <section className="rl-panel" aria-labelledby="rl-calls">
           <h2 id="rl-calls"><PhoneIncoming size={22} aria-hidden="true" />{t.calls}</h2>
           <p className="rl-panel-sum">{t.callsSum(calls.length, groups.reduce((s, g) => s + g.people, 0))}</p>
@@ -235,10 +286,10 @@ export default function Board({ lang }: { lang: Lang }) {
               ` · ${mine.length - outstanding.length - fulfilledCount} ${t.cancelled}`}
           </p>
           {!outstanding.length && (!plan || shortages.length > 0) && <p className="rl-note">
-            {hi ? 'नई मदद की प्रतीक्षा है। वितरण में कमी और सप्लायर देखें।' : 'Waiting for new pledges. Check distribution for shortages and suppliers.'}
+            {hi ? 'नई मदद की प्रतीक्षा है। कमी देखने के लिए वितरण खोलें।' : 'Waiting for pledges. Open Distribution to check shortages.'}
           </p>}
           {outstanding.length > 0 && !problems.length && <p className="rl-note">
-            {!plan ? (hi ? 'पहले वितरण चलाएँ, फिर योजना मंज़ूर करें।' : 'Run distribution and approve the plan to unlock delivery confirmation.')
+            {!plan ? (hi ? 'पहले वितरण चलाएँ, फिर योजना मंज़ूर करें।' : 'Run distribution and approve the plan before confirming deliveries.')
               : live.some(a => a.status === 'approved')
                 ? (hi ? 'समूह से पुष्टि के बाद ही डिलीवरी दर्ज करें।' : 'Confirm each handoff only after the group receives it.')
                 : live.some(a => a.status === 'proposed')
@@ -258,7 +309,8 @@ export default function Board({ lang }: { lang: Lang }) {
                 : proposed ? (hi ? 'मंज़ूरी बाकी' : 'Awaiting approval')
                 : (hi ? 'उपलब्ध' : 'Available')
               return (
-                <li key={o.id} className="rl-contribution">
+                <li key={o.id} className="rl-contribution" data-fulfilled={fulfilled}>
+                  <span className="donor-initial" aria-hidden="true">{o.from.trim().charAt(0).toUpperCase()}</span>
                   <div>
                     <strong>{o.qty} {resource}</strong>
                     <span>{o.from} · {villageName(o.place,lang)}{o.source === 'public' && ' · ' + t.fromPublic}</span>
@@ -314,7 +366,7 @@ export default function Board({ lang }: { lang: Lang }) {
                     <strong>{a.qty} {RESOURCE_NAMES[a.resource][lang]}</strong>
                     <span>{offerOf(a.offerId)?.from} → {groupLabel(a.groupId, lang)}</span>
                     <span className="rl-line-end">
-                      <em className="rl-tag">{status[a.status]}{a.manual ? ` · ${t.edited}` : ''}</em>
+                      <em className="rl-tag" key={a.status}>{status[a.status]}{a.manual ? ` · ${t.edited}` : ''}</em>
                       {a.status === 'approved' && <button type="button" className="rl-btn rl-btn--small rl-btn--quiet" disabled={saving || problems.length > 0} onClick={() => deliver(a.id)}><Check size={16} aria-hidden="true" />{t.deliver}</button>}
                       {a.status !== 'delivered' && <button type="button" className="rl-btn rl-btn--small rl-btn--quiet" aria-expanded={editing === a.id} onClick={() => setEditing(editing === a.id ? '' : a.id)}><Pencil size={16} aria-hidden="true" />{editing === a.id ? t.doneEdit : t.edit}</button>}
                     </span>
@@ -348,8 +400,20 @@ export default function Board({ lang }: { lang: Lang }) {
               {live.some((a) => a.status === 'proposed') && <button type="button" className="rl-btn rl-btn--wide" onClick={approveAll} disabled={saving || problems.length > 0}><Check size={20} aria-hidden="true" />{t.approve}</button>}
               {shortages.length > 0 && <h3>{t.shortTitle}</h3>}
               {shortages.length ? (
-                <ul className="rl-short">{shortages.map((s) => <li key={s.g.id + s.r}><strong>{s.qty} {RESOURCE_NAMES[s.r as keyof typeof RESOURCE_NAMES][lang]}</strong> · {groupLabel(s.g.id, lang)}
-                  {shared && <Suppliers key={id+s.g.id+s.r+s.qty} lang={lang} incident={inc} resource={s.r as keyof typeof RESOURCE_NAMES} qty={s.qty}/>}</li>)}</ul>
+                <ul className="rl-short">
+                  {Object.keys(RESOURCE_NAMES).map(name => {
+                    const resource = name as keyof typeof RESOURCE_NAMES
+                    const gaps = shortages.filter(s => s.r === resource)
+                    if (!gaps.length) return null
+                    const total = gaps.reduce((n,s) => n + s.qty, 0)
+                    const qty = Math.min(total, remaining[resource] ?? 0)
+                    return <li key={resource}>
+                      <strong>{total} {RESOURCE_NAMES[resource][lang]}</strong>
+                      <p className="rl-note">{gaps.map(s => groupLabel(s.g.id,lang) + ' · ' + s.qty).join(' / ')}</p>
+                      {shared && qty > 0 && <Suppliers key={id + resource + qty} lang={lang} incident={inc} resource={resource} qty={qty} />}
+                    </li>
+                  })}
+                </ul>
               ) : !problems.length && <p className="rl-ok"><Check size={18} aria-hidden="true" />{complete ? (hi ? 'सभी ज़रूरतों की डिलीवरी पूरी हुई।' : 'All requested supplies delivered.') : t.shortNone}</p>}
               {live.length > 0 && !complete && !problems.length && <p className="rl-note">{t.valid}</p>}
             </>
@@ -357,6 +421,8 @@ export default function Board({ lang }: { lang: Lang }) {
         </section>
       </div>
 
+      </div>
+      </div>
       <div className="rl-actions rl-board-foot">
         {!shared && <a className="rl-btn rl-btn--quiet" href="#handover">{t.handover}</a>}
         {(!shared || staffValue('canResetDemo') === true) &&

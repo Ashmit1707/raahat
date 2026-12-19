@@ -1,3 +1,4 @@
+import { ChevronDown, Inbox as Tray, ShieldAlert } from 'lucide-react'
 import { Fragment, useEffect, useState } from 'react'
 import { Intake, useIntake } from './Intake'
 import PublishDialog from './PublishDialog'
@@ -22,15 +23,25 @@ export default function Inbox({lang, select}: {lang: Lang; select: (id:string) =
   const [error, setError] = useState(false)
   const [review, setReview] = useState<{draft: Draft; hub: string} | null>(null)
   const [opened, setOpened] = useState<string[]>([])
+  const referrals = urgent.length + rows.filter(r => r.status === 'urgent').length
+  const pending = rows.filter(r => r.status !== 'approved' && r.status !== 'urgent').length
   const hi = lang === 'hi'
   async function attempt(action: () => void | Promise<void>) {
     try { await action(); setError(false) } catch { setError(true) }
   }
   return <><details className="rl-inbox">
-    <summary>{hi ? 'कॉल और SMS' : 'Calls & SMS'}
-      <small>{rows.filter(r => r.status !== 'approved').length} {hi ? 'समीक्षा के लिए' : 'to review'} · {drafts.length} {hi ? 'ड्राफ़्ट' : 'drafts'} · {urgent.length + rows.filter(r => r.status === 'urgent').length} {hi ? 'आपात रेफ़रल' : 'emergency referrals'}</small>
+    <summary className="inbox-heading">
+      <Tray size={20} aria-hidden="true" />
+      <span>{hi ? 'रिपोर्ट और ड्राफ़्ट' : 'Reports & drafts'}</span>
+      <span className="inbox-counts">
+        <span>{pending} {hi ? 'समीक्षा के लिए' : 'to review'}</span>
+        <span>{drafts.length} {hi ? 'ड्राफ़्ट' : drafts.length === 1 ? 'draft' : 'drafts'}</span>
+        <span className={referrals ? 'referral-count' : ''}>{referrals} {hi ? 'आपात रेफ़रल' : referrals === 1 ? 'referral' : 'referrals'}</span>
+      </span>
+      <ChevronDown className="inbox-chevron" size={19} aria-hidden="true" />
     </summary>
     {unavailable && <p role="alert">{hi ? 'कॉल और SMS उपलब्ध नहीं हैं।' : 'Call and SMS records unavailable.'}</p>}
+    {!!rows.length && <h3>{hi ? 'कॉल और SMS' : 'Calls & SMS'}</h3>}
     {rows.map(row => {
       const draft = row.reportId && drafts.find(d => d.reports.some(r => r.id === row.reportId))
       return <Fragment key={row.id}>
@@ -49,21 +60,28 @@ export default function Inbox({lang, select}: {lang: Lang; select: (id:string) =
           </div>}
       </Fragment>
     })}
-    <p>{hi ? `एक ही तरह की रिपोर्ट ${RADIUS_KM} किमी और ${WINDOW_H} घंटे के भीतर एक साथ रखी जाती हैं। समूह और केंद्र जाँचें, फिर दानदाताओं के लिए घटना प्रकाशित करें।` : `Raahat groups similar reports within ${RADIUS_KM} km and ${WINDOW_H} hours. Check each group and its drop-off hub before publishing the incident for donors.`}</p>
-    {!drafts.length && !rows.length && <p>{hi ? 'समीक्षा के लिए कोई नई रिपोर्ट नहीं है।' : 'No new reports to review.'}</p>}
-    {urgent.map(r => <div key={r.id} className="rl-referral">
-      <strong>{hi ? '112/108 के लिए · रैंकिंग से बाहर' : '112/108 referral · Excluded from distribution'}</strong>
-      <p>{r.summary[lang]}</p>
+    {urgent.map(r => <div key={r.id} className="emergency-referral">
+      <ShieldAlert size={19} aria-hidden="true" />
+      <div><strong>{hi ? '112/108 को भेजा गया · वितरण से बाहर' : '112/108 referral · Excluded from distribution'}</strong>
+      <p>{r.summary[lang]}</p></div>
     </div>)}
+    <h3>{hi ? 'घटनाओं के ड्राफ़्ट' : 'Draft incidents'}</h3>
+    <p className="rl-note">{drafts.length
+      ? hi ? `${RADIUS_KM} किमी और ${WINDOW_H} घंटे के भीतर की मिलती-जुलती रिपोर्ट साथ रखी गई हैं। प्रकाशन से पहले ज़रूरत और केंद्र जाँचें।`
+           : `Similar reports within ${RADIUS_KM} km and ${WINDOW_H} hours are grouped. Check needs and the relief hub before publishing.`
+      : hi ? 'प्रकाशन के लिए कोई ड्राफ़्ट नहीं है।' : 'No drafts awaiting publication.'}</p>
     {error && <p role="alert">{hi ? 'सहेजा नहीं गया। फिर कोशिश करें।' : 'Could not save. Try again.'}</p>}
-    {drafts.map((d,index) => {
+    {drafts.map(d => {
       const nearest = INCIDENTS.reduce((a,b) => km(a,d) <= km(b,d) ? a : b)
       const hub = nearest.id
       const inc = preview(d,hub)
-      return <details key={d.id} className="rl-draft" onToggle={e => { if (e.currentTarget.open && !opened.includes(d.id)) setOpened([...opened,d.id]) }}>
-        <summary>{index+1}. {inc.title[lang]}
-          <small>{d.reports.length} {hi ? 'रिपोर्ट' : d.reports.length === 1 ? 'report' : 'reports'} · {d.people} {hi ? 'लोग' : 'people'}</small>
+      return <details key={d.id} id={'group-'+d.id} className="rl-draft incident-draft" onToggle={e => { if (e.currentTarget.open && !opened.includes(d.id)) setOpened([...opened,d.id]) }}>
+        <summary>
+          <span className="draft-name">{inc.title[lang]}
+            <small>{d.reports.length} {hi ? 'रिपोर्ट' : d.reports.length === 1 ? 'report' : 'reports'} · {d.people} {hi ? 'लोग' : d.people === 1 ? 'person' : 'people'}</small>
+          </span>
           <span className="rl-chips">{Object.entries(d.needs).map(([r,n]) => <em key={r}>{n} {RESOURCE_NAMES[r as Resource][lang]}</em>)}</span>
+          <span className="draft-review">{hi ? 'समीक्षा' : 'Review'} <ChevronDown className="inbox-chevron" size={18} aria-hidden="true" /></span>
         </summary>
         {opened.includes(d.id) && <Summary draft={d} lang={lang} />}
         <ul className="rl-calls">{d.reports.map(r => <li key={r.id}>
@@ -77,9 +95,12 @@ export default function Inbox({lang, select}: {lang: Lang; select: (id:string) =
             </select>
           </label>}
         </li>)}</ul>
+        <div className="draft-footer">
+        <p className="rl-note">{hi ? 'सुझाया गया केंद्र' : 'Suggested hub'} · {nearest.hub.name[lang]}</p>
         <button className="rl-btn" onClick={() => setReview({draft:d,hub})}>
           {hi ? 'घटना बनाएँ' : 'Create incident'}
         </button>
+        </div>
       </details>
     })}
   </details>

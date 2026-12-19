@@ -1,0 +1,22 @@
+.incident-map { background:var(--surface); border-radius:16px; margin:0 0 16px; padding:8px; }
+.incident-canvas { height:clamp(280px,38svh,420px); border-radius:12px; background:var(--paper); }
+.incident-caption { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:12px 8px 4px; }
+.incident-caption button { flex:none; }
+.incident-map .incident-pin {
+  background:white; border:1px solid var(--accent); color:var(--ink); padding:6px 10px;
+  font:600 14px/1.35 var(--body); border-radius:10px; margin-top:-8px;
+}
+.incident-pin::after {
+  content:""; position:absolute; left:calc(50% - 5px); bottom:-13px;
+  width:10px; height:10px; background:var(--accent); border:2px solid white; border-radius:50%;
+}
+.incident-map .incident-pin[aria-pressed=true] { background:var(--accent); color:white; z-index:1; }
+.incident-map .incident-pin:hover,.incident-map .incident-pin:focus-visible { background:var(--ink); color:white; z-index:2; }
+.incident-map .maplibregl-ctrl-group { box-shadow:none; border:1px solid var(--rule); border-radius:10px; }
+.incident-map .maplibregl-ctrl-group button { width:40px; height:40px; }
+.incident-map .maplibregl-ctrl-attrib { font-size:12px; background:white; }
+.incident-map > p { padding:8px; }
+.incident-map .rl-text-link { margin:0 8px; }
+@media(prefers-reduced-motion:no-preference) {
+  .incident-map { animation:settle .25s ease-out; }
+}

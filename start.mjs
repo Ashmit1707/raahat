@@ -41,7 +41,7 @@ const jar = join(dir,'DynamoDBLocal.jar')
 if (!existsSync(jar)) throw Error('Install DynamoDB Local in '+dir)
 writeFileSync('discovery/session.json',JSON.stringify({incidents:INCIDENTS.map(i=>i.id),groups:GROUPS,offers:SEED_OFFERS,labels:GROUP_LABELS,calls:CALLS,reports:SEED_REPORTS}))
 const RELIEF_SECRET = randomBytes(32).toString('hex')
-const env = {VITE_SHARED:'1',RAAHAT_LOCAL_AUTH:'1',RELIEF_SECRET}
+const env = {VITE_SHARED:'1',RAAHAT_LOCAL_AUTH:'1',RAAHAT_DEMO_LOGIN:phone || live ? '0' : '1',RELIEF_SECRET}
 const vite = resolve('web/node_modules/vite/bin/vite.js')
 if (!process.argv.includes('--skip-build')) execFileSync(process.execPath,[vite,'build'],{cwd:'web',env:{...process.env,...env},stdio:'inherit'})
 launch(java,['-Djava.library.path='+join(dir,'DynamoDBLocal_lib'),'-jar',jar,'-sharedDb','-disableTelemetry','-port',demo?'18766':'8766',

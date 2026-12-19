@@ -17,18 +17,18 @@ With the integrated demo running and Chrome installed, run `npm.cmd --prefix web
 
 ### Live supplier search
 
-The default launcher uses the public directory only. For optional live searches, sign in with `aws login --profile raahat --remote`, then run `node start.mjs --live`. The backend uses the raahat profile in Mumbai. An expired session or unavailable API leaves directory results available with a warning. Run `python setup.py` once if upgrading a machine without the Boto3 CRT extra.
+The default launcher searches the five saved listings in `discovery/providers.json` by supply type and distance from the relief hub. Listings are unverified leads. For optional live searches, sign in with `aws login --profile raahat --remote`, then run `node start.mjs --live`. The backend uses the raahat profile in Mumbai. An expired session or unavailable API leaves directory results available with a warning. Run `python setup.py` once if upgrading a machine without the Boto3 CRT extra.
 
-Only an authenticated coordinator pressing **Find suppliers** triggers a lookup in the app. Each resource search can issue up to three billable SearchNearby requests and one route matrix with up to ten destinations. No automatic retries. Verify commitments independently before recording pledges.
+Only an authenticated coordinator pressing **Check supplier directory** triggers a lookup in the app. Each resource search can issue up to three billable SearchNearby requests and one route matrix with up to ten destinations. No automatic retries. Verify commitments independently before recording pledges.
 
 ### Rehearsal
 
-1. Choose **Report an incident by call or SMS**. Simulate a call and an SMS for two distinct groups in the same village with the same incident type. Give each group its own pretend number: a second report from the same number and village updates the first, unless you choose **Report for another group**. No phone number is connected. The request stays in IndexedDB until the service acknowledges it. Reopen the app to resume retries.
-2. Open **Review calls and SMS** on the coordinator board. Check the grouped reports, choose the hub and publish. Refreshes run every five seconds when the page is visible.
-3. Choose **Offer help** on the published incident. Pledge blankets, meals or beds. On the board select that incident and choose **Go to distribution** to run the plan, review allocations and approve. The board shows why each group gets its share, what is still short and the temperature used. Without internet it assumes −7 °C and says so.
+1. Choose **Continue to Raahat**, then **Report by call or SMS**. Simulate a call and an SMS for two distinct groups in the same village with the same incident type. Give each group its own pretend number: a second report from the same number and village updates the first, unless you choose **Report for another group**. No phone number is connected. The request stays in IndexedDB until the service acknowledges it. Reopen the app to resume retries.
+2. Open **Reports & drafts** on the coordinator board. Check the grouped reports, choose the hub and publish. Refreshes run every five seconds when the page is visible.
+3. Choose **Make a pledge** on the published incident. Pledge blankets, meals or beds. On the board select that incident and open **Distribution** to run the plan, review allocations and approve. The board shows why each group gets its share, what is still short and the temperature used. Without internet it assumes −7 °C and says so.
    To show a shortage: publish two groups of 15 and 30 people who need hot meals, pledge only 15 meals, and run. Both groups get some, 5 and 10. This is demo data.
 4. Select Sonamarg, run and approve distribution, then cancel Shop-3. The shortage is 12 blankets. Re-run to bring it to six.
-5. Find suppliers. Listings use area centres and provide no evidence of available stock. Use a separate reference for a confirmed contribution. Add six blankets, re-run, approve and mark delivered.
+5. Under **Still short**, choose **Check supplier directory**. It lists saved, unverified leads near the hub town. **Record confirmed supply** works independently of search. Listings use area centres and provide no evidence of available stock. Use a separate reference for a confirmed contribution. Add six blankets, re-run, approve and mark delivered.
 6. **Reset demo data** clears shared reports, published incidents, pledges and plans for everyone. Approved calls and SMS return to review on the next inbox refresh with their transcripts and saved edits intact. Emergency referrals stay flagged. Browser drafts, receipts and queued items remain on each device. Reset is disabled in the dashboard and API during `--telephony`.
 
 This is a private evaluation build. It does not dispatch emergency services. Use 112 for emergencies or 108 for an ambulance. No external communication is triggered by an offer or request.

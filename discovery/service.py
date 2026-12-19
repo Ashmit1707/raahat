@@ -278,7 +278,7 @@ def can_reset_demo():
 
 def private_view(state):
     return dict(**{k:v for k,v in state.items() if k!="receipts"},baseline=seed(),
-                intakeEnabled=not cloud, canResetDemo=can_reset_demo())
+                livePlaces=os.getenv("RAAHAT_MODE") == "live", intakeEnabled=not cloud, canResetDemo=can_reset_demo())
 
 
 @app.get("/coordinator/board",dependencies=[Depends(staff)])

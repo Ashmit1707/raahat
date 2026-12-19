@@ -1,0 +1,42 @@
+.winter-portrait {
+  position:relative;
+  overflow:hidden;
+  background:#8bc3ee url('/winter.jpg') center / cover no-repeat;
+  display:flex;
+  justify-content:center;
+  isolation:isolate;
+  container-type:size;
+  filter:saturate(.76);
+}
+.child { position:absolute; bottom:-2px; height:83%; width:100%; overflow:visible; }
+.mitten { transform-origin:340px 399px; transform:translateY(202px); }
+.winter-portrait i {
+  position:absolute; top:-5%; aspect-ratio:1; background:white;
+  opacity:.8; border-radius:50%; pointer-events:none;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .head-turn { transform:rotate(var(--tilt,0deg)); transition:transform .48s ease-out; transform-origin:200px 292px; }
+  .expression,.pupil { transform:translate(var(--look-x,0),var(--look-y,0)); transition:transform .3s ease-out; }
+  .pupil { transition-duration:.15s; }
+  .blink { animation:blink 5.1s infinite; }
+  .brow { animation:brow 7s ease-in-out infinite; }
+  .nod { animation:nod 6s ease-in-out infinite; transform-origin:200px 290px; }
+  .breath { animation:breathe 3.7s ease-in-out infinite; }
+  .pom { animation:tuft 4.8s ease-in-out infinite; transform-origin:200px 70px; }
+  .winter-portrait i { animation:flurry linear infinite; }
+}
+@keyframes blink {
+  0%,28%,32%,81%,85%,100% { transform:scaleY(1); }
+  30%,83% { transform:scaleY(.08); }
+}
+@keyframes brow { 0%,48%,61%,100% { transform:none; } 53% { transform:translateY(-4px); } }
+@keyframes breathe { 50% { transform:translateY(5px); } }
+@keyframes nod { 0%,100% { transform:rotate(-2deg); } 50% { transform:rotate(2deg) translateY(3px); } }
+@keyframes tuft { 50% { transform:rotate(-9deg); } }
+@keyframes flurry {
+  0% { transform:translate(-10px,0); }
+  50% { transform:translate(14px,55cqh); }
+  100% { transform:translate(-8px,110cqh); }
+}
+.rl-done .winter-portrait { height:165px; border-radius:16px; }
+

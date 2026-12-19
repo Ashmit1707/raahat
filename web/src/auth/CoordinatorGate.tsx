@@ -8,7 +8,7 @@ import './coordinator.css'
 
 type Lang = 'en' | 'hi'
 type Status = 'loading' | 'missing' | 'signedOut' | 'denied' | 'failed' | 'expired' | 'authorized'
-type Session = { status: Status; user?: User; localUntil?: number }
+type Session = { status: Status; user?: User; localUntil?: number; demoCode?: string }
 
 const config = cognitoConfig(
   import.meta.env.VITE_COGNITO_ISSUER,
@@ -25,13 +25,13 @@ async function localSession(method = 'GET', code?: string): Promise<Session> {
       method, cache: 'no-store', credentials: 'same-origin',
       ...(code !== undefined ? { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code }) } : {}),
     })
-    if (response.status === 401) return { status: 'failed', localUntil: 0 }
+    if (response.status === 401) return { status: 'failed', localUntil: 0, demoCode: (await response.json()).demoCode }
     if (!response.ok) return { status: 'missing' }
     const data = await response.json()
     if (data.local !== true) return { status: 'missing' }
     return typeof data.expiresAt === 'number' && data.expiresAt > Date.now()
       ? { status: 'authorized', localUntil: data.expiresAt }
-      : { status: 'signedOut', localUntil: 0 }
+      : { status: 'signedOut', localUntil: 0, demoCode: data.demoCode }
   } catch {
     return { status: 'missing' }
   }
@@ -99,7 +99,7 @@ const copy = {
     back: 'Return to home',
     note: 'Public help and supply pages remain available.',
     localCode: 'One-time local coordinator code',
-    localDetail: 'Enter the one-time code from the local preview log.',
+    localDetail: 'Use your one-time code to review drafts, track pledges and plan deliveries.',
     localFailure: 'That code is invalid or already used.',
     localSession: 'Local coordinator session',
   },
@@ -120,7 +120,7 @@ const copy = {
     back: 'होम पर लौटें',
     note: 'मदद माँगने और सामान देने के पेज खुले हैं।',
     localCode: 'स्थानीय समन्वयक का एक बार का कोड',
-    localDetail: 'लोकल प्रीव्यू लॉग में दिया गया एक बार का कोड दर्ज करें।',
+    localDetail: 'ड्राफ़्ट, योगदान और वितरण देखने के लिए अपना कोड दर्ज करें।',
     localFailure: 'कोड गलत है या पहले ही उपयोग हो चुका है।',
     localSession: 'स्थानीय समन्वयक सत्र',
   },
@@ -259,12 +259,14 @@ export default function CoordinatorGate({ lang, children }: { lang: Lang; childr
       <div className="coordinator-panel">
         <p className="coordinator-place">{t.place}</p>
         <h1 id="coordinator-title">{t.title}</h1>
-        <p className="coordinator-detail">{t.detail}</p>
+        {session.localUntil === undefined && <p className="coordinator-detail">{t.detail}</p>}
+        {session.demoCode && <p className="demo-code">{lang === 'hi' ? 'स्थानीय अभ्यास का कोड' : 'Local demo code'} <strong>{session.demoCode}</strong></p>}
         <div className="coordinator-access">
-          <p role="status" aria-live="polite">{session.localUntil !== undefined ? (status === 'failed' ? t.localFailure : status === 'expired' ? t.expired : t.localDetail) : t[status]}</p>
+          {session.demoCode ? <p role="status">{status === 'failed' ? (lang === 'hi' ? 'गलत कोड। फिर कोशिश करें।' : 'Incorrect code. Try again.') : (lang === 'hi' ? 'यह कोड केवल इस अभ्यास में काम करता है।' : 'Use this code for the local relief drill.')}</p> :
+          <p role="status" aria-live="polite">{session.localUntil !== undefined ? (status === 'failed' ? t.localFailure : status === 'expired' ? t.expired : t.localDetail) : t[status]}</p>}
           {status !== 'missing' && status !== 'loading' && (
             <form onSubmit={event => { event.preventDefault(); void (status === 'denied' ? signOut() : signIn()) }}>
-              {session.localUntil !== undefined && <label className="coordinator-code">{t.localCode}
+              {session.localUntil !== undefined && <label className="coordinator-code">{session.demoCode ? (lang === 'hi' ? 'समन्वयक कोड' : 'Coordinator code') : t.localCode}
                 <input type="password" autoComplete="one-time-code" required value={localCode}
                   onChange={event => setLocalCode(event.target.value)} />
               </label>}

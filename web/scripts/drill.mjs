@@ -14,6 +14,7 @@ const env = {
   AWS_LAMBDA_FUNCTION_NAME: '',
   RELIEF_SECRET: randomUUID(),
   RAAHAT_MODE: 'directory',
+  RAAHAT_DIRECTORY: fileURLToPath(new URL('../../discovery/providers.json', import.meta.url)),
   RAAHAT_LLM: process.env.RAAHAT_LLM ?? 'off', // 'on' asks Amazon Bedrock for the summaries: costs money
   RAAHAT_FORECAST: process.env.RAAHAT_FORECAST ?? 'off', // set to 'on' to ask the weather service
 }
@@ -46,6 +47,8 @@ async function open(route, width = 390) {
     if (r.status() >= 400) console.log(r.status(), r.url())
   })
   await p.goto(url + '#' + route)
+  await p.locator('#launch').waitFor({ state: 'detached' })
+  if (route === 'home') await p.locator('.path-drill a').click()
   return p
 }
 try {
@@ -106,6 +109,11 @@ try {
   const draft = c
     .locator('.rl-draft')
     .filter({ has: c.locator('summary').filter({ hasText: 'Road closure in Gund' }) })
+  await c.locator('.rl-inbox').evaluate(el => Promise.all(el.getAnimations({subtree:true}).filter(a => a.effect.getTiming().iterations !== Infinity).map(a=>a.finished)))
+  await c.locator('.rl-inbox').screenshot({path:'.taste-skill/e2e/drafts.png'})
+  await c.setViewportSize({width:390,height:850})
+  await c.locator('.rl-inbox').screenshot({path:'.taste-skill/e2e/drafts-mobile.png'})
+  await c.setViewportSize({width:1280,height:850})
   await draft.locator('summary').click()
   await wait(draft, '2 reports')
   await wait(draft, '5 people')
@@ -126,7 +134,7 @@ try {
   await c.getByLabel('Incident title').fill('Verified Gund road closure')
   await c.getByLabel('blankets', {exact:true}).first().fill('6')
   await btn(c, 'Confirm and publish').click()
-  await c.locator('h2.rl-current').filter({ hasText: 'Verified Gund road closure' }).waitFor()
+  await c.locator('#workspace-title').filter({ hasText: 'Verified Gund road closure' }).waitFor()
   console.log('published')
   for (const [i, n] of [6, 5, 2].entries()) {
     const d = await open('home')
@@ -140,6 +148,7 @@ try {
   }
   page = c
   await wait(c, 'Shop 2')
+  await btn(c, 'Distribution').click()
   await btn(c, 'Run distribution').click()
   await btn(c, 'Approve plan').click()
   await btn(c, 'Mark delivered').first().waitFor()
@@ -153,6 +162,7 @@ try {
   }
   await c.reload()
   await c.locator('.rl-tabs button').filter({ hasText: 'Verified Gund road closure' }).click()
+  await btn(c, 'Distribution').click()
   await c.locator('.rl-lines li.is-delivered').nth(4).waitFor()
   const lines = await c.locator('.rl-lines li.is-delivered').allInnerTexts()
   assert.deepEqual(lines.map((s) => s.split('\n')[0]).sort(), [
@@ -182,10 +192,15 @@ try {
   page = c
   const amounts = async () => (await c.locator('.rl-lines li strong').allInnerTexts()).sort()
   await c.locator('.rl-tabs button').filter({ hasText: 'Road closure in Kangan' }).click()
-  await wait(c, 'Demo kitchen')
+  await c.locator('.rl-contribution').filter({hasText:'Demo kitchen'}).waitFor({state:'attached'})
   await btn(c, 'Run distribution').click()
   await c.locator('.rl-why').nth(1).waitFor()
   assert.deepEqual(await amounts(), ['10 hot meals', '5 hot meals'])
+  assert.equal(await c.locator('.supplier-options').count(), 1)
+  await btn(c, 'Check supplier directory').click()
+  await c.locator('.supplier-lead').first().waitFor()
+  await wait(c, 'Saved listings only.')
+  await c.locator('.rl-short').screenshot({path:'.taste-skill/e2e/leads.png'})
   console.log('shared shortage', await c.locator('.rl-why').allInnerTexts())
   await c.screenshot({ path: '.taste-skill/e2e/shortage-en.png', fullPage: true })
   await c.locator('button[lang=hi]').click()
@@ -221,14 +236,22 @@ try {
   await btn(c, 'Approve plan').click()
   await btn(c, 'Mark delivered').first().waitFor()
   await c.screenshot({ path: '.taste-skill/e2e/sonamarg.png', fullPage: true })
+  await c.locator('.work-switch button').first().click()
   await c.locator('.rl-contribution').filter({ hasText: 'Shop-3' }).getByRole('button', { name: 'Cancel pledge' }).click()
+  await btn(c, 'Distribution').click()
   await short(/^12 blankets$/)
   await btn(c, 'Re-run distribution').click()
   await short(/^6 blankets$/)
-  await call('/offers', {
-    id: randomUUID(), receipt: randomUUID(), incidentId: 'sonamarg-avalanche', resource: 'blankets', qty: 6, place: 'Sonamarg', supplier: 'Demo shop',
-  })
-  await wait(c, 'Demo shop')
+  await c.route('**/api/providers/discover', route => route.abort(), {times:1})
+  await btn(c, 'Check supplier directory').click()
+  await wait(c, 'Directory unavailable')
+  await c.getByText('Record confirmed supply').click()
+  await c.locator('[name=supplier]').fill('Demo shop')
+  await c.locator('[name=place]').fill('Sonamarg')
+  assert.equal(await c.locator('[name=qty]').inputValue(),'6')
+  await c.locator('.supplier-form input[type=checkbox]').check()
+  await btn(c, 'Add pledge').click()
+  await c.locator('.rl-contribution').filter({hasText:'Demo shop'}).waitFor({state:'attached'})
   await btn(c, 'Re-run distribution').click()
   await btn(c, 'Approve plan').click()
   await wait(c, 'This plan covers all reported needs.')

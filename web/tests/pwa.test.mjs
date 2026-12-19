@@ -7,7 +7,7 @@ const dist = new URL('../dist/', import.meta.url)
 test('production manifest declares valid install icons and matching PNG sizes', async () => {
   const manifest = JSON.parse(await readFile(new URL('manifest.webmanifest', dist), 'utf8'))
   assert.equal(manifest.display, 'standalone')
-  assert.equal(manifest.start_url, '/#home')
+  assert.equal(manifest.start_url, '/#welcome')
   assert.ok(manifest.icons.some(icon => icon.purpose === 'maskable' && icon.sizes === '512x512'))
   for (const icon of [...manifest.icons, { src: '/apple-touch-icon.png', sizes: '180x180' }]) {
     const png = await readFile(new URL(icon.src.slice(1), dist))

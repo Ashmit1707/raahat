@@ -15,11 +15,12 @@ export function localAuth(apiPort = drill ? 18765 : 8765) {
     if ([host, previewHost].some(value => value && !['localhost', '127.0.0.1', '::1'].includes(value))) {
       throw new Error('Local coordinator authentication requires a loopback-only Vite server.')
     }
+    const demoCode = process.env.RAAHAT_DEMO_LOGIN === '1' ? '123' : undefined
     let password
     const sessions = new Map()
     function issuePassword() {
-      password = randomBytes(12).toString('base64url')
-      server.config.logger.info('[Raahat] One-time local coordinator code: ' + password)
+      password = demoCode ?? randomBytes(12).toString('base64url')
+      server.config.logger.info(demoCode ? '[Raahat] Demo coordinator code: ' + demoCode : '[Raahat] One-time local coordinator code: ' + password)
     }
     issuePassword()
     server.middlewares.use(async (req, res, next) => {
@@ -64,13 +65,13 @@ export function localAuth(apiPort = drill ? 18765 : 8765) {
         } catch { return send(503,{}) }
       }
       if (req.method === 'GET') {
-        return send(200, { local: true, expiresAt: sessions.get(session) ?? null })
+        return send(200, { local: true, demoCode, expiresAt: sessions.get(session) ?? null })
       }
       if (req.headers.origin !== 'http://' + req.headers.host) return send(403, {})
       if (req.method === 'DELETE') {
         if (sessions.delete(session)) issuePassword()
         res.setHeader('Set-Cookie', cookie + '=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0')
-        return send(200, { local: true, expiresAt: null })
+        return send(200, { local: true, demoCode, expiresAt: null })
       }
       if (req.method !== 'POST' || req.headers['content-type'] !== 'application/json') return send(405, {})
       try {
@@ -81,13 +82,13 @@ export function localAuth(apiPort = drill ? 18765 : 8765) {
         }
         const code = JSON.parse(body).code
         if (typeof code !== 'string' || !password || code.length !== password.length
-          || !timingSafeEqual(Buffer.from(code), Buffer.from(password))) return send(401, {})
-        password = undefined
+          || !timingSafeEqual(Buffer.from(code), Buffer.from(password))) return send(401, {demoCode})
+        if (!demoCode) password = undefined
         const token = randomBytes(32).toString('base64url')
         const expiresAt = now + lifespan
         sessions.set(token, expiresAt)
         res.setHeader('Set-Cookie', cookie + '=' + token + '; Path=/; HttpOnly; SameSite=Strict; Max-Age=3600')
-        return send(200, { local: true, expiresAt })
+        return send(200, { local: true, demoCode, expiresAt })
       } catch {
         return send(400, {})
       }
