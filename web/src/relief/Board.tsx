@@ -1,10 +1,11 @@
-import { ready, shared } from './shared'
+import { api, ready, shared } from './shared'
 import Suppliers from './Suppliers'
 import Inbox from './Inbox'
 import { useEffect, useState } from 'react'
 import { ArrowRight, Check, Pencil, PhoneIncoming, Play, RotateCcw, Trash2, TriangleAlert, X } from 'lucide-react'
 import { INCIDENTS, villageName, callsFor, cancelOffer, groupLabel, groupsFor, allIncidents, loadPlan, offersFor, resetDrill, RESOURCE_NAMES, savePlan, type Lang } from './data'
 import { planDistribution, validatePlan, type Allocation } from './engine'
+import { explain, holds, type Advice } from './advice'
 import { useOffers, timeAgo } from './useRelief'
 import './relief.css'
 
@@ -35,7 +36,7 @@ const copy = {
     groups: 'किसे क्या चाहिए',
     offers: 'योगदान', offersSum: (n: number) => `${n} सक्रिय वादे`, cancel: 'वादा रद्द करें', cancelled: 'रद्द', fromPublic: 'समुदाय का योगदान',
     plan: 'वितरण', run: 'वितरण चलाएँ', rerun: 'वितरण दोबारा चलाएँ',
-    notRun: 'अभी कोई योजना नहीं। वितरण चलाने पर वादे ज़रूरतों से मिलाए जाते हैं: सबसे ज़्यादा ठंड में फँसे लोग पहले, खाने से पहले गर्माहट, पास के सप्लायर पहले।',
+    notRun: 'इस घटना के वादे समूहों से मिलाएँ, सबसे ज़्यादा ठंड में फँसे लोग पहले। मंज़ूरी से पहले मात्रा जाँचें।',
     approve: 'योजना मंज़ूर करें', deliver: 'पहुँचा दिया', proposed: 'प्रस्तावित', approved: 'मंज़ूर', delivered: 'पहुँचाया',
     shortTitle: 'अब भी कमी', shortNone: 'इस योजना में सभी ज़रूरतें शामिल हैं।',
     stale: (n: number) => `${n} योजना-पंक्तियों का वादा रद्द हुआ। वितरण दोबारा चलाएँ।`,
@@ -61,6 +62,7 @@ export default function Board({ lang }: { lang: Lang }) {
   const plan = loadPlan(id)
   const [saving, setSaving] = useState(false)
   const [editing, setEditing] = useState('')
+  const [latest, setLatest] = useState<Advice | null>(null)
 
   useEffect(() => {
     setEditing('')
@@ -76,6 +78,8 @@ export default function Board({ lang }: { lang: Lang }) {
   const offerOf = (oid: string) => mine.find((o) => o.id === oid)
   const stale = (plan ?? []).filter((a) => a.status !== 'delivered' && offerOf(a.offerId)?.status === 'cancelled')
   const live = (plan ?? []).filter((a) => !stale.includes(a))
+  const advice = latest?.id === id && holds(latest, live) ? latest : null
+  const nameOf = (about: string) => offerOf(about)?.from ?? groupLabel(about, lang)
   // Delivery belongs to a recipient. A single pledge may supply several groups.
   const contributions = mine.map(offer => {
     const lines = live.filter(line => line.offerId === offer.id)
@@ -133,9 +137,22 @@ export default function Board({ lang }: { lang: Lang }) {
     }
   }
   const complete = live.length > 0 && !shortages.length && !problems.length && live.every(a => a.status === 'delivered')
-  const run = () => {
+  const run = async () => {
     setEditing('')
-    return save(planDistribution(groups, mine, plan ?? []).allocations)
+    if (!shared) return save(planDistribution(groups, mine, plan ?? []).allocations)
+    if (saving) return
+    setSaving(true)
+    try {
+      const next = await api('coordinator/suggest/' + id, {}) as Omit<Advice, 'id'>
+      await savePlan(id, next.lines, next.version)
+      setLatest({ ...next, id })
+      setFailed(false)
+    } catch {
+      setFailed(true)
+      window.dispatchEvent(new Event('relief-refresh'))
+    } finally {
+      setSaving(false)
+    }
   }
   const approveAll = () => {
     setEditing('')
@@ -288,6 +305,9 @@ export default function Board({ lang }: { lang: Lang }) {
           {!complete && <button type="button" className="rl-btn rl-btn--wide" disabled={saving} onClick={run}><Play size={20} aria-hidden="true" />{plan ? t.rerun : t.run}</button>}
           {!plan ? <p className="rl-note">{t.notRun}</p> : (
             <>
+              {advice?.celsius != null && <p className="rl-note">{hi ? 'अगले 12 घंटे में राहत केंद्र पर न्यूनतम तापमान' : 'Lowest forecast at the hub in the next 12 hours'}: {String(Math.round(advice.celsius)).replace('-', '−')} °C · <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a></p>}
+              {advice?.assumed.map(text => <p className="rl-note" key={text}>{explain(text, lang, nameOf)}</p>)}
+              {advice?.alerts.map(a => <p className="rl-alert" role="alert" key={a.about + a.text}><TriangleAlert size={20} aria-hidden="true" />{nameOf(a.about)}: {explain(a.text, lang)}</p>)}
               <ul className="rl-lines">
                 {live.map((a) => (
                   <li key={a.id} className={`is-${a.status}`}>
@@ -298,6 +318,7 @@ export default function Board({ lang }: { lang: Lang }) {
                       {a.status === 'approved' && <button type="button" className="rl-btn rl-btn--small rl-btn--quiet" disabled={saving || problems.length > 0} onClick={() => deliver(a.id)}><Check size={16} aria-hidden="true" />{t.deliver}</button>}
                       {a.status !== 'delivered' && <button type="button" className="rl-btn rl-btn--small rl-btn--quiet" aria-expanded={editing === a.id} onClick={() => setEditing(editing === a.id ? '' : a.id)}><Pencil size={16} aria-hidden="true" />{editing === a.id ? t.doneEdit : t.edit}</button>}
                     </span>
+                    {a.status !== 'delivered' && advice?.reasons[a.id] && <small className="rl-why">{[advice.reasons[a.id], ...(advice.notes[a.id] ?? [])].map(text => explain(text, lang)).join(' · ')}</small>}
                     {problems.length > 0 && <div className="rl-line-errors">
                       {issuesFor(a).map(message => <p className="rl-error" key={message}>{message}</p>)}
                     </div>}

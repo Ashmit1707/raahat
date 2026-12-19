@@ -14,6 +14,7 @@ const env = {
   AWS_LAMBDA_FUNCTION_NAME: '',
   RELIEF_SECRET: randomUUID(),
   RAAHAT_MODE: 'directory',
+  RAAHAT_FORECAST: process.env.RAAHAT_FORECAST ?? 'off', // set to 'on' to ask the weather service
 }
 process.env.RELIEF_SECRET = env.RELIEF_SECRET
 process.env.RAAHAT_LOCAL_AUTH = '1'
@@ -27,6 +28,14 @@ let browser, server, page, code
 let isolated = false
 const url = 'http://127.0.0.1:4191/'
 const btn = (p, name) => p.getByRole('button', { name, exact: true })
+const call = async (path, body, method = 'POST') => {
+  const r = await fetch('http://127.0.0.1:8767' + path, {
+    method: body ? method : 'GET', body: body && JSON.stringify(body),
+    headers: { 'Content-Type': 'application/json', 'x-relief': env.RELIEF_SECRET },
+  })
+  assert.ok(r.ok, path + ' ' + r.status)
+  return r.json()
+}
 const wait = async (p, text) => p.getByText(text).first().waitFor()
 async function open(route, width = 390) {
   const p = (page = await browser.newPage({ viewport: { width, height: 850 } }))
@@ -54,7 +63,7 @@ try {
   })
   logger.info = log
   browser = await chromium.launch({ channel: 'chrome', headless: true })
-  for (let i = 0; i < 30; i++) {
+  for (let i = 0; i < 100; i++) {
     if (
       await fetch('http://127.0.0.1:8767/incidents')
         .then((r) => r.ok)
@@ -146,6 +155,77 @@ try {
     '4 blankets',
   ])
   console.log(lines)
+
+  // Demo data: 15 hot meals for a group of 15 and a group of 30. Both get some.
+  for (const [people, caller] of [[15, '9000000011'], [30, '9000000012']])
+    await call('/reports', {
+      id: randomUUID(), receipt: randomUUID(), channel: 'sms', village: 'Kangan', kind: 'road', people, vulnerable: 0,
+      exposure: 'unheated', needs: { meals: people }, lang: 'en', at: '', caller,
+    })
+  let board = await call('/coordinator/board')
+  const iid = 'd-' + randomUUID()
+  await call('/coordinator/incidents', {
+    version: board.version, key: 'published',
+    value: { [iid]: { hubId: 'kangan-roof', draft: { id: iid, reports: board.reports.slice(-2) } } },
+  })
+  await call('/offers', {
+    id: randomUUID(), receipt: randomUUID(), incidentId: iid, resource: 'meals', qty: 15, place: 'Kangan', supplier: 'Demo kitchen',
+  })
+  page = c
+  const amounts = async () => (await c.locator('.rl-lines li strong').allInnerTexts()).sort()
+  await c.locator('.rl-tabs button').filter({ hasText: 'Road closure in Kangan' }).click()
+  await wait(c, 'Demo kitchen')
+  await btn(c, 'Run distribution').click()
+  await c.locator('.rl-why').nth(1).waitFor()
+  assert.deepEqual(await amounts(), ['10 hot meals', '5 hot meals'])
+  console.log('shared shortage', await c.locator('.rl-why').allInnerTexts())
+  await c.screenshot({ path: '.taste-skill/e2e/shortage-en.png', fullPage: true })
+  await c.locator('button[lang=hi]').click()
+  await c.locator('.rl-board[lang=hi] .rl-why').first().waitFor()
+  for (const text of await c.locator('.rl-why').allInnerTexts()) assert.doesNotMatch(text.replace('°C', ''), /[a-z]/i)
+  await c.screenshot({ path: '.taste-skill/e2e/shortage-hi.png', fullPage: true })
+  await c.setViewportSize({ width: 390, height: 850 })
+  await c.locator('.rl-panel--plan').screenshot({ path: '.taste-skill/e2e/shortage-hi-phone.png' })
+  await c.setViewportSize({ width: 1280, height: 850 })
+  await c.locator('button[lang=en]').click()
+
+  // A second coordinator approves while this one waits for a suggestion. The approval stays.
+  await c.route('**/api/coordinator/suggest/*', async (route) => {
+    const response = await route.fetch()
+    board = await call('/coordinator/board')
+    const approved = board.plans[iid].map((a) => ({ ...a, status: 'approved' }))
+    await call('/coordinator/plans/' + iid, { version: board.version, key: 'plans', value: approved }, 'PUT')
+    await route.fulfill({ response })
+  })
+  await btn(c, 'Re-run distribution').click()
+  await wait(c, 'Could not save changes')
+  await c.locator('.rl-lines li.is-approved').nth(1).waitFor()
+  await c.unroute('**/api/coordinator/suggest/*')
+  board = await call('/coordinator/board')
+  assert.deepEqual(board.plans[iid].map((a) => a.status), ['approved', 'approved'])
+  console.log('older suggestion refused, approval kept')
+
+  // README rehearsal: Shop-3 withdraws. 12 blankets short, then 6, then none.
+  const short = (text) => c.locator('.rl-short li strong').filter({ hasText: text }).waitFor()
+  c.on('dialog', (d) => d.accept())
+  await c.locator('.rl-tabs button').filter({ hasText: 'Sonamarg' }).first().click()
+  await btn(c, 'Run distribution').click()
+  await btn(c, 'Approve plan').click()
+  await btn(c, 'Mark delivered').first().waitFor()
+  await c.screenshot({ path: '.taste-skill/e2e/sonamarg.png', fullPage: true })
+  await c.locator('.rl-contribution').filter({ hasText: 'Shop-3' }).getByRole('button', { name: 'Cancel pledge' }).click()
+  await short(/^12 blankets$/)
+  await btn(c, 'Re-run distribution').click()
+  await short(/^6 blankets$/)
+  await call('/offers', {
+    id: randomUUID(), receipt: randomUUID(), incidentId: 'sonamarg-avalanche', resource: 'blankets', qty: 6, place: 'Sonamarg', supplier: 'Demo shop',
+  })
+  await wait(c, 'Demo shop')
+  await btn(c, 'Re-run distribution').click()
+  await btn(c, 'Approve plan').click()
+  await wait(c, 'This plan covers all reported needs.')
+  console.log('rehearsal 12, 6, 0')
+
   const h = await open('home')
   await wait(
     h.locator('.rl-incident').filter({ hasText: 'Verified Gund road closure' }),
