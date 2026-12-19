@@ -1,6 +1,7 @@
 import test, { beforeEach } from 'node:test'
 import assert from 'node:assert/strict'
 import { allIncidents, callsFor, groupsFor, groupLabel, inbox, moveReport, publish, submitReport, resetDrill, addOffer, offersFor, savePlan, loadPlan } from '../src/relief/data.ts'
+import { subjects } from '../src/relief/reports.ts'
 import { SEED_REPORTS } from '../src/relief/seedReports.ts'
 import { planDistribution, stillNeeded } from '../src/relief/engine.ts'
 
@@ -71,4 +72,18 @@ test('storage failure never reports a successful publication', () => {
   localStorage.setItem = () => { throw new Error('quota') }
   assert.throws(() => publish(inbox().drafts[0],hub), /quota/)
   assert.equal(allIncidents().length,3)
+})
+
+test('one number updates its own group, but can speak for several', () => {
+  const send = (id, caller, people, another) => submitReport({...SEED_REPORTS[3], id, subject:id, caller, people, kind:'other', at:new Date().toISOString()}, another)
+  const groups = () => inbox().drafts.filter(d => d.kind === 'other').flatMap(d => subjects(d.reports).map(g => g.people)).sort()
+  send('a','9000000001',20)
+  send('b','9000000001',12)
+  assert.deepEqual(groups(),[12])
+  send('c','9000000002',12)
+  assert.deepEqual(groups(),[12,12], 'two callers are not merged by guessing')
+  send('d','9000000001',30,true)
+  assert.deepEqual(groups(),[12,12,30])
+  send('e','9000000001',5)
+  assert.deepEqual(groups(),[12,12,30,5], 'unclear which group is meant, so it stays separate')
 })

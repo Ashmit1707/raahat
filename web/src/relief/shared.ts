@@ -106,7 +106,9 @@ export async function flush() {
   if (!shared || flushing) return
   flushing = true
   try {
-    for (const item of await queue()) {
+    // Oldest first: the newest report of a caller replaces their earlier figures.
+    const sentAt = (row:Entry) => String(row.body.at ?? '')
+    for (const item of (await queue()).sort((a,b) => sentAt(a).localeCompare(sentAt(b)))) {
       try {
         if (item.status === 'waiting') {
           await api(item.path,{...item.body,id:item.id,receipt:item.receipt})
@@ -119,7 +121,10 @@ export async function flush() {
           item.status = 'reviewed'
         } else continue
       } catch (e) {
-        if (!['Error: 422','Error: 404'].includes(String(e))) continue
+        if (!['Error: 422','Error: 404'].includes(String(e))) {
+          if (item.status === 'waiting') break
+          continue
+        }
         item.status = 'failed'
       }
       await queue(item)

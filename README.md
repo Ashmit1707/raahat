@@ -23,8 +23,8 @@ Only an authenticated coordinator pressing **Find suppliers** triggers a lookup 
 
 ### Rehearsal
 
-1. Choose **Report an incident by call or SMS**. Simulate a call and an SMS for two distinct groups in the same village with the same incident type. This browser simulation needs no phone number. The request stays in IndexedDB until the service acknowledges it. Reopen the app to resume retries.
-2. Open **Calls & SMS** on the coordinator board. Check the grouped reports, choose the hub and publish. Refreshes run every five seconds when the page is visible.
+1. Choose **Report an incident by call or SMS**. Simulate a call and an SMS for two distinct groups in the same village with the same incident type. Give each group its own pretend number: a second report from the same number and village updates the first, unless you choose **Report for another group**. No phone number is connected. The request stays in IndexedDB until the service acknowledges it. Reopen the app to resume retries.
+2. Open **Review calls and SMS** on the coordinator board. Check the grouped reports, choose the hub and publish. Refreshes run every five seconds when the page is visible.
 3. Choose **Offer help** on the published incident. Pledge blankets, meals or beds. On the board select that incident and choose **Go to distribution** to run the plan, review allocations and approve.
 4. Select Sonamarg, run and approve distribution, then cancel Shop-3. The shortage is 12 blankets. Re-run to bring it to six.
 5. Find suppliers. Listings use area centres and provide no evidence of available stock. Use a separate reference for a confirmed contribution. Add six blankets, re-run, approve and mark delivered.

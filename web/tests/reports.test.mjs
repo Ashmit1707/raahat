@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { groupReports, subjects } from '../src/relief/reports.ts'
 import { SEED_REPORTS } from '../src/relief/seedReports.ts'
 
@@ -38,4 +39,46 @@ test('a coordinator can split a report out and merge it back by pinning', () => 
   const merged = groupReports(SEED_REPORTS, { r4: 'd-r1' }).drafts
   assert.equal(merged.length, 1)
   assert.equal(merged[0].reports.length, 4)
+})
+
+const said = (id, minutes, extra = {}) => ({ ...SEED_REPORTS[3], id, subject: 'x:Gund', caller: 'x', people: 20, exposure: 'heated',
+  needs: { blankets: 20 }, at: new Date(Date.UTC(2026, 11, 19, 6, minutes)).toISOString(), ...extra })
+
+test('thirty calls from one caller count the same as one', () => {
+  const [one] = groupReports([said('a0', 0)]).drafts
+  const { drafts } = groupReports(Array.from({ length: 30 }, (_, i) => said('a' + i, i)))
+  assert.equal(drafts.length, 1)
+  assert.equal(drafts[0].reports.length, 30)
+  assert.deepEqual([drafts[0].people, drafts[0].needs], [one.people, one.needs])
+})
+
+test('the newest word of a caller counts, whatever order reports are listed in', () => {
+  const [group] = subjects([said('b', 10, { people: 12, needs: { blankets: 12 }, exposure: 'outdoors' }), said('a', 0, { needs: { blankets: 20, meals: 5 } })])
+  assert.equal(group.people, 12)
+  assert.equal(group.exposure, 'outdoors')
+  assert.deepEqual(group.needs, { blankets: 12, meals: 5 }, 'a need not mentioned again is kept')
+})
+
+test('between two callers the larger figure and the colder place count', () => {
+  const [group] = subjects([said('a', 0), said('b', 5, { caller: 'y', people: 15, exposure: 'unheated', needs: { blankets: 15 } })])
+  assert.deepEqual([group.people, group.exposure, group.needs], [20, 'unheated', { blankets: 20 }])
+})
+
+test('one group stays in one incident when it changes the cause or calls much later', () => {
+  const other = { subject: 'y:Gund', caller: 'y', kind: 'power' }
+  const { drafts } = groupReports([said('a', 0), said('b', 5, { kind: 'power' }), said('c', 10, other), said('d', 600)])
+  assert.deepEqual(drafts.map((d) => d.reports.map((r) => r.id)), [['a', 'b', 'd'], ['c']], 'and does not pull in others of the new kind')
+})
+
+test('pins win over the subject, and life threats stay apart', () => {
+  const { drafts, urgent } = groupReports([said('a', 0), said('b', 5), said('c', 6, { lifeThreat: true })], { b: 'd-b' })
+  assert.deepEqual(drafts.map((d) => d.reports.map((r) => r.id)), [['a'], ['b']])
+  assert.deepEqual(urgent.map((r) => r.id), ['c'])
+})
+
+test('groups match the API on the shared example', () => {
+  const { reports, needs } = JSON.parse(readFileSync(new URL('./groups.json', import.meta.url), 'utf8'))
+  const full = reports.map((r) => ({ ...SEED_REPORTS[0], caller: undefined, ...r }))
+  assert.deepEqual(subjects(full).map((g) => g.needs), needs)
+  assert.deepEqual(subjects([...full].reverse()).map((g) => g.needs), needs)
 })

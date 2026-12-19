@@ -1,0 +1,12 @@
+{
+  "note": "Read by reports.test.mjs and test_service.py, so the app and the API keep the same groups in the same order.",
+  "reports": [
+    { "id": "e", "at": "2026-12-19T09:00:00.000Z", "subject": "two", "needs": { "meals": 4, "blankets": 9 } },
+    { "id": "a", "at": "2026-12-19T06:00:00.000Z", "subject": "one", "caller": "x", "needs": { "blankets": 20, "meals": 5 } },
+    { "id": "c", "at": "2026-12-19T06:30:00.000001+00:00", "subject": "one", "caller": "y", "needs": { "blankets": 14 } },
+    { "id": "d", "at": "2026-12-19T07:00:00.000Z", "subject": "two", "needs": { "meals": 6 } },
+    { "id": "b", "at": "2026-12-19T06:10:00.000Z", "subject": "one", "caller": "x", "needs": { "blankets": 12 } },
+    { "id": "f", "at": "2026-12-19T07:00:00.000Z", "subject": "three", "caller": "x", "needs": { "shelter": 3 } }
+  ],
+  "needs": [{ "blankets": 14, "meals": 5 }, { "meals": 6, "blankets": 9 }, { "shelter": 3 }]
+}

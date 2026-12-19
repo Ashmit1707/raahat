@@ -1,6 +1,8 @@
 """Shared relief API. Conditional writes keep the small session consistent."""
 import hashlib
+import hmac
 import json
+import logging
 import os
 import secrets
 from pathlib import Path
@@ -82,11 +84,17 @@ def seed():
 def groups(state, iid):
     if iid not in state["published"]:
         return [g for g in seed()["groups"] if g["incidentId"] == iid]
+    # Same rules and order as subjects() in web/src/relief/reports.ts; web/tests/groups.json checks both.
+    callers = {}
+    for report in sorted(state["published"][iid]["draft"]["reports"], key=lambda r: (r["at"],r["id"])):
+        group = callers.setdefault(report["subject"], {})
+        group.setdefault(report.get("caller") or report["id"], {}).update(report["needs"])
     needs = {}
-    for report in state["published"][iid]["draft"]["reports"]:
-        group = needs.setdefault(report["subject"], {})
-        for resource, qty in report["needs"].items():
-            group[resource] = max(group.get(resource,0),qty)
+    for subject, group in callers.items():
+        needs[subject] = {}
+        for said in group.values():
+            for resource, qty in said.items():
+                needs[subject][resource] = max(needs[subject].get(resource,0),qty)
     confirmed = state["published"][iid].get("details", {}).get("groupNeeds")
     return [dict(id=f"{iid}:{i+1}", needs=confirmed[i] if confirmed is not None else n)
             for i,n in enumerate(needs.values())]
@@ -157,10 +165,34 @@ class Report(Submission):
     needs: dict[items,int] = Field(min_length=1)
     lang: Literal["en","hi"]
     at: str
+    caller: str | None = Field(default=None,max_length=60)  # phone number or device ID, stored only as a keyed hash
+    another: bool = False  # this caller is now reporting a different group
 
 
 def digest(token):
     return hashlib.sha256(token.encode()).hexdigest()
+
+
+def caller_key(value):
+    """Who sent it, as a keyed hash. A plain hash of a phone number can be reversed by trying them all."""
+    value = "".join(str(int(c)) if c.isdecimal() else c.lower() for c in value or "" if c.isalnum())
+    if value.isdigit():
+        value = value[-10:]
+    if not value:
+        return None
+    key = os.getenv("RELIEF_SECRET")
+    if not key:
+        logging.warning("RELIEF_SECRET is not set: repeat callers cannot be recognised")
+        return None
+    return hmac.new(key.encode(),("caller:"+value).encode(),hashlib.sha256).hexdigest()[:32]
+
+
+def subject(s, data, who):
+    """The people a report is about. When one caller speaks for several groups in a village, we cannot tell
+    which one a later report means, so it stays separate for the coordinator."""
+    if not who or data.another or any(r.get("caller")==who and r["village"]==data.village and r["subject"]==r["id"] for r in s["reports"]):
+        return str(data.id)
+    return who+":"+data.village
 
 
 def register(s, data):
@@ -176,7 +208,7 @@ def register(s, data):
 
 @app.post("/reports")
 def report(data: Report):
-    from datetime import datetime, timezone
+    from datetime import datetime, timedelta, timezone
     if data.vulnerable > data.people or any(not 1 <= v <= 999 for v in data.needs.values()):
         raise HTTPException(422)
     s = load()
@@ -185,10 +217,16 @@ def report(data: Report):
             "Kangan":("कंगन",34.26,74.91)}[data.village]
         lang = dict(en="English",hi="अंग्रेज़ी") if data.lang=="en" else dict(en="Hindi",hi="हिंदी")
         exposure = {"unheated":"बिना हीटिंग","heated":"हीटिंग के साथ","outdoors":"खुले में"}[data.exposure]
-        row = data.model_dump(mode="json",exclude={"receipt","lang"})
+        row = data.model_dump(mode="json",exclude={"receipt","lang","caller","another"})
+        who = caller_key(data.caller)
+        if who:
+            row["caller"] = who
         en, hi = {"call":("Call","कॉल"),"sms":("SMS","एसएमएस"),"app":("App","ऐप")}[data.channel]
         location = {"unheated":"Indoors without heating","heated":"Indoors with heating","outdoors":"Outdoors"}[data.exposure]
-        row.update(at=datetime.now(timezone.utc).isoformat(),subject=str(data.id),lat=lat,lon=lon,language=lang,
+        at = datetime.now(timezone.utc)
+        if s["reports"]:  # always after the last one, so a quick correction never ties with what it corrects
+            at = max(at, datetime.fromisoformat(s["reports"][-1]["at"]) + timedelta(microseconds=1))
+        row.update(at=at.isoformat(timespec="microseconds"),subject=subject(s,data,who),lat=lat,lon=lon,language=lang,
                    summary=dict(en=f"{en} · {data.village} · {data.people} people · {location}",hi=f"{hi} · {village} · {data.people} लोग · {exposure}"))
         s["reports"].append(row)
         save(s)
