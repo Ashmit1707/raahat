@@ -1,10 +1,24 @@
 # Raahat recording guide · 2 min 45 s
 
-**Opening caption** — Kashmir winter relief simulation · Fictional reports, pledges and deliveries
+**Team handoff.** Pick a recorder and one person to submit. The recorder delivers the final video and a tested YouTube link. The submitter checks the public repository and [writeup](SUBMISSION.md), then completes the form once for the team.
+
+**Story to capture** — A shop withdraws a pledge. The coordinator cuts the blanket shortage from **12 → 6 → 0** and records a delivery. Keep the AWS search and its source labels in the cut.
+
+[Before pressing record](#before-pressing-record) · [Timed script](#shots-and-narration) · [Troubleshooting](#troubleshooting) · [Final handoff](#before-submitting)
 
 ## Prepare before recording
 
-Follow the [Windows setup](RUNBOOK.md). Stop any previous preview. In a fresh PowerShell window use a new local table for each take so other sessions stay intact.
+On a new Windows laptop, install Git, Node.js 24+, Python 3.12, uv and Chrome. Use a trusted network with the firewall on. Keep the demo ports private. For a fresh checkout, open PowerShell and run
+
+```powershell
+git clone --branch doc-and-demo https://github.com/ShashGreninja/raahat.git
+cd raahat
+python setup.py
+```
+
+Already have the project? Use the [Windows runbook](RUNBOOK.md) from the repository root. The live clip needs AWS CLI v2 with login support and your own authorized `raahat` profile with `geo-places:SearchNearby` and `geo-routes:CalculateRouteMatrix` in Mumbai. Never share credentials or a login session. If only one teammate has access, have them record the AWS clip.
+
+Stop any previous preview with Ctrl+C. Run this block from the repository root for each fresh take. The new table keeps prior sessions intact.
 
 ```powershell
 $env:RELIEF_TABLE = 'take-' + [guid]::NewGuid().ToString()
@@ -14,7 +28,16 @@ aws login --profile raahat
 node start.mjs --live
 ```
 
-Sign in off camera at [the board](http://127.0.0.1:4188/#coordinator) with the one-time terminal code. Open [the welcome page](http://127.0.0.1:4188/#welcome) in separate clean profiles for each reporter and contributor. Keep English narration throughout. Capture the app window only. Hide phone fields, credentials, contacts and notifications. Keep map and photo credits visible.
+For a practice run without AWS, run the three environment settings above, skip AWS login and use `node start.mjs`. The coordinator code is `123` in that mode. Live mode uses a one-time terminal code. Keep the terminal running off camera.
+
+## Before pressing record
+
+- [ ] Start a fresh take. Sign in off camera in a dedicated [coordinator profile](http://127.0.0.1:4188/#coordinator). Check that Sonamarg has no plan yet.
+- [ ] Open [Raahat](http://127.0.0.1:4188/#welcome) in separate clean browser profiles for the two reporters and three contributors. Use fresh profiles for retakes because browser drafts can outlive a server session.
+- [ ] Pre-fill both reports from the table below. Stop before submitting. Keep the welcome page open in a contributor window for the opening shot.
+- [ ] Enable Do Not Disturb. Hide bookmarks, personal tabs, profile names and autofill. Capture only the app window. Keep credentials, phone fields and supplier contacts out of frame. Leave map and photo credits visible.
+- [ ] Record **10 seconds** of English narration while switching windows. Play it back with headphones. Check the microphone, cursor, cropped edges and readable Hindi text. Try 1080p at 30 fps. If capture stays on the first window, record each role separately.
+- [ ] Read the quoted lines once with a stopwatch. Aim for **2:45** including pauses. Cut typing and polling delays. Leave time to read each shortage count.
 
 Pre-fill these fictional reports via **Continue to Raahat → Report by call or SMS**. Use two different pretend numbers. Choose Gund, road closure and outdoors for both.
 
@@ -23,13 +46,11 @@ Pre-fill these fictional reports via **Continue to Raahat → Report by call or 
 | Call | 3 | 1 | 3 | 3 | 0 |
 | SMS | 2 | 0 | 2 | 2 | 2 |
 
-Record in clips. Cut typing and polling delays. Allow a beat for each number to register.
-
 ## Shots and narration
 
 ### 0:00–0:15 · The problem
 
-Show the welcome page, then the incident map. Capture the map before publishing Gund so incidents in the same town don't overlap. Keep the simulation caption on screen.
+Show the welcome page, then the incident map. Capture the map before publishing Gund so incidents in the same town don't overlap. Add the caption **Kashmir winter relief simulation · Fictional reports, pledges and deliveries**.
 
 > Snow has blocked the road above Sonamarg. Families need warmth tonight. A shop that promised blankets has just cancelled. How many replacements should volunteers find? Raahat helps a local coordinator answer that question.
 
@@ -69,9 +90,16 @@ Caption **Simulated confirmation**. Open **Record confirmed supply**. Enter Demo
 
 > In this simulation, Demo shop confirms six blankets. We record the pledge and rerun the plan. Every need is covered. When the blankets arrive, we mark that handoff delivered. The next volunteer can see what’s still on the way.
 
+## Troubleshooting
+
+- **One group instead of two.** Check that each reporter used a distinct fictional ten-digit number and the same village and incident type. A repeated number can update an earlier report. Allow five seconds for the visible board to refresh.
+- **Wrong starting quantities.** Restart with a new table and clean profiles. Avoid **Reset demo data** on a shared session because it affects everyone.
+- **Only “Check supplier directory” appears.** The app is in directory mode. Record the live clip separately using the live startup block above. Capture the seeded Sonamarg cancellation first to recreate the six-blanket gap.
+- **AWS unavailable.** Show the warning if present and the dated [December 20 rehearsal results](../evidence/README.md). Say “Here’s our earlier Amazon Location test near Sonamarg. Today the board is using saved listings.” Keep the historical label visible. Continue with **Record confirmed supply**. Never describe a directory entry as a live result.
+
 ## Before submitting
 
-- If live search fails, show the warning and a clearly dated [earlier AWS check](../evidence/README.md). Say “Here’s our earlier Amazon Location test near Sonamarg. Today the board is using saved listings.” Never describe a directory entry as a live result.
-- Stop the app with Ctrl+C. Check the final cut stays **under three minutes** including credits. Watch it once at phone size and confirm AWS usage and all three shortage counts are legible.
-- Upload to YouTube as public or unlisted. Test the video and final public repository links signed out. Include the [writeup](SUBMISSION.md), replacing its relative links with public URLs when pasting. Confirm student verification for each teammate.
-- Submit once per team before midnight IST ending December 20, 2026. See the [Winter Hacks brief](https://www.wemakedevs.org/aws/winter) and [rules](https://www.wemakedevs.org/aws/winter/rules).
+- [ ] **Recorder** — Stop the app with Ctrl+C. Check the final cut stays **under three minutes** including credits. Watch it at phone size and confirm AWS usage and all three shortage counts are legible.
+- [ ] **Recorder** — Upload to YouTube as public or unlisted. Test playback signed out and send the link and final video to the submitter.
+- [ ] **Submitter** — Check the public repository signed out. Make sure the link opens the [documented build](https://github.com/ShashGreninja/raahat/tree/doc-and-demo) if the docs haven't reached the default branch. Paste the [writeup](SUBMISSION.md) with public URLs in place of relative links. Confirm student verification for each teammate.
+- [ ] **Submitter** — Submit once per team before midnight IST ending December 20, 2026. Save the confirmation for the team. See the [Winter Hacks brief](https://www.wemakedevs.org/aws/winter) and [rules](https://www.wemakedevs.org/aws/winter/rules).
