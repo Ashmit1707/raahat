@@ -1,6 +1,6 @@
 # Raahat | राहत
 
-**Community winter relief for the Kangan–Sonamarg corridor in Kashmir.**
+**Community winter relief (pilot : NH1, Kashmir)**
 
 **[Open the live Raahat demo](https://3-6-47-62.sslip.io/)** · [Coordinator sign-in](https://3-6-47-62.sslip.io/#coordinator)
 
