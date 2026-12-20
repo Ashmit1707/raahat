@@ -1,62 +1,43 @@
-# Raahat | राहत
+<h1 align="center">Raahat · राहत</h1>
 
-**[Watch the 2:55 demo](https://youtu.be/pn2wM4U1dU8)** · **[Try Raahat](https://3-6-47-62.sslip.io/)** · [Coordinator sign-in](https://3-6-47-62.sslip.io/#coordinator) · [Verification results](evidence/README.md)
+<p align="center">
+  <strong>Winter relief along NH1 in Kashmir</strong><br>
+  When a shop cancels a pledge, which families are still waiting?<br>
+  Raahat helps coordinators find spare supplies, revise the plan and track each delivery.
+</p>
 
-**In a simulated winter relief drill in Sonamarg, Kashmir, Raahat cut a 12-blanket shortage in half before anyone donated another blanket.**
+<p align="center">
+  <strong><a href="https://youtu.be/pn2wM4U1dU8">Watch the 2:55 demo</a></strong> &nbsp;·&nbsp;
+  <strong><a href="https://3-6-47-62.sslip.io/">Open Raahat</a></strong> &nbsp;·&nbsp;
+  <a href="#try-it-as-a-judge">Judge sign-in</a> &nbsp;·&nbsp;
+  <a href="#deployed-aws-architecture">AWS architecture</a> &nbsp;·&nbsp;
+  <a href="#run-locally-on-windows">Run locally</a>
+</p>
 
-When a shop withdrew its pledge, Raahat found six spare blankets in existing pledges. The coordinator reviewed the revised plan, and a new pledge of six covered the remaining gap. The board tracks deliveries separately so volunteers can see who is still waiting.
+<p align="center">
+  <a href="#deployed-aws-architecture"><img alt="AWS Mumbai region" src="https://img.shields.io/badge/AWS-ap--south--1-ED962F"></a>
+  <img alt="Installable progressive web app" src="https://img.shields.io/badge/PWA-installable-17636B">
+  <img alt="English and Hindi" src="https://img.shields.io/badge/languages-English%20%2B%20Hindi-42648E">
+  <a href="evidence/README.md"><img alt="122 tests passed in the recorded local run" src="https://img.shields.io/badge/local%20tests-122%20passed-23845B"></a>
+</p>
 
-![Raahat: winter relief, coordinated](docs/images/raahat-title.png)
+> Built for [AWS Winter Hacks](https://www.wemakedevs.org/aws/winter). The shared demo uses fictional incidents and simulated calls and texts. Use fictional details only. **Call 112** opens your phone dialler for real emergencies. Raahat does not dispatch responders.
 
-Raahat helps residents report winter relief needs, donors pledge supplies and local coordinators track deliveries along NH1 in Kashmir. The app supports English and Hindi. Its planner explains how group size, urgency and cold exposure affect each allocation while respecting confirmed needs and existing commitments.
+## How six new blankets closed a gap of twelve
 
-## Simulation and test results
+In the Sonamarg drill, volunteers had a plan for all 18 blankets. Then one shop withdrew its pledge of 12. Before asking donors for more, the coordinator ran the planner again.
 
-| Check | Recorded result |
-| --- | --- |
-| Sonamarg · Blanket shortage | **12 → 6 → 0** after redistribution and a replacement pledge |
-| New supply needed | **6 blankets**, 50% of the original gap |
-| Kangan · Proportional allocation | Two equally exposed groups of 15 and 30 people received allocations of 5 and 10 meals |
-| Concurrent updates | A stale write returned HTTP 409 and preserved the newer approval |
-| Gund · Delivery records | All five simulated deliveries remained on the board after a reload |
-| Automated tests | **122 passed** (38 web, 84 Python) |
+| Blankets still needed | What changed |
+| ---: | --- |
+| **12** | The cancellation left 12 blankets in the approved plan without a supplier. |
+| **6** | Raahat found six spare blankets in existing pledges and proposed where to send them. |
+| **0** | A second shop confirmed six blankets. The coordinator reviewed and approved the revised plan. |
 
-These results come from [local tests and fictional drills](evidence/README.md) on 20 December 2026. The shared demo changes as people use it.
+**The coordinator needed half as many new blankets as the original gap suggested.** The board keeps each handoff open until someone records delivery.
 
-[Product walkthrough](docs/WALKTHROUGH.md) · [AWS architecture](#deployed-aws-architecture) · [Setup and testing](docs/SETUP_AND_TESTING.md)
-
-## Screenshots
-
-| Welcome, with Call 112 first | The distribution plan in Hindi |
-| :---: | :---: |
-| <img src="docs/images/welcome-phone.jpg" alt="Raahat welcome screen on a phone, with Call 112 and Continue to Raahat" width="300"> | <img src="docs/images/hindi-plan-phone.png" alt="Raahat distribution plan in Hindi on a phone" width="300"> |
-
-**Reports and AI summary.** Three reports in Kashmiri, Hindi and Urdu are grouped into one draft incident, with a summary for the coordinator to check against the calls.
-
-![Draft incident for a power outage in Kullan, with a summary and three reports in different languages](docs/images/reports-summary.jpg)
-
-**Coordinator board.** The map, pledges against need and the proposed distribution, with the reason for each line.
-
-<img src="docs/images/board-plan.jpg" alt="Coordinator board with incident map, pledges against need and the approved distribution plan" width="640">
-
-All screenshots show the fictional relief drill.
-
-## Try it as a judge
-
-1. Open the [coordinator sign-in](https://3-6-47-62.sslip.io/#coordinator) and choose **Sign in securely**.
-2. Sign in with:
-
-| | |
-| --- | --- |
-| Username | `coordinator1` |
-| Password | `Winter#12345` |
-
-> [!WARNING]
-> These credentials are for hackathon judging and testing only. They may be changed or discontinued at any time. The board is shared, so please use fictional details only.
+[Follow the Sonamarg walkthrough](docs/WALKTHROUGH.md) · [See the recorded results](evidence/README.md)
 
 ## Using Raahat
-
-**Immediate danger** — **Call 112** opens the phone dialler. Raahat does not dispatch responders. For the simulation, choose **Continue to Raahat** and use fictional details only. The hosted board is shared.
 
 | Role | Where to start | What happens next |
 | --- | --- | --- |
@@ -66,11 +47,60 @@ All screenshots show the fictional relief drill.
 
 Residents and donors can use the public pages without an account. The hosted coordinator board requires an assigned Amazon Cognito account.
 
-### How scarce supplies are divided
+## Try it as a judge
 
-The [Python planner](planner/README.md) accounts for group size, exposure, urgency and supplies already assigned. It preserves existing approved and delivered lines from valid offers and caps allocations at confirmed need. The board shows the reasons and temperature assumption for review.
+Open the [public demo](https://3-6-47-62.sslip.io/) and choose **Continue to Raahat** to explore the resident and donor views. For the coordinator view, open [coordinator sign-in](https://3-6-47-62.sslip.io/#coordinator) and choose **Sign in securely**.
 
-In the Kangan test, two equally exposed groups of 15 and 30 people request one meal each. With 15 meals available, they receive **5 and 10**. A coordinator approves the proposal. A version check rejects a stale plan if someone else has updated the board.
+<details>
+<summary><strong>Show shared coordinator demo credentials</strong></summary>
+
+| Field | Demo account |
+| --- | --- |
+| Username | `coordinator1` |
+| Password | `Winter#12345` |
+
+> [!WARNING]
+> These credentials are for hackathon judging and testing only. They may be changed or discontinued at any time. The board is shared, so please use fictional details only.
+
+</details>
+
+The shared board changes as people use it. To reproduce the cancellation from a clean starting point, [run the browser drill locally](docs/SETUP_AND_TESTING.md#repeat-the-browser-drill).
+
+## How the planner handles scarce supplies
+
+The [Python planner](planner/README.md) weighs group size, cold exposure, urgency and supplies already assigned. It preserves approved and delivered allocations from valid offers and caps each group's share at its confirmed need. Coordinators can review the reasoning and temperature assumption before approving a plan.
+
+**Kangan drill.** Two equally exposed groups of 15 and 30 people need one meal per person. A kitchen offers 15 meals. The planner proposes **5 for the first group and 10 for the second**, covering one third of each group's need.
+
+## Simulation and test results
+
+[Local verification on 20 December 2026](evidence/README.md) included an isolated Chrome drill with DynamoDB Local.
+
+| Check | Recorded result |
+| --- | --- |
+| Automated tests | **122 passed** across 38 web tests and 84 Python tests |
+| Sonamarg · Cancellation | Blanket shortage fell from **12 → 6 → 0** |
+| Kangan · Concurrent edits | A stale update returned HTTP 409 and left the newer approval intact |
+| Gund · Delivery records | All five simulated deliveries remained on the board after a reload |
+
+## Screenshots
+
+| Welcome, with Call 112 first | The distribution plan in Hindi |
+| :---: | :---: |
+| <img src="docs/images/welcome-phone.jpg" alt="Raahat welcome screen on a phone, with Call 112 and Continue to Raahat" width="300"> | <img src="docs/images/hindi-plan-phone.png" alt="Raahat distribution plan in Hindi on a phone" width="300"> |
+
+<details>
+<summary><strong>See the multilingual reports and coordinator board</strong></summary>
+
+**Reports and AI summary.** Three reports in Kashmiri, Hindi and Urdu are grouped into one draft incident, with a summary for the coordinator to check against the calls.
+
+![Draft incident for a power outage in Kullan, with a summary and three reports in different languages](docs/images/reports-summary.jpg)
+
+**Coordinator board.** The map, pledges against need and the proposed distribution, with the reason for each line.
+
+<img src="docs/images/board-plan.jpg" alt="Coordinator board with incident map, pledges against need and the approved distribution plan" width="640">
+
+</details>
 
 ## Deployed AWS architecture
 
@@ -120,6 +150,8 @@ The distribution engine draws on these references, among others:
 - Sphere Association, [*The Sphere Handbook*](https://globalprotectioncluster.org/sites/default/files/2022-11/sphere-handbook-2018-en.pdf), 4th ed., 2018. Aid in proportion to need, keeping families together and a minimum of one blanket per person.
 - Holguín-Veras, Pérez, Jaller, Van Wassenhove and Aros-Vera (2013), [On the appropriate objective function for post-disaster humanitarian logistics models](https://doi.org/10.1016/j.jom.2013.06.002), *Journal of Operations Management* 31(5). Deprivation cost: urgency grows with waiting time.
 - Gutjahr and Fischer (2018), [Equity and deprivation costs in humanitarian logistics](https://doi.org/10.1016/j.ejor.2018.03.019), *European Journal of Operational Research* 270(1). Why scarce supplies are shared rather than optimised for the total alone.
+
+### Photography, data and software
 
 - Background adapted by cropping and fading [Sonamarg, winter edition](https://commons.wikimedia.org/w/index.php?curid=182486659) by Humaira Ali. The adaptation retains [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). See [other photo credits and licences](web/public/photos/credits.json).
 - Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Weather by [Open-Meteo](https://open-meteo.com/en/terms).
