@@ -1,6 +1,8 @@
 # Raahat web demo
 
-Raahat is a bilingual winter relief PWA. Its Sonamarg drill uses fictional data. Requests and offers can be saved on the device, and the control-room plan and handover are scripted demonstrations.
+Raahat is a bilingual winter relief PWA. In the [hosted drill](https://3-6-47-62.sslip.io/), residents submit simulated reports and donors pledge supplies. The [coordinator board](https://3-6-47-62.sslip.io/#coordinator) uses Cognito sign-in. Coordinators review the Python planner’s recommendations, approve allocations, and record deliveries. Shared updates persist in DynamoDB. Use fictional details only.
+
+For the complete local stack, follow the [Windows runbook](../docs/RUNBOOK.md#local-setup-on-windows). The standalone Vite commands below run the frontend with browser storage and a local planner by default. They do not start the API or DynamoDB Local.
 
 ## Run locally
 

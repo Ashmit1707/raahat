@@ -1,5 +1,21 @@
 # Raahat verification record
 
+## 20 December 2026 · Hosted demo
+
+At 08:47 UTC (14:17 IST), read-only requests to the [public site](https://3-6-47-62.sslip.io/) and its [incident feed](https://3-6-47-62.sslip.io/api/incidents) both returned HTTP 200 over HTTPS. The site identified Caddy as its server. The JSON response included an API Gateway request ID.
+
+| Public check | Observed result |
+| --- | --- |
+| [Web manifest](https://3-6-47-62.sslip.io/manifest.webmanifest) | Raahat: winter relief, starting at `/#welcome` |
+| Incident feed | Sonamarg avalanche, Gund power outage and Kangan roof collapse |
+| Deployed web assets | Included the emergency dialler choice, simulated reporting, pledging, coordinator sign-in and Amazon Location search labels |
+
+These checks establish public availability at the time of the test. They did not sign in, submit data, run a supplier search or inspect private AWS resources. The public feed shows unmet quantities and cannot establish whether the coordinator has approved a plan or confirmed deliveries. Check the board before recording.
+
+## 20 December 2026 · Local checks after merging the deployment changes
+
+On `doc-and-demo` with [main revision f89e3ed](https://github.com/ShashGreninja/raahat/commit/f89e3ed2c6ba2da671cf452aa00299b9ad628594), the shared production build passed with 46 precache entries. All 38 web tests and 84 Python tests passed, with three Python warnings. The isolated Chrome drill verified five delivered allocations after reload, rejection of a stale update, and the Sonamarg shortage changing from 12 to 6 to 0. This run used in-memory DynamoDB Local and no paid model or supplier requests.
+
 ## 20 December 2026 · Submission rehearsal
 
 Tested application revision [ca1255a](https://github.com/ShashGreninja/raahat/commit/ca1255a) on Windows with Node 24.16.0, Python 3.12.5, Chrome and an isolated in-memory DynamoDB Local instance. The [runbook](../docs/RUNBOOK.md) gives the setup and test commands.
@@ -47,8 +63,8 @@ The [timestamped results](location-20261218T152512Z.json) preserve request param
 
 Earlier browser rehearsal on two independent Chrome profiles used DynamoDB Local. An offline request survived reload, synced after reconnecting, and was published by a coordinator. A pledge cancellation, redistribution and confirmed replacement reduced the blanket shortage from 12 to 6 to 0. This was an exercise with synthetic quantities. It used the local directory. The live AWS checks above were separate.
 
-No physical phone test, hosted deployment, supplier outreach or real delivery was performed.
+The December 18 checks did not cover a physical phone, a hosted deployment, supplier outreach or a real delivery.
 
 ### Coordinator integration follow-up
 
-The shared production build passed with 50 precached assets. All 27 web tests and [12 API tests](coordinator-api-tests.txt) passed. The new in-process test uses stubbed Location responses to check coordinator access, source labels, unconfirmed status, the ten-destination limit and the directory fallback. No additional paid queries were made. A live browser-to-AWS run remains unverified.
+The shared production build passed with 50 precached assets. All 27 web tests and [12 API tests](coordinator-api-tests.txt) passed. The in-process test used stubbed Location responses to check coordinator access, source labels, unconfirmed status, the ten-destination limit and the directory fallback. No additional paid queries were made in this follow-up. The December 20 rehearsal above covers the later live search.

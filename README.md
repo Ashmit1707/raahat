@@ -2,6 +2,10 @@
 
 **Community winter relief for the Kangan–Sonamarg corridor in Kashmir.**
 
+**[Open the live Raahat demo](https://3-6-47-62.sslip.io/)** · [Coordinator sign-in](https://3-6-47-62.sslip.io/#coordinator)
+
+The hosted drill uses shared data. Explore the public pages without an account and use only fictional details. Coordinators need an assigned Amazon Cognito account. The local demo code works only on a local preview.
+
 A shop promised blankets for people stranded by snow. Now it can't deliver. Which groups still need help, and how many blankets should the coordinator ask for?
 
 Raahat brings reports, pledges and deliveries into one English and Hindi web app. In our Sonamarg simulation, a withdrawal leaves **12 blankets uncovered**. Redistributing existing offers cuts the gap to **6**. One more confirmed pledge covers the rest. The coordinator still has to verify each delivery.

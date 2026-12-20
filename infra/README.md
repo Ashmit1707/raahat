@@ -48,4 +48,6 @@ Coordinator summaries try Amazon Bedrock (`zai.glm-4.7-flash`) first. If Bedrock
 
 The deploy creates the secret named in the `OpenRouterKeySecret` output with the value `not-set`. In the Secrets Manager console, choose **Retrieve secret value → Edit → Plaintext** and replace it with your OpenRouter key. No redeploy is needed, and later deploys keep the stored key. Set a credit limit on the key. The facts sent contain no callers, numbers or IDs.
 
-The browser gate controls access to the fictional simulation interface. For a future real data API, verify the Cognito access token signature, issuer, client ID, expiration, token use, and coordinator group on the server for each protected request. The pool is retained on stack removal.
+## Access to the hosted API
+
+The [API Gateway JWT authorizer](relief.ts) checks Cognito tokens against the pool issuer and app client ID for `/api/coordinator/{proxy+}` and `/api/providers/discover`. The [Lambda service](../discovery/service.py) also requires an access token and membership in the `coordinators` group. Public routes allow incident browsing, report submission, report status checks and pledges without coordinator sign-in. The browser gate controls the interface. The pool is retained on stack removal.

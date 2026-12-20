@@ -1,4 +1,12 @@
-# Running Raahat on Windows
+# Running Raahat
+
+## Hosted demo
+
+Open [Raahat](https://3-6-47-62.sslip.io/) in a browser. Choose **Continue to Raahat** to report a fictional need or pledge supplies. For staff access, open the [coordinator board](https://3-6-47-62.sslip.io/#coordinator), choose **Sign in securely** and use an assigned Cognito account. The hosted demo requires no local setup or AWS CLI.
+
+Reports, pledges and plans are shared across browsers. Avoid resetting the shared board. See the [recording guide](DEMO.md) for a clean local take.
+
+## Local setup on Windows
 
 Use Node 24+, Python 3.12 and uv. From the repository root run the setup once, then start the app.
 
@@ -28,7 +36,7 @@ Only an authenticated coordinator pressing **Search Amazon Location** in live mo
 3. Choose **Make a pledge** on the published incident. Pledge blankets, meals or beds. On the board select that incident and open **Distribution** to run the plan, review allocations and approve. The board shows why each group gets its share, what is still short and the temperature used. Without internet it assumes −7 °C and says so.
    To show a shortage: publish two groups of 15 and 30 people who need hot meals, pledge only 15 meals, and run. Both groups get some, 5 and 10. This is demo data.
 4. Select Sonamarg, run and approve distribution, then cancel Shop-3. The shortage is 12 blankets. Re-run to bring it to six.
-5. Under **Still short**, choose **Check supplier directory**. It lists saved, unverified leads near the hub town. **Record confirmed supply** works independently of search. Listings use area centres and provide no evidence of available stock. Use a separate reference for a confirmed contribution. Add six blankets, re-run, approve and mark delivered.
+5. Under **Still short**, choose **Search Amazon Location** on the hosted site or in local live mode. The default local preview offers **Check supplier directory** for saved listings. Treat all results as leads. **Record confirmed supply** works independently of search. Use a separate fictional reference for a confirmed contribution. Add six blankets, re-run, approve and mark delivered.
 6. **Reset demo data** clears shared reports, published incidents, pledges and plans for everyone. Approved calls and SMS return to review on the next inbox refresh with their transcripts and saved edits intact. Emergency referrals stay flagged. Browser drafts, receipts and queued items remain on each device. Reset is disabled in the dashboard and API during `--telephony`.
 
 This build is for local evaluation. It does not dispatch emergency services. Use 112 for emergencies or 108 for an ambulance. No external communication is triggered by an offer or request.

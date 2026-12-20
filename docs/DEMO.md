@@ -6,40 +6,16 @@
 
 [Before pressing record](#before-pressing-record) · [Timed script](#shots-and-narration) · [Troubleshooting](#troubleshooting) · [Final handoff](#before-submitting)
 
-## Hosted or local?
+## Record the hosted demo
 
-Use the deployed site for a browser-only walkthrough. Open the team’s HTTPS link, show **Call 112** without activating it, then choose **Continue to Raahat**. Residents and donors use public pages. Coordinators sign in through Cognito with their assigned accounts. The local code does not work on the hosted board. Check that the shared Sonamarg incident is untouched before filming. If it has changed, use an isolated local take instead of resetting the shared board.
+Open [Raahat](https://3-6-47-62.sslip.io/) and [the coordinator board](https://3-6-47-62.sslip.io/#coordinator) in separate profiles. No terminal or AWS CLI is needed. On the welcome screen, show **Call 112** without activating it, then choose **Continue to Raahat**.
 
-The setup below is for a local take. For a hosted recording, skip to [the checklist](#before-pressing-record) and use your hosted URL in place of localhost. At the reload shot say “The coordinator approves the plan and records each delivery. All five handoffs are saved in Amazon DynamoDB.” Keep the DynamoDB Local line only for a local recording.
-
-## Prepare before recording
-
-On a new Windows laptop, install Git, Node.js 24+, Python 3.12, uv and Chrome. Use a trusted network with the firewall on. Keep the demo ports private. For a fresh checkout, open PowerShell and run
-
-```powershell
-git clone --branch doc-and-demo https://github.com/ShashGreninja/raahat.git
-cd raahat
-python setup.py
-```
-
-Already have the project? Use the [Windows runbook](RUNBOOK.md) from the repository root. The live clip needs AWS CLI v2 with login support and your own authorized `raahat` profile with `geo-places:SearchNearby` and `geo-routes:CalculateRouteMatrix` in Mumbai. Never share credentials or a login session. If only one teammate has access, have them record the AWS clip.
-
-Stop any previous preview with Ctrl+C. Run this block from the repository root for each fresh take. The new table keeps prior sessions intact.
-
-```powershell
-$env:RELIEF_TABLE = 'take-' + [guid]::NewGuid().ToString()
-$env:RAAHAT_FORECAST = 'off'
-$env:RAAHAT_LLM = 'off'
-aws login --profile raahat
-node start.mjs --live
-```
-
-For a practice run without AWS, run the three environment settings above, skip AWS login and use `node start.mjs`. The coordinator code is `123` in that mode. Live mode uses a one-time terminal code. Keep the terminal running off camera.
+The board is shared. Coordinate a recording window with your team and use fictional details only. For repeat takes or a board that already has activity on the target incidents, use the [isolated local setup](#isolated-local-take). Never reset the shared board for a retake.
 
 ## Before pressing record
 
-- [ ] Start a fresh take. Sign in off camera in a dedicated [coordinator profile](http://127.0.0.1:4188/#coordinator). Check that Sonamarg has no plan yet.
-- [ ] Open [Raahat](http://127.0.0.1:4188/#welcome) in separate clean browser profiles for the two reporters and three contributors. Use fresh profiles for retakes because browser drafts can outlive a server session.
+- [ ] Sign in off camera on the [coordinator board](https://3-6-47-62.sslip.io/#coordinator) via **Sign in securely** with your assigned Cognito account. Confirm Sonamarg has no plan yet, Shop-3 is active, and no previous Gund road closure reports will mix with your take.
+- [ ] Open [Raahat](https://3-6-47-62.sslip.io/) in separate clean browser profiles for the two reporters and three contributors. Residents and donors do not need accounts.
 - [ ] Pre-fill both reports from the table below. Stop before submitting. Keep the welcome page open in a contributor window for the opening shot.
 - [ ] Enable Do Not Disturb. Hide bookmarks, personal tabs, profile names and autofill. Capture only the app window. Keep credentials, phone fields and supplier contacts out of frame. Leave map and photo credits visible.
 - [ ] Record **10 seconds** of English narration while switching windows. Play it back with headphones. Check the microphone, cursor, cropped edges and readable Hindi text. Try 1080p at 30 fps. If capture stays on the first window, record each role separately.
@@ -76,7 +52,7 @@ Open **Reports & drafts** and expand the Gund road closure. Show two reports and
 
 Show **Make a pledge** for six blankets. Cut to pledges of five meals and two warm beds from two other contributors. Open **Distribution → Run distribution**. Zoom in on the split, approve, mark each line delivered and reload.
 
-> Donors open the published incident and pledge what they can spare. The planner splits blankets four and two, and meals three and two. The coordinator checks the reasons, approves the plan and records each delivery. Reload the board and all five handoffs are still there, saved in DynamoDB Local.
+> Donors open the published incident and pledge what they can spare. The planner splits blankets four and two, and meals three and two. The coordinator checks the reasons, approves the plan and records each delivery. Reload the board and all five handoffs are still there, saved in Amazon DynamoDB.
 
 ### 1:25–1:55 · Recover from a cancellation
 
@@ -99,13 +75,39 @@ Caption **Simulated confirmation**. Open **Record confirmed supply**. Enter Demo
 ## Troubleshooting
 
 - **One group instead of two.** Check that each reporter used a distinct fictional ten-digit number and the same village and incident type. A repeated number can update an earlier report. Allow five seconds for the visible board to refresh.
-- **Wrong starting quantities.** Restart with a new table and clean profiles. Avoid **Reset demo data** on a shared session because it affects everyone.
-- **Only “Check supplier directory” appears.** The app is in directory mode. Record the live clip separately using the live startup block above. Capture the seeded Sonamarg cancellation first to recreate the six-blanket gap.
+- **Wrong starting quantities.** Use a fresh table and clean profiles for an [isolated local take](#isolated-local-take).
+- **Only “Check supplier directory” appears.** The app is in directory mode. Record the live clip separately using the [local live setup](#isolated-local-take). Capture the seeded Sonamarg cancellation first to recreate the six-blanket gap.
 - **AWS unavailable.** Show the warning if present and the dated [December 20 rehearsal results](../evidence/README.md). Say “Here’s our earlier Amazon Location test near Sonamarg. Today the board is using saved listings.” Keep the historical label visible. Continue with **Record confirmed supply**. Never describe a directory entry as a live result.
+
+## Isolated local take
+
+On a new Windows laptop, install Git, Node.js 24+, Python 3.12, uv and Chrome. Use a trusted network with the firewall on. Keep the demo ports private. For a fresh checkout, open PowerShell and run
+
+```powershell
+git clone --branch doc-and-demo https://github.com/ShashGreninja/raahat.git
+cd raahat
+python setup.py
+```
+
+Already have the project? Use the [Windows runbook](RUNBOOK.md) from the repository root. A local take with live supplier search needs AWS CLI v2 with login support and your own authorized `raahat` profile with `geo-places:SearchNearby` and `geo-routes:CalculateRouteMatrix` in Mumbai. Never share credentials or a login session. If only one teammate has access, have them record the AWS clip.
+
+Stop any previous preview with Ctrl+C. Run this block from the repository root for each fresh take. The new table keeps prior sessions intact.
+
+```powershell
+$env:RELIEF_TABLE = 'take-' + [guid]::NewGuid().ToString()
+$env:RAAHAT_FORECAST = 'off'
+$env:RAAHAT_LLM = 'off'
+aws login --profile raahat
+node start.mjs --live
+```
+
+For a practice run without AWS, run the three environment settings above, skip AWS login and use `node start.mjs`. The coordinator code is `123` in that mode. Live mode uses a one-time terminal code. Keep the terminal running off camera.
+
+Use the [local welcome page](http://127.0.0.1:4188/#welcome) and [local board](http://127.0.0.1:4188/#coordinator) in the checklist above. At the reload shot, say “DynamoDB Local” in place of “Amazon DynamoDB”. If you combine hosted and local footage, label the local clips.
 
 ## Before submitting
 
 - [ ] **Recorder** — Stop any local preview with Ctrl+C. Check the final cut stays **under three minutes** including credits. Watch it at phone size and confirm AWS usage and all three shortage counts are legible.
 - [ ] **Recorder** — Upload to YouTube as public or unlisted. Test playback signed out and send the link and final video to the submitter.
-- [ ] **Submitter** — Check the public repository signed out. Make sure the link opens the [documented build](https://github.com/ShashGreninja/raahat/tree/doc-and-demo) if the docs haven't reached the default branch. Paste the [writeup](SUBMISSION.md) with public URLs in place of relative links. Confirm student verification for each teammate.
+- [ ] **Submitter** — Check the public repository signed out. Make sure the link opens the [documented build](https://github.com/ShashGreninja/raahat/tree/doc-and-demo) if the docs haven't reached the default branch. Paste the [writeup](SUBMISSION.md) and check its public links. Confirm student verification for each teammate.
 - [ ] **Submitter** — Submit once per team before midnight IST ending December 20, 2026. Save the confirmation for the team. See the [Winter Hacks brief](https://www.wemakedevs.org/aws/winter) and [rules](https://www.wemakedevs.org/aws/winter/rules).
