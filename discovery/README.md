@@ -1,5 +1,7 @@
 # Raahat provider discovery
 
+This page covers the standalone discovery demo (`main:app`). The [hosted Raahat app](https://3-6-47-62.sslip.io/) uses the integrated relief service (`service.handler`). There, only a signed-in coordinator can initiate a supplier search. See the [setup and testing guide](../docs/SETUP_AND_TESTING.md#live-supplier-search) for the integrated local setup.
+
 Run from the discovery directory with Python 3.12.
 
 ```powershell
@@ -19,7 +21,7 @@ Send outstanding resource types to `POST /providers/discover` when a shortage op
 {"disaster_id":"corridor","location":{"latitude":34.267,"longitude":74.91},"resources":["blankets","meals"]}
 ```
 
-Read `groups[resource].providers` and check `warnings` for incomplete searches. Each group searches 10, 30 and 60 km until five candidates appear. Exact IDs or matching normalized names within 100 m merge within each group. Up to 20 candidates enter routing. The top ten favor listed capabilities, then estimated driving time from the hub, then straight-line distance. Distances shown in the UI are straight-line. Verify roads, staffing, heat and capacity separately. Only a subsequent confirmed offer can contribute supply to allocation. Emergency cases go to official responders.
+Read `groups[resource].providers` and check `warnings` for incomplete searches. Each group searches 10, 30 and 60 km until five candidates appear. Exact IDs or matching normalized names within 100 m merge within each group. The service shortlists up to 20 candidates per resource. In live mode, up to 10 destinations with precise locations enter the route matrix. The API returns up to 10 leads, preferring directory entries, then shorter driving times and straight-line distances. Verify roads, staffing, heat and capacity separately. Only a confirmed offer can contribute supply to allocation. Raahat does not dispatch emergency services.
 
 ## Live configuration
 

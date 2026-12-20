@@ -1,0 +1,251 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1728 972" width="1728" height="972" font-family="Arial, sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">Raahat system architecture</title>
+<desc id="desc">Emergency calls leave the app. Residents and donors use the EC2 web app. Coordinators sign in with Cognito. API Gateway routes requests to Lambda, which uses DynamoDB and Amazon Location. Open this SVG in a browser to explore the detail views.</desc>
+<style>.sheet{display:none}.sheet:target,.overview{display:inline}.sheet:target ~ .overview{display:none}a:hover .disc,a:focus .disc,a:focus rect{stroke:#083d26;stroke-width:3}a{text-decoration:none;cursor:pointer}.disc{transition:stroke-width .2s}a:hover .tile,a:focus .tile{stroke:#083d26;stroke-width:3}a:hover text{text-decoration:underline}</style>
+<defs><marker id="tip" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 1L7 4L0 7Z" fill="#174a35"/></marker></defs>
+<g class="sheet" id="people"><rect x="0" y="0" width="1728" height="972" rx="0" fill="#fff" /><text x="48" y="48" font-size="17" font-weight="700" fill="#083d26">RAAHAT   /   01   PEOPLE &amp; DECISIONS</text>
+<text x="46" y="106" font-size="48" font-weight="700" fill="#083d26">Who does what?</text>
+<text x="48" y="147" font-size="22" font-weight="400" fill="#083d26">Emergency calls leave Raahat. The winter relief drill uses fictional data.</text>
+<rect x="48" y="185" width="1632" height="2" rx="9" fill="#c8e6da" /><a href="#overview" xlink:href="#overview"><rect x="1450" y="45" width="230" height="52" rx="26" fill="#e6f5ed" /><text x="1474" y="79" font-size="24" font-weight="700" fill="#083d26">←   Overview</text>
+</a>
+<path d="M100 280q60 84 0 169" fill="none" stroke="#99c9b9" stroke-width="4"/><circle cx="100" cy="280" r="38" fill="#ff977e"/><text x="84" y="289" font-size="27" font-weight="700" fill="#083d26">01</text>
+<text x="178" y="289" font-size="26" font-weight="700" fill="#083d26">Emergency</text>
+<text x="478" y="266" font-size="25" font-weight="700" fill="#083d26">Choose Call 112 on the welcome screen.</text>
+<text x="478" y="310" font-size="21" font-weight="400" fill="#083d26">The phone opens the dialler. Raahat does not send a rescue request or dispatch responders.</text>
+<path d="M100 449q-60 84 0 169" fill="none" stroke="#99c9b9" stroke-width="4"/><circle cx="100" cy="449" r="38" fill="#83cfea"/><text x="84" y="458" font-size="27" font-weight="700" fill="#083d26">02</text>
+<text x="178" y="458" font-size="26" font-weight="700" fill="#083d26">Resident</text>
+<text x="478" y="435" font-size="25" font-weight="700" fill="#083d26">Report a group’s needs by simulated call or SMS.</text>
+<text x="478" y="479" font-size="21" font-weight="400" fill="#083d26">Review location, exposure and quantities. A repeat report can correct an earlier count.</text>
+<path d="M100 618q60 84 0 169" fill="none" stroke="#99c9b9" stroke-width="4"/><circle cx="100" cy="618" r="38" fill="#ffcf52"/><text x="84" y="627" font-size="27" font-weight="700" fill="#083d26">03</text>
+<text x="178" y="627" font-size="26" font-weight="700" fill="#083d26">Donor</text>
+<text x="478" y="604" font-size="25" font-weight="700" fill="#083d26">Choose a published incident and make a pledge.</text>
+<text x="478" y="648" font-size="21" font-weight="400" fill="#083d26">Offer a quantity of blankets, hot meals or warm beds. The coordinator tracks the handoff.</text>
+<circle cx="100" cy="787" r="38" fill="#a6e3bc"/><text x="84" y="796" font-size="27" font-weight="700" fill="#083d26">04</text>
+<text x="178" y="796" font-size="26" font-weight="700" fill="#083d26">Coordinator</text>
+<text x="478" y="773" font-size="25" font-weight="700" fill="#083d26">Review reports, publish the incident and approve the plan.</text>
+<text x="478" y="817" font-size="21" font-weight="400" fill="#083d26">Sign in with Cognito. Check each allocation, record deliveries and reopen gaps after a cancellation.</text>
+</g>
+<g class="sheet" id="host"><rect x="0" y="0" width="1728" height="972" rx="0" fill="#fff" /><text x="48" y="48" font-size="17" font-weight="700" fill="#083d26">RAAHAT   /   02   WEB DELIVERY</text>
+<text x="46" y="106" font-size="48" font-weight="700" fill="#083d26">How the app reaches a browser</text>
+<text x="48" y="147" font-size="22" font-weight="400" fill="#083d26">The Elastic IP gives the HTTPS host a stable address. The browser uses one origin for pages and API requests.</text>
+<rect x="48" y="185" width="1632" height="2" rx="9" fill="#c8e6da" /><a href="#overview" xlink:href="#overview"><rect x="1450" y="45" width="230" height="52" rx="26" fill="#e6f5ed" /><text x="1474" y="79" font-size="24" font-weight="700" fill="#083d26">←   Overview</text>
+</a>
+<path d="M100 280q60 84 0 169" fill="none" stroke="#99c9b9" stroke-width="4"/><circle cx="100" cy="280" r="38" fill="#d3b9ff"/><text x="84" y="289" font-size="27" font-weight="700" fill="#083d26">01</text>
+<text x="178" y="289" font-size="26" font-weight="700" fill="#083d26">Amazon S3</text>
+<text x="478" y="266" font-size="25" font-weight="700" fill="#083d26">A private bucket stores the compiled web app.</text>
+<text x="478" y="310" font-size="21" font-weight="400" fill="#083d26">The deployment uploads the production build. Visitors do not read directly from the bucket.</text>
+<path d="M100 449q-60 84 0 169" fill="none" stroke="#99c9b9" stroke-width="4"/><circle cx="100" cy="449" r="38" fill="#83cfea"/><text x="84" y="458" font-size="27" font-weight="700" fill="#083d26">02</text>
+<text x="178" y="458" font-size="26" font-weight="700" fill="#083d26">Amazon EC2</text>
+<text x="478" y="435" font-size="25" font-weight="700" fill="#083d26">The host synchronizes files from S3 every minute.</text>
+<text x="478" y="479" font-size="21" font-weight="400" fill="#083d26">A systemd timer copies new builds to the web root. An IAM role grants read access.</text>
+<path d="M100 618q60 84 0 169" fill="none" stroke="#99c9b9" stroke-width="4"/><circle cx="100" cy="618" r="38" fill="#ffcf52"/><text x="84" y="627" font-size="27" font-weight="700" fill="#083d26">03</text>
+<text x="178" y="627" font-size="26" font-weight="700" fill="#083d26">Elastic IP</text>
+<text x="478" y="604" font-size="25" font-weight="700" fill="#083d26">A stable public address points to the instance.</text>
+<text x="478" y="648" font-size="21" font-weight="400" fill="#083d26">Caddy serves the site over HTTPS and sends requests under /api/ to the API Gateway endpoint.</text>
+<circle cx="100" cy="787" r="38" fill="#a6e3bc"/><text x="84" y="796" font-size="27" font-weight="700" fill="#083d26">04</text>
+<text x="178" y="796" font-size="26" font-weight="700" fill="#083d26">Amazon Cognito</text>
+<text x="478" y="773" font-size="25" font-weight="700" fill="#083d26">Coordinators sign in through the hosted login page.</text>
+<text x="478" y="817" font-size="21" font-weight="400" fill="#083d26">The browser returns to Raahat with a session. Reports and donor pledges use public routes.</text>
+</g>
+<g class="sheet" id="service"><rect x="0" y="0" width="1728" height="972" rx="0" fill="#fff" /><text x="48" y="48" font-size="17" font-weight="700" fill="#083d26">RAAHAT   /   03   RELIEF SERVICE</text>
+<text x="46" y="106" font-size="48" font-weight="700" fill="#083d26">How a plan is saved</text>
+<text x="48" y="147" font-size="22" font-weight="400" fill="#083d26">A proposal can change before approval. The server checks the board version before saving a decision.</text>
+<rect x="48" y="185" width="1632" height="2" rx="9" fill="#c8e6da" /><a href="#overview" xlink:href="#overview"><rect x="1450" y="45" width="230" height="52" rx="26" fill="#e6f5ed" /><text x="1474" y="79" font-size="24" font-weight="700" fill="#083d26">←   Overview</text>
+</a>
+<path d="M100 280q60 84 0 169" fill="none" stroke="#99c9b9" stroke-width="4"/><circle cx="100" cy="280" r="38" fill="#83cfea"/><text x="84" y="289" font-size="27" font-weight="700" fill="#083d26">01</text>
+<text x="178" y="289" font-size="26" font-weight="700" fill="#083d26">API Gateway</text>
+<text x="478" y="266" font-size="25" font-weight="700" fill="#083d26">Public reports and pledges enter through the HTTP API.</text>
+<text x="478" y="310" font-size="21" font-weight="400" fill="#083d26">Protected routes require a Cognito token. Lambda checks membership in the coordinators group.</text>
+<path d="M100 449q-60 84 0 169" fill="none" stroke="#99c9b9" stroke-width="4"/><circle cx="100" cy="449" r="38" fill="#a6e3bc"/><text x="84" y="458" font-size="27" font-weight="700" fill="#083d26">02</text>
+<text x="178" y="458" font-size="26" font-weight="700" fill="#083d26">AWS Lambda</text>
+<text x="478" y="435" font-size="25" font-weight="700" fill="#083d26">The Python service groups reports and proposes allocations.</text>
+<text x="478" y="479" font-size="21" font-weight="400" fill="#083d26">The planner accounts for cold exposure, group size, confirmed quantities and existing commitments.</text>
+<path d="M100 618q60 84 0 169" fill="none" stroke="#99c9b9" stroke-width="4"/><circle cx="100" cy="618" r="38" fill="#d3b9ff"/><text x="84" y="627" font-size="27" font-weight="700" fill="#083d26">03</text>
+<text x="178" y="627" font-size="26" font-weight="700" fill="#083d26">DynamoDB</text>
+<text x="478" y="604" font-size="25" font-weight="700" fill="#083d26">Conditional writes keep the shared board consistent.</text>
+<text x="478" y="648" font-size="21" font-weight="400" fill="#083d26">If another coordinator has saved a newer version, the service rejects the stale update.</text>
+<circle cx="100" cy="787" r="38" fill="#ffcf52"/><text x="84" y="796" font-size="27" font-weight="700" fill="#083d26">04</text>
+<text x="178" y="796" font-size="26" font-weight="700" fill="#083d26">Access &amp; logs</text>
+<text x="478" y="773" font-size="25" font-weight="700" fill="#083d26">IAM controls access. Secrets Manager supplies the caller matching key.</text>
+<text x="478" y="817" font-size="21" font-weight="400" fill="#083d26">CloudWatch collects Lambda logs and monitors function errors. The caller key stays on the server.</text>
+</g>
+<g class="sheet" id="result"><rect x="0" y="0" width="1728" height="972" rx="0" fill="#fff" /><text x="48" y="48" font-size="17" font-weight="700" fill="#083d26">RAAHAT   /   04   OUTCOMES</text>
+<text x="46" y="106" font-size="48" font-weight="700" fill="#083d26">From a pledge to a delivery</text>
+<text x="48" y="147" font-size="22" font-weight="400" fill="#083d26">Sonamarg simulation   /   A coverage gap is measured separately from deliveries still due.</text>
+<rect x="48" y="185" width="1632" height="2" rx="9" fill="#c8e6da" /><a href="#overview" xlink:href="#overview"><rect x="1450" y="45" width="230" height="52" rx="26" fill="#e6f5ed" /><text x="1474" y="79" font-size="24" font-weight="700" fill="#083d26">←   Overview</text>
+</a>
+<path d="M100 280q60 84 0 169" fill="none" stroke="#99c9b9" stroke-width="4"/><circle cx="100" cy="280" r="38" fill="#ff977e"/><text x="84" y="289" font-size="27" font-weight="700" fill="#083d26">01</text>
+<text x="178" y="289" font-size="26" font-weight="700" fill="#083d26">12 short</text>
+<text x="478" y="266" font-size="25" font-weight="700" fill="#083d26">Shop-3 cancels its twelve-blanket pledge.</text>
+<text x="478" y="310" font-size="21" font-weight="400" fill="#083d26">The coordinator sees which need reopened and runs distribution again.</text>
+<path d="M100 449q-60 84 0 169" fill="none" stroke="#99c9b9" stroke-width="4"/><circle cx="100" cy="449" r="38" fill="#ffcf52"/><text x="84" y="458" font-size="27" font-weight="700" fill="#083d26">02</text>
+<text x="178" y="458" font-size="26" font-weight="700" fill="#083d26">6 short</text>
+<text x="478" y="435" font-size="25" font-weight="700" fill="#083d26">Six spare blankets can be reassigned.</text>
+<text x="478" y="479" font-size="21" font-weight="400" fill="#083d26">Amazon Location searches near the hub and estimates driving times. Staff still need to verify stock.</text>
+<path d="M100 618q60 84 0 169" fill="none" stroke="#99c9b9" stroke-width="4"/><circle cx="100" cy="618" r="38" fill="#a6e3bc"/><text x="84" y="627" font-size="27" font-weight="700" fill="#083d26">03</text>
+<text x="178" y="627" font-size="26" font-weight="700" fill="#083d26">0 short</text>
+<text x="478" y="604" font-size="25" font-weight="700" fill="#083d26">The coordinator records a confirmed pledge of six.</text>
+<text x="478" y="648" font-size="21" font-weight="400" fill="#083d26">Running and approving the new plan covers the remaining gap. The handoff is still pending.</text>
+<circle cx="100" cy="787" r="38" fill="#bafa15"/><text x="84" y="796" font-size="27" font-weight="700" fill="#083d26">04</text>
+<text x="178" y="796" font-size="26" font-weight="700" fill="#083d26">Delivered</text>
+<text x="478" y="773" font-size="25" font-weight="700" fill="#083d26">The group confirms receipt.</text>
+<text x="478" y="817" font-size="21" font-weight="400" fill="#083d26">The coordinator marks the allocation delivered. Reloading the board shows the saved decision.</text>
+</g>
+<g class="sheet" id="planning"><rect x="0" y="0" width="1728" height="972" rx="0" fill="#fff" /><text x="48" y="48" font-size="17" font-weight="700" fill="#083d26">RAAHAT   /   05   ALLOCATION &amp; REVIEW</text>
+<text x="46" y="106" font-size="48" font-weight="700" fill="#083d26">How the coordinator decides</text>
+<text x="48" y="147" font-size="22" font-weight="400" fill="#083d26">Kangan simulation   /   Two equally exposed groups need 45 meals. One kitchen can provide 15.</text>
+<rect x="48" y="185" width="1632" height="2" rx="9" fill="#c8e6da" /><a href="#overview" xlink:href="#overview"><rect x="1450" y="45" width="230" height="52" rx="26" fill="#e6f5ed" /><text x="1474" y="79" font-size="24" font-weight="700" fill="#083d26">←   Overview</text>
+</a>
+<path d="M100 280q60 84 0 169" fill="none" stroke="#99c9b9" stroke-width="4"/><circle cx="100" cy="280" r="38" fill="#83cfea"/><text x="84" y="289" font-size="27" font-weight="700" fill="#083d26">01</text>
+<text x="178" y="289" font-size="26" font-weight="700" fill="#083d26">Review</text>
+<text x="478" y="266" font-size="25" font-weight="700" fill="#083d26">Check group size, location and exposure against the reports.</text>
+<text x="478" y="310" font-size="21" font-weight="400" fill="#083d26">Draft summaries can use Bedrock or a configured OpenRouter fallback. The coordinator verifies the facts.</text>
+<path d="M100 449q-60 84 0 169" fill="none" stroke="#99c9b9" stroke-width="4"/><circle cx="100" cy="449" r="38" fill="#a6e3bc"/><text x="84" y="458" font-size="27" font-weight="700" fill="#083d26">02</text>
+<text x="178" y="458" font-size="26" font-weight="700" fill="#083d26">Propose</text>
+<text x="478" y="435" font-size="25" font-weight="700" fill="#083d26">The Python planner suggests five meals for 15 people and ten for 30.</text>
+<text x="478" y="479" font-size="21" font-weight="400" fill="#083d26">The split reflects group size when exposure is equal. A suggestion alone does not change the board.</text>
+<path d="M100 618q60 84 0 169" fill="none" stroke="#99c9b9" stroke-width="4"/><circle cx="100" cy="618" r="38" fill="#ffcf52"/><text x="84" y="627" font-size="27" font-weight="700" fill="#083d26">03</text>
+<text x="178" y="627" font-size="26" font-weight="700" fill="#083d26">Approve</text>
+<text x="478" y="604" font-size="25" font-weight="700" fill="#083d26">Check the allocation and the temperature assumption.</text>
+<text x="478" y="648" font-size="21" font-weight="400" fill="#083d26">Save against the current board version. If someone else has updated it, reload and review the new plan.</text>
+<circle cx="100" cy="787" r="38" fill="#bafa15"/><text x="84" y="796" font-size="27" font-weight="700" fill="#083d26">04</text>
+<text x="178" y="796" font-size="26" font-weight="700" fill="#083d26">Follow up</text>
+<text x="478" y="773" font-size="25" font-weight="700" fill="#083d26">Thirty meals still need a source.</text>
+<text x="478" y="817" font-size="21" font-weight="400" fill="#083d26">Check supplier leads, confirm a new pledge and rerun distribution. Record each delivery separately.</text>
+</g>
+<g class="overview" id="overview"><rect x="0" y="0" width="1728" height="972" rx="0" fill="#fff" /><text x="40" y="37" font-size="16" font-weight="700" fill="#083d26">RAAHAT   /   ARCHITECTURE</text>
+<text x="38" y="89" font-size="49" font-weight="700" fill="#083d26">System Architecture</text>
+<g transform="translate(58 123) scale(0.75)"><path d="M-22 12L-7 -12L0 0L7 -8L22 12ZM-12 -4L-7 0L-3 -5" fill="none" stroke="#083d26" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></g><text x="90" y="130" font-size="19" font-weight="500" fill="#083d26">Winter relief coordination   ·   Kangan – Sonamarg, Kashmir</text>
+<path d="M945 45h78" fill="none" stroke="#174a35" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip)"/><text x="1042" y="52" font-size="19" font-weight="700" fill="#083d26">Relief workflow</text>
+<path d="M1295 45h78" fill="none" stroke="#578876" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6" marker-end="url(#tip)"/><text x="1392" y="52" font-size="19" font-weight="700" fill="#083d26">Supporting service</text>
+<g transform="translate(956 97) scale(0.68)"><path d="M0 -20l17 7v11q0 12 -17 22q-17 -10 -17 -22v-11zM-8 0l6 6 10 -12" fill="none" stroke="#083d26" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></g><text x="979" y="104" font-size="18" font-weight="400" fill="#083d26">Cognito sign-in</text>
+<g transform="translate(1170 97) scale(0.68)"><path d="M-14 -19h9L12 19h8M-16 19L-1 -10" fill="none" stroke="#083d26" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></g><text x="1191" y="104" font-size="18" font-weight="400" fill="#083d26">Python on Lambda</text>
+<g transform="translate(1410 97) scale(0.68)"><path d="M0 20Q-16 3 -16 -5a16 16 0 0 1 32 0Q16 3 0 20ZM0 -11a6 6 0 1 0 0 12a6 6 0 1 0 0 -12" fill="none" stroke="#083d26" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></g><text x="1432" y="104" font-size="18" font-weight="400" fill="#083d26">Amazon Location</text>
+<rect x="20" y="157" width="1688" height="712" rx="11" fill="none" stroke="#a6c7b7" stroke-width="1.6" stroke-dasharray="6 6"/><a href="#people" xlink:href="#people"><rect x="39" y="176" width="450" height="42" rx="7" fill="#cfedf8" class="tile"/><text x="51" y="203" font-size="19" font-weight="700" fill="#083d26">People &amp; requests</text>
+<text x="412" y="202" font-size="15" font-weight="400" fill="#083d26">Details ↗</text>
+</a>
+<a href="#host" xlink:href="#host"><rect x="519" y="176" width="210" height="42" rx="7" fill="#ede4ff" class="tile"/><text x="531" y="203" font-size="19" font-weight="700" fill="#083d26">Hosting</text>
+<text x="652" y="202" font-size="15" font-weight="400" fill="#083d26">Details ↗</text>
+</a>
+<a href="#service" xlink:href="#service"><rect x="759" y="176" width="690" height="42" rx="7" fill="#d8f4e4" class="tile"/><text x="771" y="203" font-size="19" font-weight="700" fill="#083d26">Relief service &amp; distribution</text>
+<text x="1372" y="202" font-size="15" font-weight="400" fill="#083d26">Details ↗</text>
+</a>
+<a href="#result" xlink:href="#result"><rect x="1479" y="176" width="210" height="42" rx="7" fill="#eaffab" class="tile"/><text x="1491" y="203" font-size="19" font-weight="700" fill="#083d26">Outcomes</text>
+<text x="1612" y="202" font-size="15" font-weight="400" fill="#083d26">Details ↗</text>
+</a>
+<text x="39" y="252" font-size="17" font-weight="600" fill="#083d26">Report</text>
+<path d="M39 263h210" fill="none" stroke="#83cfea" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /><text x="279" y="252" font-size="17" font-weight="600" fill="#083d26">Participate</text>
+<path d="M279 263h210" fill="none" stroke="#83cfea" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /><text x="519" y="252" font-size="17" font-weight="600" fill="#083d26">Host</text>
+<path d="M519 263h210" fill="none" stroke="#d3b9ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /><text x="759" y="252" font-size="17" font-weight="600" fill="#083d26">Authenticate</text>
+<path d="M759 263h210" fill="none" stroke="#a6e3bc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /><text x="999" y="252" font-size="17" font-weight="600" fill="#083d26">Plan &amp; review</text>
+<path d="M999 263h210" fill="none" stroke="#a6e3bc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /><text x="1239" y="252" font-size="17" font-weight="600" fill="#083d26">Save &amp; source</text>
+<path d="M1239 263h210" fill="none" stroke="#a6e3bc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /><text x="1479" y="252" font-size="17" font-weight="600" fill="#083d26">Track</text>
+<path d="M1479 263h210" fill="none" stroke="#bafa15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+<a href="#people" xlink:href="#people"><rect x="39" y="295" width="210" height="115" rx="11" fill="#ffab95" class="tile" stroke="#174a35" stroke-width="1.1"/><g transform="translate(61 319) scale(0.52)"><path d="M-16 -18h8l4 10 -5 4q4 9 13 13l4 -5 10 4v8q-5 6 -16 0q-14 -7 -20 -23q-2 -8 2 -11Z" fill="none" stroke="#083d26" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></g><text x="80" y="325" font-size="18.5" font-weight="700" fill="#083d26">Emergency</text>
+<text x="52" y="351" font-size="17" font-weight="400" fill="#083d26">Call 112 opens the</text>
+<text x="52" y="372" font-size="17" font-weight="400" fill="#083d26">dialler. Raahat does</text>
+<text x="52" y="393" font-size="17" font-weight="400" fill="#083d26">not dispatch help.</text>
+</a>
+<a href="#people" xlink:href="#people"><rect x="279" y="295" width="210" height="115" rx="11" fill="#83cfea" class="tile" stroke="#174a35" stroke-width="1.1"/><g transform="translate(301 319) scale(0.52)"><path d="M-18 -10L0 -19L18 -10V9L0 19L-18 9ZM-18 -10L0 0L18 -10M0 0V19M-9 -15L9 -5" fill="none" stroke="#083d26" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></g><text x="320" y="325" font-size="18.5" font-weight="700" fill="#083d26">Donor</text>
+<text x="292" y="351" font-size="17" font-weight="400" fill="#083d26">Choose an incident.</text>
+<text x="292" y="372" font-size="17" font-weight="400" fill="#083d26">Pledge blankets,</text>
+<text x="292" y="393" font-size="17" font-weight="400" fill="#083d26">meals or warm beds.</text>
+</a>
+<a href="#host" xlink:href="#host"><rect x="519" y="295" width="210" height="115" rx="11" fill="#d3b9ff" class="tile" stroke="#174a35" stroke-width="1.1"/><g transform="translate(541 319) scale(0.52)"><path d="M-17 -12a17 6 0 1 0 34 0a17 6 0 1 0 -34 0L-12 16q12 6 24 0L17 -12" fill="none" stroke="#083d26" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></g><text x="560" y="325" font-size="18.5" font-weight="700" fill="#083d26">Amazon S3</text>
+<text x="532" y="351" font-size="17" font-weight="400" fill="#083d26">Private web build.</text>
+<text x="532" y="372" font-size="17" font-weight="400" fill="#083d26">EC2 syncs new files</text>
+<text x="532" y="393" font-size="17" font-weight="400" fill="#083d26">every minute.</text>
+</a>
+<a href="#host" xlink:href="#host"><rect x="759" y="295" width="210" height="115" rx="11" fill="#a6e3bc" class="tile" stroke="#174a35" stroke-width="1.1"/><g transform="translate(781 319) scale(0.52)"><path d="M0 -20l17 7v11q0 12 -17 22q-17 -10 -17 -22v-11zM-8 0l6 6 10 -12" fill="none" stroke="#083d26" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></g><text x="800" y="325" font-size="18.5" font-weight="700" fill="#083d26">Cognito</text>
+<text x="772" y="351" font-size="17" font-weight="400" fill="#083d26">Sign in coordinators</text>
+<text x="772" y="372" font-size="17" font-weight="400" fill="#083d26">and issue tokens for</text>
+<text x="772" y="393" font-size="17" font-weight="400" fill="#083d26">protected routes.</text>
+</a>
+<a href="#service" xlink:href="#service"><rect x="999" y="295" width="210" height="115" rx="11" fill="#ffcf52" class="tile" stroke="#174a35" stroke-width="1.1"/><g transform="translate(1021 319) scale(0.52)"><path d="M-2 -8a9 9 0 1 0 0 .1L17 11l-6 6 -4 -4 3 -3 -3 -3 -3 3 -10 -10" fill="none" stroke="#083d26" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></g><text x="1040" y="325" font-size="18.5" font-weight="700" fill="#083d26">Secrets Manager</text>
+<text x="1012" y="351" font-size="17" font-weight="400" fill="#083d26">Supply the key for</text>
+<text x="1012" y="372" font-size="17" font-weight="400" fill="#083d26">matching reports</text>
+<text x="1012" y="393" font-size="17" font-weight="400" fill="#083d26">from repeat callers.</text>
+</a>
+<a href="#service" xlink:href="#service"><rect x="1239" y="295" width="210" height="115" rx="11" fill="#bde5d2" class="tile" stroke="#174a35" stroke-width="1.1"/><g transform="translate(1261 319) scale(0.52)"><path d="M-20 0h9l5 -13 9 27 6 -14h11" fill="none" stroke="#083d26" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></g><text x="1280" y="325" font-size="18.5" font-weight="700" fill="#083d26">CloudWatch</text>
+<text x="1252" y="351" font-size="17" font-weight="400" fill="#083d26">Collect Lambda logs</text>
+<text x="1252" y="372" font-size="17" font-weight="400" fill="#083d26">and raise an alarm</text>
+<text x="1252" y="393" font-size="17" font-weight="400" fill="#083d26">on function errors.</text>
+</a>
+<a href="#result" xlink:href="#result"><rect x="1479" y="295" width="210" height="115" rx="11" fill="#bafa15" class="tile" stroke="#174a35" stroke-width="1.1"/><g transform="translate(1501 319) scale(0.52)"><path d="M-18 -18h36v36h-36zM-11 0l8 8L12 -8" fill="none" stroke="#083d26" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></g><text x="1520" y="325" font-size="18.5" font-weight="700" fill="#083d26">Delivered</text>
+<text x="1492" y="351" font-size="17" font-weight="400" fill="#083d26">Staff mark delivery</text>
+<text x="1492" y="372" font-size="17" font-weight="400" fill="#083d26">after the group</text>
+<text x="1492" y="393" font-size="17" font-weight="400" fill="#083d26">confirms receipt.</text>
+</a>
+<a href="#people" xlink:href="#people"><rect x="39" y="482" width="210" height="115" rx="11" fill="#795400" class="tile" stroke="#174a35" stroke-width="1.1"/><g transform="translate(61 506) scale(0.52)"><path d="M0 -16a7 7 0 1 0 0 14a7 7 0 1 0 0 -14M-14 16v-3a14 10 0 0 1 28 0v3z" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></g><text x="80" y="512" font-size="18.5" font-weight="700" fill="#fff">Resident</text>
+<text x="52" y="538" font-size="17" font-weight="400" fill="#fff">Report group size,</text>
+<text x="52" y="559" font-size="17" font-weight="400" fill="#fff">cold exposure and</text>
+<text x="52" y="580" font-size="17" font-weight="400" fill="#fff">supplies needed.</text>
+</a>
+<a href="#people" xlink:href="#people"><rect x="279" y="482" width="210" height="115" rx="11" fill="#20536f" class="tile" stroke="#174a35" stroke-width="1.1"/><g transform="translate(301 506) scale(0.52)"><path d="M-14 -21h28v42h-28zM-5 -16h10M-2 16h4M-9 7l7 -10 4 5 3 -4 5 9Z" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></g><text x="320" y="512" font-size="18.5" font-weight="700" fill="#fff">Raahat PWA</text>
+<text x="292" y="538" font-size="17" font-weight="400" fill="#fff">Simulate call or SMS</text>
+<text x="292" y="559" font-size="17" font-weight="400" fill="#fff">reports, pledge goods</text>
+<text x="292" y="580" font-size="17" font-weight="400" fill="#fff">or open the board.</text>
+</a>
+<a href="#host" xlink:href="#host"><rect x="519" y="482" width="210" height="115" rx="11" fill="#60407a" class="tile" stroke="#174a35" stroke-width="1.1"/><g transform="translate(541 506) scale(0.52)"><path d="M-20 -17h40v14h-40zM-20 3h40v14h-40zM-14 -10h1M-14 10h1M-5 -10h18M-5 10h18" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></g><text x="560" y="512" font-size="18.5" font-weight="700" fill="#fff">EC2 + Elastic IP</text>
+<text x="532" y="538" font-size="17" font-weight="400" fill="#fff">Caddy serves HTTPS</text>
+<text x="532" y="559" font-size="17" font-weight="400" fill="#fff">and forwards /api/</text>
+<text x="532" y="580" font-size="17" font-weight="400" fill="#fff">to API Gateway.</text>
+</a>
+<a href="#service" xlink:href="#service"><rect x="759" y="482" width="210" height="115" rx="11" fill="#19533f" class="tile" stroke="#174a35" stroke-width="1.1"/><g transform="translate(781 506) scale(0.52)"><path d="M-21 -18h9v36h-9M21 -18h-9v36h9M-6 -6l6 -6 6 6M0 -12v24M-6 6l6 6 6 -6" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></g><text x="800" y="512" font-size="18.5" font-weight="700" fill="#fff">API Gateway</text>
+<text x="772" y="538" font-size="17" font-weight="400" fill="#fff">Route public requests.</text>
+<text x="772" y="559" font-size="17" font-weight="400" fill="#fff">Check access tokens</text>
+<text x="772" y="580" font-size="17" font-weight="400" fill="#fff">on staff requests.</text>
+</a>
+<a href="#service" xlink:href="#service"><rect x="999" y="482" width="210" height="115" rx="11" fill="#19533f" class="tile" stroke="#174a35" stroke-width="1.1"/><g transform="translate(1021 506) scale(0.52)"><path d="M-14 -19h9L12 19h8M-16 19L-1 -10" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></g><text x="1040" y="512" font-size="18.5" font-weight="700" fill="#fff">AWS Lambda</text>
+<text x="1012" y="538" font-size="17" font-weight="400" fill="#fff">Check staff roles,</text>
+<text x="1012" y="559" font-size="17" font-weight="400" fill="#fff">group reports and</text>
+<text x="1012" y="580" font-size="17" font-weight="400" fill="#fff">run the planner.</text>
+</a>
+<a href="#service" xlink:href="#service"><rect x="1239" y="482" width="210" height="115" rx="11" fill="#19533f" class="tile" stroke="#174a35" stroke-width="1.1"/><g transform="translate(1261 506) scale(0.52)"><path d="M-18 -13a18 7 0 1 0 36 0a18 7 0 1 0 -36 0v26a18 7 0 0 0 36 0v-26M-18 0a18 7 0 0 0 36 0" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></g><text x="1280" y="512" font-size="18.5" font-weight="700" fill="#fff">DynamoDB</text>
+<text x="1252" y="538" font-size="17" font-weight="400" fill="#fff">Store pledges, plans</text>
+<text x="1252" y="559" font-size="17" font-weight="400" fill="#fff">and delivery updates.</text>
+<text x="1252" y="580" font-size="17" font-weight="400" fill="#fff">Reject stale writes.</text>
+</a>
+<a href="#result" xlink:href="#result"><rect x="1479" y="482" width="210" height="115" rx="11" fill="#435b0d" class="tile" stroke="#174a35" stroke-width="1.1"/><g transform="translate(1501 506) scale(0.52)"><path d="M-19 15V-2H-12V15ZM-4 15V-17H3V15ZM11 15V-9H18V15Z" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></g><text x="1520" y="512" font-size="18.5" font-weight="700" fill="#fff">Relief board</text>
+<text x="1492" y="538" font-size="17" font-weight="400" fill="#fff">Show approved stock,</text>
+<text x="1492" y="559" font-size="17" font-weight="400" fill="#fff">unmet needs and</text>
+<text x="1492" y="580" font-size="17" font-weight="400" fill="#fff">pending deliveries.</text>
+</a>
+<a href="#people" xlink:href="#people"><rect x="141" y="669" width="348" height="94" rx="11" fill="#83cfea" class="tile" stroke="#174a35" stroke-width="1.1"/><g transform="translate(163 693) scale(0.52)"><path d="M0 -16a7 7 0 1 0 0 14a7 7 0 1 0 0 -14M-14 16v-3a14 10 0 0 1 28 0v3z" fill="none" stroke="#083d26" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></g><text x="182" y="699" font-size="18.5" font-weight="700" fill="#083d26">Coordinator</text>
+<text x="154" y="725" font-size="17" font-weight="400" fill="#083d26">Verify reports and publish the incident.</text>
+<text x="154" y="746" font-size="17" font-weight="400" fill="#083d26">Approve the plan and track handoffs.</text>
+</a>
+<a href="#service" xlink:href="#service"><rect x="519" y="669" width="210" height="115" rx="11" fill="#d3b9ff" class="tile" stroke="#174a35" stroke-width="1.1"/><g transform="translate(541 693) scale(0.52)"><path d="M-16 -2h32v21h-32zM-10 -2v-7a10 10 0 0 1 20 0v7M0 6v5" fill="none" stroke="#083d26" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></g><text x="560" y="699" font-size="18.5" font-weight="700" fill="#083d26">IAM</text>
+<text x="532" y="725" font-size="17" font-weight="400" fill="#083d26">Limit EC2 and Lambda</text>
+<text x="532" y="746" font-size="17" font-weight="400" fill="#083d26">to the permissions</text>
+<text x="532" y="767" font-size="17" font-weight="400" fill="#083d26">each needs.</text>
+</a>
+<a href="#planning" xlink:href="#planning"><rect x="759" y="669" width="210" height="115" rx="11" fill="#d5f1e1" class="tile" stroke="#174a35" stroke-width="1.1"/><g transform="translate(781 693) scale(0.52)"><path d="M-17 -15h34v30h-34zM-10 -7h20M-10 0h20M-10 7h10" fill="none" stroke="#083d26" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></g><text x="800" y="699" font-size="18.5" font-weight="700" fill="#083d26">Draft summary</text>
+<text x="772" y="725" font-size="17" font-weight="400" fill="#083d26">Bedrock drafts a brief.</text>
+<text x="772" y="746" font-size="17" font-weight="400" fill="#083d26">OpenRouter can retry</text>
+<text x="772" y="767" font-size="17" font-weight="400" fill="#083d26">if Bedrock fails.</text>
+</a>
+<a href="#planning" xlink:href="#planning"><rect x="999" y="669" width="210" height="115" rx="11" fill="#ffcf52" class="tile" stroke="#174a35" stroke-width="1.1"/><g transform="translate(1021 693) scale(0.52)"><path d="M-19 15V-2H-12V15ZM-4 15V-17H3V15ZM11 15V-9H18V15Z" fill="none" stroke="#083d26" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></g><text x="1040" y="699" font-size="18.5" font-weight="700" fill="#083d26">Python planner</text>
+<text x="1012" y="725" font-size="17" font-weight="400" fill="#083d26">Split confirmed stock</text>
+<text x="1012" y="746" font-size="17" font-weight="400" fill="#083d26">by need and exposure.</text>
+<text x="1012" y="767" font-size="17" font-weight="400" fill="#083d26">Staff approve the plan.</text>
+</a>
+<a href="#result" xlink:href="#result"><rect x="1239" y="669" width="210" height="115" rx="11" fill="#ffcf74" class="tile" stroke="#174a35" stroke-width="1.1"/><g transform="translate(1261 693) scale(0.52)"><path d="M0 20Q-16 3 -16 -5a16 16 0 0 1 32 0Q16 3 0 20ZM0 -11a6 6 0 1 0 0 12a6 6 0 1 0 0 -12" fill="none" stroke="#083d26" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></g><text x="1280" y="699" font-size="18.5" font-weight="700" fill="#083d26">Amazon Location</text>
+<text x="1252" y="725" font-size="17" font-weight="400" fill="#083d26">Find leads and routes.</text>
+<text x="1252" y="746" font-size="17" font-weight="400" fill="#083d26">Verify supply before</text>
+<text x="1252" y="767" font-size="17" font-weight="400" fill="#083d26">adding a pledge.</text>
+</a>
+<a href="#result" xlink:href="#result"><rect x="1479" y="714" width="210" height="115" rx="11" fill="#ff977e" class="tile" stroke="#174a35" stroke-width="1.1"/><g transform="translate(1501 738) scale(0.52)"><path d="M-17 -17L17 17M-17 17L17 -17" fill="none" stroke="#083d26" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></g><text x="1520" y="744" font-size="18.5" font-weight="700" fill="#083d26">Cancellation</text>
+<text x="1492" y="770" font-size="17" font-weight="400" fill="#083d26">Reopen the shortage.</text>
+<text x="1492" y="791" font-size="17" font-weight="400" fill="#083d26">Reassign spare stock</text>
+<text x="1492" y="812" font-size="17" font-weight="400" fill="#083d26">before sourcing more.</text>
+</a>
+<path d="M250 540h26" fill="none" stroke="#174a35" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip)"/><path d="M490 540h26" fill="none" stroke="#174a35" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip)"/><path d="M730 540h26" fill="none" stroke="#174a35" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip)"/><path d="M970 540h26" fill="none" stroke="#174a35" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip)"/><path d="M1210 540h26" fill="none" stroke="#174a35" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip)"/><path d="M1450 540h26" fill="none" stroke="#174a35" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip)"/><path d="M384 412V478" fill="none" stroke="#174a35" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip)"/><path d="M624 412V478" fill="none" stroke="#578876" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6" marker-end="url(#tip)"/><path d="M864 412V478" fill="none" stroke="#578876" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6" marker-end="url(#tip)"/><path d="M1104 412V478" fill="none" stroke="#578876" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6" marker-end="url(#tip)"/><path d="M333 480V446Q333 436 323 436H154Q144 436 144 426V413" fill="none" stroke="#174a35" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip)"/><path d="M1584 480V413" fill="none" stroke="#174a35" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip)"/><path d="M1168 480V456Q1168 446 1178 446H1334Q1344 446 1344 436V413" fill="none" stroke="#578876" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6" marker-end="url(#tip)"/><path d="M384 667V600" fill="none" stroke="#174a35" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip)"/><path d="M624 667V600" fill="none" stroke="#578876" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6" marker-end="url(#tip)"/><path d="M687 667V641Q687 632 696 632H1080Q1089 632 1089 623V600" fill="none" stroke="#578876" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6" marker-end="url(#tip)"/><path d="M864 667V654Q864 646 872 646H1119Q1127 646 1127 638V600" fill="none" stroke="#578876" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6" marker-end="url(#tip)"/><path d="M1170 598V666" fill="none" stroke="#174a35" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip)"/><path d="M1584 598V711" fill="none" stroke="#174a35" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip)"/><path d="M1477 744H1452" fill="none" stroke="#578876" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6" marker-end="url(#tip)"/><path d="M1237 726H1212" fill="none" stroke="#174a35" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip)"/><path d="M1546 831V841Q1546 850 1537 850H1114Q1104 850 1104 840V787" fill="none" stroke="#174a35" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip)"/><text x="1200" y="839" font-size="16" font-weight="600" fill="#083d26">Re-run distribution</text>
+<a href="#result" xlink:href="#result"><text x="40" y="930" font-size="16" font-weight="700" fill="#083d26">SONAMARG   /   SIMULATION</text>
+<text x="346" y="934" font-size="23" font-weight="700" fill="#083d26">12 blankets short</text>
+<path d="M553 926h72" fill="none" stroke="#174a35" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip)"/><text x="648" y="934" font-size="23" font-weight="700" fill="#083d26">6 after redistribution</text>
+<path d="M896 926h72" fill="none" stroke="#174a35" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip)"/><text x="992" y="934" font-size="23" font-weight="700" fill="#083d26">0 after a confirmed pledge</text>
+<rect x="1437" y="900" width="252" height="48" rx="8" fill="#eef6f2" class="tile"/><text x="1454" y="931" font-size="20" font-weight="600" fill="#083d26">Explore the scenario ↗</text>
+</a>
+</g>
+</svg>
