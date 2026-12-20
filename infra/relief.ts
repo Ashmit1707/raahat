@@ -1,4 +1,4 @@
-import { CfnOutput, Duration, Stack, aws_apigatewayv2 as gateway, aws_cloudfront as cf,
+import { CfnOutput, Duration, SecretValue, Stack, aws_apigatewayv2 as gateway, aws_cloudfront as cf,
   aws_cloudfront_origins as origins, aws_cloudwatch as cw, aws_dynamodb as db,
   aws_iam as iam, aws_lambda as lambda, aws_logs as logs, aws_s3 as s3,
   aws_secretsmanager as sm } from 'aws-cdk-lib'
@@ -25,6 +25,15 @@ export function relief(stack:Stack,issuer:string,clientId:string):string|undefin
   // Summaries for the coordinator. The model is the one named in discovery/brief.py.
   fn.addToRolePolicy(new iam.PolicyStatement({actions:['bedrock:InvokeModel'],
     resources:['arn:'+stack.partition+':bedrock:'+stack.region+'::foundation-model/zai.glm-4.7-flash']}))
+  // If Bedrock fails, summaries go once to OpenRouter. Store the key in this secret in place of not-set.
+  // Later deploys leave a stored key alone. Choose another model with -c openrouterModel=<id>.
+  const openrouterKey = new sm.Secret(stack,'OpenRouterKey',{
+    description:'OpenRouter API key for the Raahat summary fallback. Replace not-set with the key.',
+    secretStringValue:SecretValue.unsafePlainText('not-set')})
+  openrouterKey.grantRead(fn)
+  fn.addEnvironment('OPENROUTER_SECRET_ARN',openrouterKey.secretArn)
+  fn.addEnvironment('OPENROUTER_FALLBACK_MODEL',stack.node.tryGetContext('openrouterModel') ?? 'z-ai/glm-4.7-flash')
+  new CfnOutput(stack,'OpenRouterKeySecret',{value:openrouterKey.secretName})
   new cw.Alarm(stack,'ServiceErrors',{metric:fn.metricErrors({period:Duration.minutes(5)}),
     threshold:1,evaluationPeriods:1,treatMissingData:cw.TreatMissingData.NOT_BREACHING})
   const api = new gateway.HttpApi(stack,'Api')

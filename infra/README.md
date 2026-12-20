@@ -42,4 +42,10 @@ Keep the same flag on every later deploy: switching modes deletes the other mode
 
 Build the PWA with `VITE_SHARED=1` and the three Cognito outputs, then run `aws s3 sync web/dist s3://<WebBucket> --delete`. CloudFront serves the bucket directly. The EC2 server copies it every minute.
 
+### Summary model and OpenRouter fallback
+
+Coordinator summaries try Amazon Bedrock (`zai.glm-4.7-flash`) first. If Bedrock fails for any reason, such as no quota, no model access or an outage, the Lambda sends the same request once to OpenRouter (`z-ai/glm-4.7-flash` by default; change it with `-c openrouterModel=<id>`). If both fail, the board shows its fixed sentences.
+
+The deploy creates the secret named in the `OpenRouterKeySecret` output with the value `not-set`. In the Secrets Manager console, choose **Retrieve secret value → Edit → Plaintext** and replace it with your OpenRouter key. No redeploy is needed, and later deploys keep the stored key. Set a credit limit on the key. The facts sent contain no callers, numbers or IDs.
+
 The browser gate controls access to the fictional simulation interface. For a future real data API, verify the Cognito access token signature, issuer, client ID, expiration, token use, and coordinator group on the server for each protected request. The pool is retained on stack removal.
