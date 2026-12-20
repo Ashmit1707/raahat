@@ -10,13 +10,13 @@ At 08:47 UTC (14:17 IST), read-only requests to the [public site](https://3-6-47
 | Incident feed | Sonamarg avalanche, Gund power outage and Kangan roof collapse |
 | Deployed web assets | Included the emergency dialler choice, simulated reporting, pledging, coordinator sign-in and Amazon Location search labels |
 
-These checks establish public availability at the time of the test. They did not sign in, submit data, run a supplier search or inspect private AWS resources. The public feed shows unmet quantities and cannot establish whether the coordinator has approved a plan or confirmed deliveries. Check the board before recording.
+These checks establish public availability at the time of the test. They did not sign in, submit data, run a supplier search or inspect private AWS resources. The public feed shows unmet quantities and cannot establish whether the coordinator has approved a plan or confirmed deliveries.
 
 ## 20 December 2026 · Local checks after merging the deployment changes
 
 On `doc-and-demo` with [main revision f89e3ed](https://github.com/ShashGreninja/raahat/commit/f89e3ed2c6ba2da671cf452aa00299b9ad628594), the shared production build passed with 46 precache entries. All 38 web tests and 84 Python tests passed, with three Python warnings. The isolated Chrome drill verified five delivered allocations after reload, rejection of a stale update, and the Sonamarg shortage changing from 12 to 6 to 0. This run used in-memory DynamoDB Local and no paid model or supplier requests.
 
-## 20 December 2026 · Submission rehearsal
+## 20 December 2026 · Browser and supplier tests
 
 Tested application revision [ca1255a](https://github.com/ShashGreninja/raahat/commit/ca1255a) on Windows with Node 24.16.0, Python 3.12.5, Chrome and an isolated in-memory DynamoDB Local instance. The [runbook](../docs/RUNBOOK.md) gives the setup and test commands.
 
@@ -29,7 +29,7 @@ Tested application revision [ca1255a](https://github.com/ShashGreninja/raahat/co
 | Kangan | 15 meals split 5 and 10. Checked Hindi explanations at mobile width. A stale write returned the expected HTTP 409 and preserved approval. |
 | Sonamarg | Cancelling Shop-3 exposed a gap of 12 blankets. Replanning reduced it to six. A fictional pledge of six closed the gap after replanning. |
 
-The standard Chrome drill deliberately interrupts a directory request to test manual entry. A separate automated browser rehearsal used the live backend setting and the Mumbai region for **one blanket lookup** at the Sonamarg hub. Of ten displayed leads, eight carried the Amazon Location source label. Eight rows had driving-time estimates. The API returned no warnings. After adding the fictional pledge and approving the plan, we marked one allocation delivered.
+The standard Chrome drill deliberately interrupts a directory request to test manual entry. A separate automated browser test used the live backend setting and the Mumbai region for **one blanket lookup** at the Sonamarg hub. Of ten displayed leads, eight carried the Amazon Location source label. Eight rows had driving-time estimates. The API returned no warnings. After adding the fictional pledge and approving the plan, we marked one allocation delivered.
 
 The live search can incur charges. No business was contacted and no physical delivery was made. The runs used scripted browser input, fixed summaries and the labelled fallback temperature. They did not test a live phone line or hosted deployment. No supplier identities or session credentials are included here.
 
@@ -67,4 +67,4 @@ The December 18 checks did not cover a physical phone, a hosted deployment, supp
 
 ### Coordinator integration follow-up
 
-The shared production build passed with 50 precached assets. All 27 web tests and [12 API tests](coordinator-api-tests.txt) passed. The in-process test used stubbed Location responses to check coordinator access, source labels, unconfirmed status, the ten-destination limit and the directory fallback. No additional paid queries were made in this follow-up. The December 20 rehearsal above covers the later live search.
+The shared production build passed with 50 precached assets. All 27 web tests and [12 API tests](coordinator-api-tests.txt) passed. The in-process test used stubbed Location responses to check coordinator access, source labels, unconfirmed status, the ten-destination limit and the directory fallback. No additional paid queries were made in this follow-up. The December 20 browser test above covers the later live search.

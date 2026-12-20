@@ -1,28 +1,26 @@
 # Raahat | राहत
 
-**Community winter relief (pilot : NH1, Kashmir)**
+**Community winter relief · NH1 pilot, Kashmir**
 
-**[Open the live Raahat demo](https://3-6-47-62.sslip.io/)** · [Coordinator sign-in](https://3-6-47-62.sslip.io/#coordinator)
+Raahat helps residents report winter relief needs, donors pledge supplies and local coordinators track deliveries in English and Hindi.
 
-The hosted drill uses shared data. Explore the public pages without an account and use only fictional details. Coordinators need an assigned Amazon Cognito account. The local demo code works only on a local preview.
+**[Open the live demo](https://3-6-47-62.sslip.io/)** · [Coordinator sign-in](https://3-6-47-62.sslip.io/#coordinator) · [Demo walkthrough](docs/DEMO.md)
 
-A shop promised blankets for people stranded by snow. Now it can't deliver. Which groups still need help, and how many blankets should the coordinator ask for?
+In the Sonamarg simulation, a shop withdraws a pledge of **12 blankets**. The coordinator redistributes spare stock, cutting the shortage to **6**. A new pledge covers the remaining six. The board tracks delivery separately so volunteers can see which groups are still waiting.
 
-Raahat brings reports, pledges and deliveries into one English and Hindi web app. In our Sonamarg simulation, a withdrawal leaves **12 blankets uncovered**. Redistributing existing offers cuts the gap to **6**. One more confirmed pledge covers the rest. The coordinator still has to verify each delivery.
+[Submission writeup](docs/SUBMISSION.md) · [Setup and testing](docs/RUNBOOK.md) · [Verification results](evidence/README.md)
 
-[Submission writeup](docs/SUBMISSION.md) · [Demo script](docs/DEMO.md) · [Runbook](docs/RUNBOOK.md) · [Test results](evidence/README.md)
+## Using Raahat
 
-## Which path should I take?
+**Immediate danger** — **Call 112** opens the phone dialler. Raahat does not dispatch responders. For the simulation, choose **Continue to Raahat** and use fictional details only. The hosted board is shared.
 
-**Immediate danger → Call 112.** The welcome screen opens the phone dialler. Raahat does not dispatch responders. During the demo, show this choice without placing a call. Choose **Continue to Raahat** to enter the winter relief drill.
-
-| Who you are | Where to start | What happens next |
+| Role | Where to start | What happens next |
 | --- | --- | --- |
-| **Resident reporting a need** | Choose **Report by call or SMS**. | Review the group size, location and supplies before submitting a simulated report. Pending reports stay on the device until acknowledged. A correction can update the original count. |
-| **Donor offering supplies** | Open a published incident and choose **Make a pledge**. | Check what is still needed. Offer a quantity of blankets, hot meals or warm beds. The pledge appears on the board. The coordinator records delivery separately. |
-| **Coordinator managing relief** | Choose **Coordinator** and sign in with Amazon Cognito on the hosted site. | Review **Reports & drafts**, verify counts, choose a hub and publish. Approve allocations and record handoffs. If a donor withdraws, rerun distribution and source the remaining supplies. |
+| Resident | **Report by call or SMS** | Review the group size, location and supplies before submitting a simulated report. A pending report stays on the device until the service acknowledges it. |
+| Donor | **Make a pledge** on a published incident | Check the shortfall and offer blankets, hot meals or warm beds. The pledge appears on the coordinator board. |
+| Coordinator | **Coordinator** → **Sign in securely** | Verify reports, choose a hub and publish the incident. Review allocations, approve the plan and record deliveries. |
 
-Residents and donors use public pages. Only signed-in coordinators can review private reports, search for suppliers or change the plan.
+Residents and donors can use the public pages without an account. The hosted coordinator board requires an assigned Amazon Cognito account.
 
 ### How scarce supplies are divided
 
@@ -47,7 +45,7 @@ In the Kangan test, two equally exposed groups of 15 and 30 people request one m
 
 See the configuration for [EC2 hosting](infra/ec2-host.ts) and the [relief API](infra/relief.ts). The hosted drill uses fictional incidents. MapLibre uses Amazon Location when configured and OpenStreetMap otherwise.
 
-## Run a separate local demo on Windows
+## Run locally on Windows
 
 Install Node.js 24+, Python 3.12 and [uv](https://docs.astral.sh/uv/). From the repository root in PowerShell, run
 
@@ -71,7 +69,7 @@ For Chrome tests, live supplier search, simulated multilingual intake and deploy
 
 ## Credits
 
-AI coding tools used by the team were **OpenAI Codex** and **Claude**.
+We used **OpenAI Codex** and **Claude** for coding assistance.
 
 - Background adapted by cropping and fading [Sonamarg, winter edition](https://commons.wikimedia.org/w/index.php?curid=182486659) by Humaira Ali. The adaptation retains [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). See [other photo credits and licences](web/public/photos/credits.json).
 - Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Weather by [Open-Meteo](https://open-meteo.com/en/terms).
