@@ -85,22 +85,25 @@ The [Python planner](planner/README.md) weighs group size, cold exposure, urgenc
 
 ## Screenshots
 
-| Welcome, with Call 112 first | The distribution plan in Hindi |
-| :---: | :---: |
-| <img src="docs/images/welcome-phone.jpg" alt="Raahat welcome screen on a phone, with Call 112 and Continue to Raahat" width="300"> | <img src="docs/images/hindi-plan-phone.png" alt="Raahat distribution plan in Hindi on a phone" width="300"> |
+<p align="center">
+  <img src="docs/images/screens-phones.jpg" alt="Two phones: the Raahat welcome screen with Call 112 first, and the distribution plan in Hindi" width="760">
+</p>
 
-<details>
-<summary><strong>See the multilingual reports and coordinator board</strong></summary>
+### Coordinator board
 
-**Reports and AI summary.** Three reports in Kashmiri, Hindi and Urdu are grouped into one draft incident, with a summary for the coordinator to check against the calls.
+The map, pledges against need and the approved distribution for the Sonamarg drill, with the reason for each line.
 
-![Draft incident for a power outage in Kullan, with a summary and three reports in different languages](docs/images/reports-summary.jpg)
+<p align="center">
+  <img src="docs/images/board-plan.jpg" alt="Coordinator board with incident map, pledges against need and the approved distribution plan" width="760">
+</p>
 
-**Coordinator board.** The map, pledges against need and the proposed distribution, with the reason for each line.
+### Reports and AI summary
 
-<img src="docs/images/board-plan.jpg" alt="Coordinator board with incident map, pledges against need and the approved distribution plan" width="640">
+Three reports in Kashmiri, Hindi and Urdu are grouped into one draft incident, with a summary for the coordinator to check against the calls.
 
-</details>
+<p align="center">
+  <img src="docs/images/reports-summary.jpg" alt="Draft incident for a power outage in Kullan, with a summary and three reports in different languages" width="760">
+</p>
 
 ## Deployed AWS architecture
 
