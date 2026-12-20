@@ -30,7 +30,7 @@ In the Kangan test, two equally exposed groups of 15 and 30 people request one m
 
 [![Raahat role paths, web hosting, API, storage and shortage recovery](docs/architecture.svg)](docs/architecture.svg)
 
-[Download the interactive SVG](docs/architecture.svg?raw=1) and open it in a browser. Select a block for details and **Overview** to return. GitHub's embedded preview shows the overview.
+[Download the interactive SVG](docs/architecture.svg?raw=1) and open it in a browser. Select a step to explore the people, hosting, relief service, allocation rules or delivery outcomes. Choose **Overview** to return. GitHub’s embedded preview shows the overview.
 
 | What happens | AWS services in the deployed app |
 | --- | --- |
