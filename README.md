@@ -1,5 +1,7 @@
 # Raahat | राहत
 
+![Raahat: winter relief, coordinated](docs/images/raahat-title.png)
+
 **Community winter relief · NH1 pilot, Kashmir**
 
 Raahat helps residents report winter relief needs, donors pledge supplies and local coordinators track deliveries in English and Hindi.
@@ -9,6 +11,35 @@ Raahat helps residents report winter relief needs, donors pledge supplies and lo
 In the Sonamarg simulation, a shop withdraws a pledge of **12 blankets**. The coordinator redistributes spare stock, cutting the shortage to **6**. A new pledge covers the remaining six. The board tracks delivery separately so volunteers can see which groups are still waiting.
 
 [AWS architecture](#deployed-aws-architecture) · [Setup and testing](docs/SETUP_AND_TESTING.md) · [Verification results](evidence/README.md)
+
+## Screenshots
+
+| Welcome, with Call 112 first | The distribution plan in Hindi |
+| :---: | :---: |
+| <img src="docs/images/welcome-phone.jpg" alt="Raahat welcome screen on a phone, with Call 112 and Continue to Raahat" width="300"> | <img src="docs/images/hindi-plan-phone.png" alt="Raahat distribution plan in Hindi on a phone" width="300"> |
+
+**Reports and AI summary.** Three reports in Kashmiri, Hindi and Urdu are grouped into one draft incident, with a summary for the coordinator to check against the calls.
+
+![Draft incident for a power outage in Kullan, with a summary and three reports in different languages](docs/images/reports-summary.jpg)
+
+**Coordinator board.** The map, pledges against need and the proposed distribution, with the reason for each line.
+
+<img src="docs/images/board-plan.jpg" alt="Coordinator board with incident map, pledges against need and the approved distribution plan" width="640">
+
+All screenshots show the fictional relief drill.
+
+## Try it as a judge
+
+1. Open the [coordinator sign-in](https://3-6-47-62.sslip.io/#coordinator) and choose **Sign in securely**.
+2. Sign in with:
+
+| | |
+| --- | --- |
+| Username | `coordinator1` |
+| Password | `Winter#12345` |
+
+> [!WARNING]
+> These credentials are for hackathon judging and testing only. They may be changed or discontinued at any time. The board is shared, so please use fictional details only.
 
 ## Using Raahat
 
@@ -70,6 +101,12 @@ For Chrome tests, live supplier search, simulated multilingual intake and deploy
 ## Credits
 
 We used **OpenAI Codex** and **Claude** for coding assistance.
+
+The distribution engine draws on these references, among others:
+
+- Sphere Association, [*The Sphere Handbook*](https://globalprotectioncluster.org/sites/default/files/2022-11/sphere-handbook-2018-en.pdf), 4th ed., 2018. Aid in proportion to need, keeping families together and a minimum of one blanket per person.
+- Holguín-Veras, Pérez, Jaller, Van Wassenhove and Aros-Vera (2013), [On the appropriate objective function for post-disaster humanitarian logistics models](https://doi.org/10.1016/j.jom.2013.06.002), *Journal of Operations Management* 31(5). Deprivation cost: urgency grows with waiting time.
+- Gutjahr and Fischer (2018), [Equity and deprivation costs in humanitarian logistics](https://doi.org/10.1016/j.ejor.2018.03.019), *European Journal of Operational Research* 270(1). Why scarce supplies are shared rather than optimised for the total alone.
 
 - Background adapted by cropping and fading [Sonamarg, winter edition](https://commons.wikimedia.org/w/index.php?curid=182486659) by Humaira Ali. The adaptation retains [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). See [other photo credits and licences](web/public/photos/credits.json).
 - Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Weather by [Open-Meteo](https://open-meteo.com/en/terms).
