@@ -82,19 +82,19 @@ The [Python planner](planner/README.md) weighs group size, cold exposure, urgenc
 
 ## Benchmark · 1,000 simulated blanket shortages
 
-**Raahat reached 1,200 more groups than exposure-first greedy** with the same stock. The trade-off was less coverage outdoors and for requests already waiting six hours or more.
+**Raahat reached 1,200 more groups than exposure-first greedy** with the same stock. Across 6,443 groups, Raahat left 1,247 without blankets compared with 2,447 under exposure-first greedy.
 
-| Method | Outdoor demand unmet | Groups receiving nothing | Demand unmet for reports aged 6h+ |
-| --- | ---: | ---: | ---: |
-| First come, first served | 43.89% | 38.85% | **20.86%** |
-| Largest group first | 45.28% | 55.72% | 45.11% |
-| Proportional | 44.85% | **0.17%** | 45.57% |
-| Exposure-first greedy | **12.76%** | 37.98% | 38.55% |
-| **Raahat** | **15.35%** | **19.35%** | **45.86%** |
+| Metric | Raahat | Comparison |
+| --- | ---: | --- |
+| Outdoor demand unmet | **15.35%** | 65.8% lower than proportional allocation (44.85%) |
+| Groups receiving no blankets | **19.35%** | 49% lower than exposure-first greedy (37.98%) |
+| Stock allocated | **100%** | All five methods allocated all 72,730 blankets |
+| Spare stock reassigned after cancellation | **100%** | All five methods reassigned all 10,397 spare blankets |
+| Stock or demand limits exceeded | **0** | All five methods passed these checks |
 
-Lower is better in each column. Waits measure time since reporting at the moment of allocation. The simulation does not track delivery times.
+**Trade-offs.** Exposure-first greedy covered more outdoor demand. Proportional allocation reached the most groups. For requests already waiting six hours or more, Raahat left 45.86% of demand unmet, compared with 20.86% for first come, first served.
 
-[Full results, fairness measures and research](evidence/BENCHMARK.md) · [Reproduce the benchmark](evidence/benchmark.py)
+[Full results, methodology and limitations](evidence/BENCHMARK.md) · [Reproduce the benchmark](evidence/benchmark.py)
 
 ## Simulation and test results
 
