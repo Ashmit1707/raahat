@@ -74,17 +74,7 @@ To verify extraction without Twilio, set `$env:AWS_PROFILE='raahat'` in PowerShe
 
 **Costs and availability.** Budget for number rental, inbound call minutes, messaging segments and carrier fees, streaming audio duration, model input/output tokens per turn, Polly characters and any tunnel plan. Prompts are cached per process. Long calls repeat transcript processing. Set spending alerts and provider limits before opening the number. A sleeping laptop, expired login or broken tunnel interrupts intake. Local scans and in-process background tasks suit a small drill. They provide no durable retry queue.
 
-| Current MVP | Future production |
-|---|---|
-| Laptop FastAPI | AWS ECS Fargate |
-| Secure tunnel | Application Load Balancer with TLS and WebSocket support |
-| DynamoDB Local | AWS DynamoDB |
-| Local AWS credentials | IAM task roles |
-| Environment variables for secrets | AWS Secrets Manager |
-| Laptop-dependent availability | Always-on hosting |
-| Twilio | Twilio or Amazon Connect after evaluation |
-
-For migration, provision private services, expose only signed Twilio routes through the load balancer and protect staff routes with coordinator identity checks. Move storage to encrypted DynamoDB with indexed inbox queries, separate expiring callback items and audited deletion. Replace local credentials, add durable processing and recovery, then test concurrent calls, failover, retention and billing before changing the number's webhooks. Keep question selection and approval independent of the hosting adapter.
+**Deployment boundary.** The optional Twilio listener runs separately from the deployed web app. For hosted phone intake, the adapter would still need a durable worker, signed webhook handling, retention controls and recovery testing. See the [deployed web architecture](../README.md#deployed-aws-architecture) for the services already in use.
 
 ## Verification and AWS preparation
 
@@ -100,8 +90,8 @@ python infra/prepare.py
 
 FastAPI serializes a versioned session into one conditional DynamoDB item. This keeps writes atomic for small sessions. The API refuses writes above 390 KB. Before field use, partition the data, introduce retention and abuse controls, review access and audit requirements, and test independent network failures.
 
-The local directory contains links to public listings. Distances are straight-line estimates from the hub area. Amazon Location Places and Routes are enabled in the cloud configuration and in optional local live mode. The AWS package uses a private S3 origin, CloudFront, API Gateway JWT authorisation, Cognito, Lambda, DynamoDB, CloudWatch and IAM. The template does not upload the frontend or create accounts. No cloud services are needed to run locally. The board's distribution asks [Open-Meteo](https://open-meteo.com/en/terms) for the temperature at the hub; its free service is for non-commercial use. Set `RAAHAT_FORECAST=off` to never ask. The planner is in [planner](../planner/README.md).
+The local directory contains links to public listings. Distances are straight-line estimates from the hub area. Amazon Location Places and Routes are enabled in the cloud configuration and in optional local live mode. The deployed EC2 host syncs the private S3 bucket and forwards API requests to API Gateway. CloudFront is an alternative hosting option. Local runs require no AWS account. The board's distribution asks [Open-Meteo](https://open-meteo.com/en/terms) for the temperature at the hub; its free service is for non-commercial use. Set `RAAHAT_FORECAST=off` to never ask. The planner is in [planner](../planner/README.md).
 
 Opening a draft incident shows a summary for the coordinator. With `RAAHAT_LLM=on` Amazon Bedrock (`zai.glm-4.7-flash`) writes it from the merged facts; every number in it is checked, and fixed sentences are shown if it fails. It is off locally by default and on in the AWS template. Nothing it writes is published.
 
-Before any authorised deployment, verify the account and available services, choose Mumbai, configure an actual-cost budget excluding credits, and review the template and IAM policy. Use an AWS CLI temporary profile, never frontend credentials. Set a unique domainPrefix and the HTTPS appUrl with trailing slash for Cognito. After provisioning, build with VITE_SHARED=1 and the Cognito outputs described in [infra](../infra/README.md). Upload only web/dist to the private bucket. Keep the local session file off AWS.
+For changes to the deployed site, follow the [hosting instructions](https://github.com/ShashGreninja/raahat/blob/a5a968727d9acb4fee75d3a7ef07d5052df541c5/infra/README.md) and retain the EC2 hosting mode. Build with VITE_SHARED=1 and the Cognito outputs. Upload only web/dist to the private bucket. Keep the local session file off AWS.

@@ -6,6 +6,12 @@
 
 [Before pressing record](#before-pressing-record) · [Timed script](#shots-and-narration) · [Troubleshooting](#troubleshooting) · [Final handoff](#before-submitting)
 
+## Hosted or local?
+
+Use the deployed site for a browser-only walkthrough. Open the team’s HTTPS link, show **Call 112** without activating it, then choose **Continue to Raahat**. Residents and donors use public pages. Coordinators sign in through Cognito with their assigned accounts. The local code does not work on the hosted board. Check that the shared Sonamarg incident is untouched before filming. If it has changed, use an isolated local take instead of resetting the shared board.
+
+The setup below is for a local take. For a hosted recording, skip to [the checklist](#before-pressing-record) and use your hosted URL in place of localhost. At the reload shot say “The coordinator approves the plan and records each delivery. All five handoffs are saved in Amazon DynamoDB.” Keep the DynamoDB Local line only for a local recording.
+
 ## Prepare before recording
 
 On a new Windows laptop, install Git, Node.js 24+, Python 3.12, uv and Chrome. Use a trusted network with the firewall on. Keep the demo ports private. For a fresh checkout, open PowerShell and run
@@ -52,7 +58,7 @@ Pre-fill these fictional reports via **Continue to Raahat → Report by call or 
 
 Show the welcome page, then the incident map. Capture the map before publishing Gund so incidents in the same town don't overlap. Add the caption **Kashmir winter relief simulation · Fictional reports, pledges and deliveries**.
 
-> Snow has blocked the road above Sonamarg. Families need warmth tonight. A shop that promised blankets has just cancelled. How many replacements should volunteers find? Raahat helps a local coordinator answer that question.
+> For emergencies, Raahat opens the 112 dialler. In this relief drill, snow blocks the road above Sonamarg. A blanket donor cancels. How many replacements do volunteers need?
 
 ### 0:15–0:40 · Report
 
@@ -64,13 +70,13 @@ Briefly switch to Hindi and back. Show **Review request**, submit both reports, 
 
 Open **Reports & drafts** and expand the Gund road closure. Show two reports and five people. Choose **Create incident**, name it “Verified Gund road closure”, verify the hub and adjust the first group's blankets from three to four for this simulated follow-up. Choose **Confirm and publish**.
 
-> The coordinator sees two groups at the same road closure. Five people in all. During a follow-up, the first group confirms they need one extra blanket. We correct the count before publishing the request for six blankets, five meals and two beds.
+> Only the coordinator can review both reports. Five people in two groups need help. During a follow-up, the first group confirms they need an extra blanket. We publish the corrected totals for donors to see.
 
 ### 1:00–1:25 · Allocate
 
 Show **Make a pledge** for six blankets. Cut to pledges of five meals and two warm beds from two other contributors. Open **Distribution → Run distribution**. Zoom in on the split, approve, mark each line delivered and reload.
 
-> Three neighbours can cover different parts of the request. The planner splits the blankets four and two and the meals three and two. It shows the assumptions behind each recommendation. The coordinator approves the plan and records each delivery. Reload the board and all five handoffs are still there, saved in DynamoDB Local.
+> Donors open the published incident and pledge what they can spare. The planner splits blankets four and two, and meals three and two. The coordinator checks the reasons, approves the plan and records each delivery. Reload the board and all five handoffs are still there, saved in DynamoDB Local.
 
 ### 1:25–1:55 · Recover from a cancellation
 
@@ -99,7 +105,7 @@ Caption **Simulated confirmation**. Open **Record confirmed supply**. Enter Demo
 
 ## Before submitting
 
-- [ ] **Recorder** — Stop the app with Ctrl+C. Check the final cut stays **under three minutes** including credits. Watch it at phone size and confirm AWS usage and all three shortage counts are legible.
+- [ ] **Recorder** — Stop any local preview with Ctrl+C. Check the final cut stays **under three minutes** including credits. Watch it at phone size and confirm AWS usage and all three shortage counts are legible.
 - [ ] **Recorder** — Upload to YouTube as public or unlisted. Test playback signed out and send the link and final video to the submitter.
 - [ ] **Submitter** — Check the public repository signed out. Make sure the link opens the [documented build](https://github.com/ShashGreninja/raahat/tree/doc-and-demo) if the docs haven't reached the default branch. Paste the [writeup](SUBMISSION.md) with public URLs in place of relative links. Confirm student verification for each teammate.
 - [ ] **Submitter** — Submit once per team before midnight IST ending December 20, 2026. Save the confirmation for the team. See the [Winter Hacks brief](https://www.wemakedevs.org/aws/winter) and [rules](https://www.wemakedevs.org/aws/winter/rules).
