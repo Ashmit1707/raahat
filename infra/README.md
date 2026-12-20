@@ -28,4 +28,18 @@ Copy `web/.env.example` to `web/.env.local` and fill in the three public identif
 
 Start Vite again after configuration changes. Open the control room or handover route and use the assigned account. Without valid settings, protected views stay locked.
 
+## Deploy the relief service and host the PWA
+
+Run `python infra/prepare.py` from the repository root first. It builds the Lambda package and bundles the fictional demo seed (`seed.mjs`), which the Lambda serves when `RAAHAT_SEED=demo`. Then deploy from `infra` with `-c relief=true` and one hosting mode:
+
+| Mode | Flag | Result |
+| --- | --- | --- |
+| CloudFront | none | Private S3 bucket behind CloudFront. New accounts need AWS Support to verify them for CloudFront first. Deploy again with `-c appUrl=https://<WebDomain>/` so Cognito accepts the site. |
+| EC2 | `-c host=ec2` | One t3.micro with an Elastic IP. Caddy serves the PWA at `https://<ip-with-dashes>.sslip.io/` with a Let's Encrypt certificate and forwards `/api/*` to API Gateway. Cognito accepts that URL automatically. Output `WebUrl` is the link. |
+| API only | `-c cdn=false` | No hosting. Run the PWA locally with `RAAHAT_API_ORIGIN=<ApiUrl>` and `vite preview --host 127.0.0.1 --port 5173`. |
+
+Keep the same flag on every later deploy: switching modes deletes the other mode's hosting, and the EC2 link changes if its Elastic IP is released.
+
+Build the PWA with `VITE_SHARED=1` and the three Cognito outputs, then run `aws s3 sync web/dist s3://<WebBucket> --delete`. CloudFront serves the bucket directly. The EC2 server copies it every minute.
+
 The browser gate controls access to the fictional simulation interface. For a future real data API, verify the Cognito access token signature, issuer, client ID, expiration, token use, and coordinator group on the server for each protected request. The pool is retained on stack removal.

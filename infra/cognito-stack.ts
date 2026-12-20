@@ -1,7 +1,7 @@
 import { relief } from './relief'
 import { CfnOutput, Duration, RemovalPolicy, Stack, type StackProps } from 'aws-cdk-lib'
 import {
-  CfnManagedLoginBranding, CfnUserPoolGroup, CfnUserPoolDomain,
+  CfnManagedLoginBranding, CfnUserPoolClient, CfnUserPoolGroup, CfnUserPoolDomain,
   UserPool, UserPoolClient, OAuthScope, FeaturePlan
 } from 'aws-cdk-lib/aws-cognito'
 import type { Construct } from 'constructs'
@@ -61,7 +61,14 @@ export class CognitoStack extends Stack {
       userPoolId: pool.userPoolId,
       managedLoginVersion: 2,
     })
-    if (this.node.tryGetContext('relief') === 'true') relief(this, pool.userPoolProviderUrl, client.userPoolClientId)
+    const hosted = this.node.tryGetContext('relief') === 'true'
+      ? relief(this, pool.userPoolProviderUrl, client.userPoolClientId) : undefined
+    if (hosted) {
+      // The EC2 address is only known at deploy time, so it joins the sign-in URLs here.
+      const cfn = client.node.defaultChild as CfnUserPoolClient
+      cfn.callbackUrLs = [...urls, hosted]
+      cfn.logoutUrLs = [...urls, hosted]
+    }
     const branding = new CfnManagedLoginBranding(this, 'ManagedLoginBranding', {
       userPoolId: pool.userPoolId,
       clientId: client.userPoolClientId,

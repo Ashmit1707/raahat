@@ -4,8 +4,10 @@ import { CfnOutput, Duration, Stack, aws_apigatewayv2 as gateway, aws_cloudfront
   aws_secretsmanager as sm } from 'aws-cdk-lib'
 import { HttpJwtAuthorizer } from 'aws-cdk-lib/aws-apigatewayv2-authorizers'
 import { HttpLambdaIntegration } from 'aws-cdk-lib/aws-apigatewayv2-integrations'
+import { ec2Host } from './ec2-host'
 
-export function relief(stack:Stack,issuer:string,clientId:string) {
+/** Returns the hosted site URL when it is only known at deploy time, so Cognito can accept it. */
+export function relief(stack:Stack,issuer:string,clientId:string):string|undefined {
   const table = new db.Table(stack,'Relief',{
     partitionKey:{name:'id',type:db.AttributeType.STRING}, billingMode:db.BillingMode.PAY_PER_REQUEST,
   })
@@ -16,7 +18,7 @@ export function relief(stack:Stack,issuer:string,clientId:string) {
     runtime:lambda.Runtime.PYTHON_3_12,handler:'service.handler',code:lambda.Code.fromAsset('.package'),
     timeout:Duration.seconds(26),memorySize:512,logGroup:group,
     environment:{RELIEF_TABLE:table.tableName,RAAHAT_MODE:'live',RAAHAT_DIRECTORY:'/var/task/providers.json',
-      RELIEF_SECRET:secret.secretValue.unsafeUnwrap(),RAAHAT_LLM:'on'},
+      RELIEF_SECRET:secret.secretValue.unsafeUnwrap(),RAAHAT_LLM:'on',RAAHAT_SEED:'demo'},
   })
   table.grant(fn,'dynamodb:GetItem','dynamodb:PutItem')
   fn.addToRolePolicy(new iam.PolicyStatement({actions:['geo-places:SearchNearby','geo-routes:CalculateRouteMatrix'],resources:['*']}))
@@ -32,6 +34,11 @@ export function relief(stack:Stack,issuer:string,clientId:string) {
     api.addRoutes({path,methods:[path.endsWith('status')||path.endsWith('incidents')?gateway.HttpMethod.GET:gateway.HttpMethod.POST],integration})
   for (const path of ['/api/coordinator/{proxy+}','/api/providers/discover'])
     api.addRoutes({path,methods:[gateway.HttpMethod.ANY],integration,authorizer})
+  new CfnOutput(stack,'ApiUrl',{value:api.apiEndpoint})
+  // New accounts cannot create CloudFront until AWS Support verifies them. Meanwhile deploy with
+  // -c host=ec2 (one EC2 instance with HTTPS) or -c cdn=false (API only, run the PWA locally).
+  if (stack.node.tryGetContext('host') === 'ec2') return ec2Host(stack,api.apiId+'.execute-api.'+stack.region+'.'+stack.urlSuffix)
+  if (stack.node.tryGetContext('cdn') === 'false') return
   const bucket = new s3.Bucket(stack,'WebAssets',{blockPublicAccess:s3.BlockPublicAccess.BLOCK_ALL,enforceSSL:true})
   const distribution = new cf.Distribution(stack,'Web',{
     defaultRootObject:'index.html',
@@ -44,4 +51,5 @@ export function relief(stack:Stack,issuer:string,clientId:string) {
   })
   new CfnOutput(stack,'WebBucket',{value:bucket.bucketName})
   new CfnOutput(stack,'WebDomain',{value:distribution.distributionDomainName})
+  return undefined
 }
