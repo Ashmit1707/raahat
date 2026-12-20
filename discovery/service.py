@@ -81,8 +81,11 @@ def staff(request: Request):
 
 
 def seed():
-    path = root / "session.json"
-    return json.loads(path.read_text("utf8")) if path.exists() and not cloud else dict(groups=[],offers=[],incidents=[],calls=[],reports=[],labels={})
+    # In the cloud, RAAHAT_SEED=demo loads the fictional demo incidents that infra/seed.mjs bundles.
+    path = root / ("seed.json" if cloud else "session.json")
+    if path.exists() and (not cloud or os.getenv("RAAHAT_SEED") == "demo"):
+        return json.loads(path.read_text("utf8"))
+    return dict(groups=[],offers=[],incidents=[],calls=[],reports=[],labels={})
 
 
 def groups(state, iid):

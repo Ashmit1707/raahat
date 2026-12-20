@@ -41,7 +41,7 @@ In the Kangan test, two equally exposed groups of 15 and 30 people request one m
 | A pledge falls through | **Amazon Location Service** searches near the hub and estimates driving times. Staff verify stock and road access before recording replacement supply. |
 | The team operates the app | **AWS IAM** grants permissions to EC2 and Lambda. **Amazon CloudWatch** collects Lambda logs and raises an alarm on function errors. |
 
-See the deployed configuration for [EC2 hosting](https://github.com/ShashGreninja/raahat/blob/a5a968727d9acb4fee75d3a7ef07d5052df541c5/infra/ec2-host.ts) and the [relief API](https://github.com/ShashGreninja/raahat/blob/a5a968727d9acb4fee75d3a7ef07d5052df541c5/infra/relief.ts). The hosted drill uses fictional incidents. MapLibre uses Amazon Location when configured and OpenStreetMap otherwise.
+See the configuration for [EC2 hosting](infra/ec2-host.ts) and the [relief API](infra/relief.ts). The hosted drill uses fictional incidents. MapLibre uses Amazon Location when configured and OpenStreetMap otherwise.
 
 ## Run a separate local demo on Windows
 
@@ -61,7 +61,8 @@ For Chrome tests, live supplier search, simulated multilingual intake and deploy
 ### Local and optional features
 
 - Local runs use DynamoDB Local and a saved supplier directory by default. The shared session has a 390 KB limit. Use `--live` for Amazon Location searches.
-- The planner labels its −7 °C assumption when an Open-Meteo forecast is unavailable. Amazon Bedrock can summarize drafts for coordinator review, with fixed sentences as a fallback.
+- The planner labels its −7 °C assumption when an Open-Meteo forecast is unavailable.
+- Coordinator summaries use Amazon Bedrock when enabled. If the request fails, [a configured OpenRouter fallback](infra/README.md#summary-model-and-openrouter-fallback) can try once. The board uses fixed sentences if no summary passes validation.
 - Browser call and SMS reports are simulations. The separate Twilio adapter uses Amazon Transcribe, Polly and Bedrock for phone intake. The hosted web drill does not require a phone line.
 
 ## Credits

@@ -2,16 +2,21 @@
 
 It only rewords facts we already worked out. Every number is checked against them, and without a usable answer write() returns None:
 the board then shows its own fixed sentences. Off unless RAAHAT_LLM=on. Never send callers, numbers or IDs.
-In Lambda the function's own role is used. On a laptop, a Bedrock API key in AWS_BEARER_TOKEN_BEDROCK."""
+In Lambda the function's own role is used. On a laptop, a Bedrock API key in AWS_BEARER_TOKEN_BEDROCK.
+
+Bedrock is tried first. If it fails for any reason (no quota, no model access, an outage) and OPENROUTER_FALLBACK_MODEL is set,
+the same request goes once to OpenRouter. The key comes from OPENROUTER_API_KEY, or in Lambda from the Secrets Manager secret
+named by OPENROUTER_SECRET_ARN. The facts sent contain no callers, numbers or IDs, only what callers reported in summary."""
 import hashlib
 import json
 import logging
 import os
 import re
+import time
 import urllib.request
 
 MODEL = "zai.glm-4.7-flash"
-MAX_OUT, WAIT = 1200, 15        # tokens, seconds
+MAX_OUT, WAIT = 1200, 10        # tokens, seconds for Bedrock
 LIMIT = 200                     # paid calls per running process
 made, calls = {}, 0
 KIND = dict(power="power cut",roof="roof collapse",avalanche="avalanche",road="road closed",other="other")
@@ -74,7 +79,48 @@ def usable(reply, f):
     return out
 
 
+UNSET = "not-set"                # the deployed secret's value until someone stores a real key
+BUDGET = 20                      # seconds for Bedrock and the fallback together; Lambda stops at 26
+openrouter_key = None
+
+
+def fallback_key():
+    """Cached once found. A missing key is looked up again next time, so storing one needs no redeploy."""
+    global openrouter_key
+    if not openrouter_key:
+        key = os.getenv("OPENROUTER_API_KEY", "")
+        arn = os.getenv("OPENROUTER_SECRET_ARN")
+        if not key and arn:
+            import boto3
+            key = boto3.client("secretsmanager").get_secret_value(SecretId=arn)["SecretString"].strip()
+        openrouter_key = "" if key == UNSET else key
+    return openrouter_key
+
+
+def openrouter(text, model, key, wait):
+    body = dict(model=model, max_tokens=MAX_OUT, temperature=0, reasoning=dict(enabled=False),
+                provider=dict(data_collection="deny"),
+                messages=[dict(role="system", content=PROMPT), dict(role="user", content=text)])
+    request = urllib.request.Request("https://openrouter.ai/api/v1/chat/completions", json.dumps(body).encode(),
+                                     {"Content-Type": "application/json", "Authorization": "Bearer " + key})
+    with urllib.request.urlopen(request, timeout=wait) as reply:
+        return json.load(reply)["choices"][0]["message"]["content"] or ""
+
+
 def ask(text):
+    start = time.monotonic()
+    try:
+        return bedrock(text)
+    except Exception as e:
+        model = os.getenv("OPENROUTER_FALLBACK_MODEL")
+        key = fallback_key() if model else ""
+        if not key:
+            raise
+        logging.warning("Bedrock failed (%s), using OpenRouter %s", type(e).__name__, model)
+    return openrouter(text, model, key, max(3, BUDGET - (time.monotonic() - start)))
+
+
+def bedrock(text):
     key = os.getenv("AWS_BEARER_TOKEN_BEDROCK")
     if key:
         region = os.getenv("RAAHAT_BEDROCK_REGION","ap-southeast-2")
