@@ -10,7 +10,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "planner"))
 from app_plan import suggest
 
 NOW = datetime(2026, 12, 20, tzinfo=timezone.utc)
-METHODS = ("FIFO", "Largest", "Proportional", "Raahat")
+METHODS = ("FIFO", "Largest", "Proportional", "Exposure first", "Raahat")
+WEIGHT = {"outdoors": 3, "unheated": 2, "heated": 1}
 SEED = 20261220
 
 
@@ -32,7 +33,7 @@ def offer(key, quantity):
     return dict(id=key, resource="blankets", qty=quantity, place="Hub")
 
 
-def baseline(method, demand, dates, stock):
+def baseline(method, demand, dates, stock, groups):
     ids = range(len(demand))
     out = [0] * len(demand)
     if method == "Proportional":
@@ -42,7 +43,14 @@ def baseline(method, demand, dates, stock):
         for i in order[:stock - sum(out)]:
             out[i] += 1
     else:
-        order = sorted(ids, key=lambda i: (0 if method == "FIFO" else -demand[i], dates[i]))
+        if method == "Exposure first":
+            order = sorted(ids, key=lambda i: (-WEIGHT[groups[i]["exposure"]], dates[i]))
+        elif method == "Largest":
+            order = sorted(ids, key=lambda i: (-demand[i], dates[i]))
+        elif method == "FIFO":
+            order = sorted(ids, key=dates.__getitem__)
+        else:
+            raise ValueError(method)
         for i in order:
             out[i] = min(demand[i], stock)
             stock -= out[i]
@@ -75,7 +83,8 @@ def recovery(groups, demand, dates, temp, method):
         after = quantities(lines, len(groups))
     else:
         remaining = [d - h for d, h in zip(demand, held)]
-        after = [h + a for h, a in zip(held, baseline(method, remaining, dates, spare))]
+        added = baseline(method, remaining, dates, spare, groups)
+        after = [h + a for h, a in zip(held, added)]
     assert all(h <= a <= d for h, a, d in zip(held, after, demand))
     assert sum(after) <= sum(held) + spare
     return sum(after) - sum(held), spare
@@ -86,10 +95,12 @@ def main():
         raise RuntimeError("Run without -O so constraint checks are enabled")
     rng = random.Random(SEED)
     cases = [scenario(rng) for _ in range(1000)]
-    print("method | outdoor unmet/need | weighted unmet | used/stock | mean coverage gap | recovered/spare | median ms")
+    print("method | outdoor unmet/need | weighted unmet | used/stock | mean coverage gap | "
+          "zero-share groups | unmet after 6h/need | mean age of unmet units (min) | recovered/spare | median ms")
     for method in METHODS:
         unmet = outdoor = weighted = denominator = used = stock_total = recovered = spares = 0
         gaps, times = [], []
+        zero = group_count = old_missing = old_total = age_sum = missing = 0
         for groups, stock, temp in cases:
             demand = [g["people"] for g in groups]
             dates = [g["at"] for g in groups]
@@ -99,7 +110,7 @@ def main():
                 plan = suggest(groups, offers, [], None, NOW, temp)
                 out = quantities(plan["lines"], len(groups))
             else:
-                out = baseline(method, demand, dates, stock)
+                out = baseline(method, demand, dates, stock, groups)
             times.append((perf_counter_ns() - start) / 1e6)
             assert sum(out) <= stock and all(0 <= a <= d for a, d in zip(out, demand))
             used += sum(out)
@@ -107,7 +118,16 @@ def main():
             rates = [a / d for a, d in zip(out, demand)]
             gaps.append(max(rates) - min(rates))
             for g, a, d in zip(groups, out, demand):
-                w = {"outdoors": 3, "unheated": 2, "heated": 1}[g["exposure"]]
+                group_count += 1
+                zero += a == 0
+                # Age at allocation, not elapsed time until a future delivery.
+                minutes = (NOW - g["at"]) // timedelta(minutes=1)
+                missing += d - a
+                age_sum += minutes * (d - a)
+                if minutes >= 360:
+                    old_missing += d - a
+                    old_total += d
+                w = WEIGHT[g["exposure"]]
                 if w == 3:
                     outdoor += d
                     unmet += d - a
@@ -117,7 +137,8 @@ def main():
             recovered += rescued
             spares += spare
         print(f"{method} | {unmet}/{outdoor} ({unmet/outdoor:.2%}) | {weighted/denominator:.2%} | "
-              f"{used}/{stock_total} | {statistics.mean(gaps):.2%} | {recovered}/{spares} | "
+              f"{used}/{stock_total} | {statistics.mean(gaps):.2%} | {zero}/{group_count} ({zero/group_count:.2%}) | "
+              f"{old_missing}/{old_total} ({old_missing/old_total:.2%}) | {age_sum/missing:.1f} | {recovered}/{spares} | "
               f"{statistics.median(times):.4f}")
 
 
