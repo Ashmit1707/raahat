@@ -1,16 +1,29 @@
 # Raahat | राहत
 
+**[Watch the 2:55 demo](https://youtu.be/pn2wM4U1dU8)** · **[Try Raahat](https://3-6-47-62.sslip.io/)** · [Coordinator sign-in](https://3-6-47-62.sslip.io/#coordinator) · [Verification results](evidence/README.md)
+
+**In a simulated winter relief drill in Sonamarg, Kashmir, Raahat cut a 12-blanket shortage in half before anyone donated another blanket.**
+
+When a shop withdrew its pledge, Raahat found six spare blankets in existing pledges. The coordinator reviewed the revised plan, and a new pledge of six covered the remaining gap. The board tracks deliveries separately so volunteers can see who is still waiting.
+
 ![Raahat: winter relief, coordinated](docs/images/raahat-title.png)
 
-**Community winter relief · NH1 pilot, Kashmir**
+Raahat helps residents report winter relief needs, donors pledge supplies and local coordinators track deliveries along NH1 in Kashmir. The app supports English and Hindi. Its planner explains how group size, urgency and cold exposure affect each allocation while respecting confirmed needs and existing commitments.
 
-Raahat helps residents report winter relief needs, donors pledge supplies and local coordinators track deliveries in English and Hindi.
+## Simulation and test results
 
-**[Open the live demo](https://3-6-47-62.sslip.io/)** · [Coordinator sign-in](https://3-6-47-62.sslip.io/#coordinator) · [Product walkthrough](docs/WALKTHROUGH.md)
+| Check | Recorded result |
+| --- | --- |
+| Sonamarg · Blanket shortage | **12 → 6 → 0** after redistribution and a replacement pledge |
+| New supply needed | **6 blankets**, 50% of the original gap |
+| Kangan · Proportional allocation | Two equally exposed groups of 15 and 30 people received allocations of 5 and 10 meals |
+| Concurrent updates | A stale write returned HTTP 409 and preserved the newer approval |
+| Gund · Delivery records | All five simulated deliveries remained on the board after a reload |
+| Automated tests | **122 passed** (38 web, 84 Python) |
 
-In the Sonamarg simulation, a shop withdraws a pledge of **12 blankets**. The coordinator redistributes spare stock, cutting the shortage to **6**. A new pledge covers the remaining six. The board tracks delivery separately so volunteers can see which groups are still waiting.
+These results come from [local tests and fictional drills](evidence/README.md) on 20 December 2026. The shared demo changes as people use it.
 
-[AWS architecture](#deployed-aws-architecture) · [Setup and testing](docs/SETUP_AND_TESTING.md) · [Verification results](evidence/README.md)
+[Product walkthrough](docs/WALKTHROUGH.md) · [AWS architecture](#deployed-aws-architecture) · [Setup and testing](docs/SETUP_AND_TESTING.md)
 
 ## Screenshots
 
