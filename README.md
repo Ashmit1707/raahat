@@ -4,11 +4,11 @@
 
 Raahat helps residents report winter relief needs, donors pledge supplies and local coordinators track deliveries in English and Hindi.
 
-**[Open the live demo](https://3-6-47-62.sslip.io/)** · [Coordinator sign-in](https://3-6-47-62.sslip.io/#coordinator) · [Demo walkthrough](docs/DEMO.md)
+**[Open the live demo](https://3-6-47-62.sslip.io/)** · [Coordinator sign-in](https://3-6-47-62.sslip.io/#coordinator) · [Product walkthrough](docs/WALKTHROUGH.md)
 
 In the Sonamarg simulation, a shop withdraws a pledge of **12 blankets**. The coordinator redistributes spare stock, cutting the shortage to **6**. A new pledge covers the remaining six. The board tracks delivery separately so volunteers can see which groups are still waiting.
 
-[Submission writeup](docs/SUBMISSION.md) · [Setup and testing](docs/RUNBOOK.md) · [Verification results](evidence/README.md)
+[AWS architecture](#deployed-aws-architecture) · [Setup and testing](docs/SETUP_AND_TESTING.md) · [Verification results](evidence/README.md)
 
 ## Using Raahat
 
@@ -58,7 +58,7 @@ Open [Raahat](http://127.0.0.1:4188/#welcome) and the [coordinator board](http:/
 
 Use fictional data on an isolated laptop with the firewall on. DynamoDB Local has no authentication and may listen beyond loopback. Keep ports private. The app does not dispatch emergency services.
 
-For Chrome tests, live supplier search, simulated multilingual intake and deployment prerequisites, see the [runbook](docs/RUNBOOK.md). Live and telephony modes use a one-time terminal code and can incur charges.
+For Chrome tests, live supplier search, simulated multilingual intake and deployment prerequisites, see the [setup and testing guide](docs/SETUP_AND_TESTING.md). Live and telephony modes use a one-time terminal code and can incur charges.
 
 ### Local and optional features
 

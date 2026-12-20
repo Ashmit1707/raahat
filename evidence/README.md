@@ -18,7 +18,7 @@ On `doc-and-demo` with [main revision f89e3ed](https://github.com/ShashGreninja/
 
 ## 20 December 2026 · Browser and supplier tests
 
-Tested application revision [ca1255a](https://github.com/ShashGreninja/raahat/commit/ca1255a) on Windows with Node 24.16.0, Python 3.12.5, Chrome and an isolated in-memory DynamoDB Local instance. The [runbook](../docs/RUNBOOK.md) gives the setup and test commands.
+Tested application revision [ca1255a](https://github.com/ShashGreninja/raahat/commit/ca1255a) on Windows with Node 24.16.0, Python 3.12.5, Chrome and an isolated in-memory DynamoDB Local instance. The [setup and testing guide](../docs/SETUP_AND_TESTING.md) gives the setup and test commands.
 
 | Check | Observed result |
 | --- | --- |

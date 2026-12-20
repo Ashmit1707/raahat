@@ -1,6 +1,6 @@
 # Raahat provider discovery
 
-This page covers the standalone discovery demo (`main:app`). The [hosted Raahat app](https://3-6-47-62.sslip.io/) uses the integrated relief service (`service.handler`). There, only a signed-in coordinator can initiate a supplier search. See the [runbook](../docs/RUNBOOK.md#live-supplier-search) for the integrated local setup.
+This page covers the standalone discovery demo (`main:app`). The [hosted Raahat app](https://3-6-47-62.sslip.io/) uses the integrated relief service (`service.handler`). There, only a signed-in coordinator can initiate a supplier search. See the [setup and testing guide](../docs/SETUP_AND_TESTING.md#live-supplier-search) for the integrated local setup.
 
 Run from the discovery directory with Python 3.12.
 

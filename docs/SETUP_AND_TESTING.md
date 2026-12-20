@@ -1,10 +1,10 @@
-# Running Raahat
+# Raahat setup and testing
 
 ## Hosted demo
 
 Open [Raahat](https://3-6-47-62.sslip.io/) in a browser. Choose **Continue to Raahat** to report a fictional need or pledge supplies. For staff access, open the [coordinator board](https://3-6-47-62.sslip.io/#coordinator), choose **Sign in securely** and use an assigned Cognito account. The hosted demo requires no local setup or AWS CLI.
 
-Reports, pledges and plans are shared across browsers. The [walkthrough](DEMO.md) explains the three sample incidents. For repeatable tests, use a local session.
+Reports, pledges and plans are shared across browsers. The [walkthrough](WALKTHROUGH.md) explains the three sample incidents. For repeatable tests, use a local session.
 
 ## Local setup on Windows
 

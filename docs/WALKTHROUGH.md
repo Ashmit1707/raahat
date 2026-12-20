@@ -33,4 +33,4 @@ Two groups with the same exposure need 15 and 30 meals. A kitchen offers 15. The
 
 Amazon Location helps the coordinator find nearby suppliers. A listing alone leaves the shortage unchanged. Once the plan covers every request, the coordinator still tracks each handoff until the group confirms receipt.
 
-To reproduce these scenarios without changing the hosted board, follow the [local setup](RUNBOOK.md#local-setup-on-windows) and [browser drill](RUNBOOK.md#repeat-the-browser-drill).
+To reproduce these scenarios without changing the hosted board, follow the [local setup](SETUP_AND_TESTING.md#local-setup-on-windows) and [browser drill](SETUP_AND_TESTING.md#repeat-the-browser-drill).
