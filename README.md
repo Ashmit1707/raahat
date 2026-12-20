@@ -72,6 +72,47 @@ The [Python planner](planner/README.md) weighs group size, cold exposure, urgenc
 
 **Kangan drill.** Two equally exposed groups of 15 and 30 people need one meal per person. A kitchen offers 15 meals. The planner proposes **5 for the first group and 10 for the second**, covering one third of each group's need.
 
+## Benchmark · 1,000 simulated blanket shortages
+
+**Raahat left 15.35% of outdoor blanket requests unmet, compared with 44.85% under proportional allocation.** Across the same 44,589 blankets requested by outdoor groups, that meant 13,154 fewer unfilled requests. The trade-off was a wider gap in coverage between groups.
+
+| Allocation method | Outdoor demand unmet | Exposure-weighted demand unmet | Mean coverage gap | Median local time |
+| --- | ---: | ---: | ---: | ---: |
+| First come, first served | 43.89% | 45.06% | 94.37 pp | 0.0019 ms |
+| Largest group first | 45.28% | 45.32% | 95.35 pp | 0.0019 ms |
+| Proportional | 44.85% | 45.20% | **9.47 pp** | 0.0020 ms |
+| **Raahat** | **15.35%** | **34.47%** | 74.59 pp | 0.2282 ms |
+
+All four methods allocated **72,730 of 72,730** available blankets. In a separate cancellation check for each scenario, all four reassigned **10,397 of 10,397** spare blankets. No checked allocation exceeded stock or confirmed demand. The difference was **who received the blankets**.
+
+<details>
+<summary><strong>How to reproduce the comparison and interpret the metrics</strong></summary>
+
+Run from the repository root with Python 3.12. The [benchmark](evidence/benchmark.py) uses the [application planner](planner/app_plan.py) offline, without AWS credentials or external packages.
+
+```sh
+python evidence/benchmark.py
+```
+
+- **Inputs.** Seed `20261220` generates 1,000 single-hub incidents, each with 3–10 groups of 2–40 people requesting one blanket per person. Stock is 20–90% of demand, rounded down. Exposure is sampled uniformly from outdoors, unheated rooms and heated rooms. Waits range from 1 to 720 minutes, temperatures from −12 to 4 °C and vulnerable counts from zero to one third of each group, rounded down.
+- **Baselines.** Arrival order and largest-first fill one group at a time. Proportional allocation uses largest remainders. Earlier reports break ties. All methods receive the same cases. Only Raahat uses cold exposure in its decisions.
+- **Exposure.** Outdoor demand is a transparent proxy for urgency. The weighted measure divides weighted missing blankets by weighted demand, pooled across all cases. We chose weights of 3 outdoors, 2 in unheated rooms and 1 in heated rooms. This rewards prioritizing exposure. These weights are illustrative and have no clinical validation.
+- **Coverage gap.** For each incident, subtract the lowest group fulfillment percentage from the highest, then average across incidents. Smaller gaps mean more equal coverage in percentage points (pp), regardless of urgency.
+- **Cancellation.** Start from a fully approved plan. The first group's supplier withdraws. A second supplier holds spare stock equal to half that group's need, rounded down. All other approvals stay fixed. Only one group needs reassignment, so this checks recovery and preservation of commitments under a simple cancellation.
+- **Timing and scope.** One local CPython 3.12.16 run against [revision e421294](https://github.com/ShashGreninja/raahat/commit/e4212948ca7c211fd9d23d1775b5ec9217a80680). Raahat builds an explained plan and converts its lines to counts. Baselines return counts directly. Timings vary by machine and exclude cancellation, network and deployment overhead. These simulations do not measure real deliveries, health outcomes, road access, meals or shelter allocation.
+
+</details>
+
+### Research behind the planner
+
+| Principle | How Raahat applies it |
+| --- | --- |
+| [Sphere Handbook (2018)](https://spherestandards.org/handbook-2018/) · Assistance according to need | The [allocation rules](planner/confirmed.py) cap supplies at confirmed need and keep smaller households together for shelter. |
+| [Holguín-Veras et al. (2013)](https://doi.org/10.1016/j.jom.2013.06.002) · Cost of waiting for relief | The [priority calculation](planner/priority.py) accounts for time since the first report when ordering needs. |
+| [Gutjahr and Fischer (2018)](https://doi.org/10.1016/j.ejor.2018.03.019) · Equity and deprivation costs | The benchmark reports both exposure-weighted shortages and differences in coverage so readers can see the trade-off. |
+
+These sources inform the design. The team chose the planner thresholds and benchmark weights.
+
 ## Simulation and test results
 
 [Local verification on 20 December 2026](evidence/README.md) included an isolated Chrome drill with DynamoDB Local.
@@ -148,9 +189,9 @@ For Chrome tests, live supplier search, simulated multilingual intake and deploy
 
 We used **OpenAI Codex** and **Claude** for coding assistance.
 
-The distribution engine draws on these references, among others:
+### Research references
 
-- Sphere Association, [*The Sphere Handbook*](https://globalprotectioncluster.org/sites/default/files/2022-11/sphere-handbook-2018-en.pdf), 4th ed., 2018. Aid in proportion to need, keeping families together and a minimum of one blanket per person.
+- Sphere Association, [*The Sphere Handbook*](https://spherestandards.org/handbook-2018/), 4th ed., 2018.
 - Holguín-Veras, Pérez, Jaller, Van Wassenhove and Aros-Vera (2013), [On the appropriate objective function for post-disaster humanitarian logistics models](https://doi.org/10.1016/j.jom.2013.06.002), *Journal of Operations Management* 31(5). Deprivation cost: urgency grows with waiting time.
 - Gutjahr and Fischer (2018), [Equity and deprivation costs in humanitarian logistics](https://doi.org/10.1016/j.ejor.2018.03.019), *European Journal of Operational Research* 270(1). Why scarce supplies are shared rather than optimised for the total alone.
 
